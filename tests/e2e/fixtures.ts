@@ -47,11 +47,11 @@ export class Extensity {
     return `chrome-extension://${this.id}/${file}`;
   }
 
-  /** Open an Extensity page in a new tab and wait until its view model has loaded the extension list. */
+  /** Open an Extensity page in a new tab and wait until it is ready for interaction (see waitForPageReady). */
   async open(file: ExtensionPage): Promise<Page> {
     const page = await this.context.newPage();
     await page.goto(this.url(file));
-    if (file !== 'options.html') await waitForExtensionList(page);
+    await waitForPageReady(page);
     return page;
   }
 
@@ -106,14 +106,32 @@ export class Extensity {
 }
 
 /**
- * Pages build their view models asynchronously (chrome.management.getAll + chrome.storage reads).
- * Wait until the fixture extensions are in the model so clicks don't race the initial load.
+ * Pages build their view models asynchronously (chrome.management.getAll + chrome.storage reads), so
+ * interacting too early races the initial load. Call this after any manual reload or navigation;
+ * `extensity.open*()` already does.
  */
-export async function waitForExtensionList(page: Page): Promise<void> {
+export async function waitForPageReady(page: Page): Promise<void> {
+  await page.waitForFunction(() => !!window.vm); // set right after the view model issued its reads
+  await waitForStorageLoaded(page);
   await page.waitForFunction((n) => {
-    const exts = window.vm && (window.vm.exts || window.vm.ext);
-    return !!exts && exts.extensions().length >= n;
+    const exts = window.vm.exts || window.vm.ext; // popup / profiles page; options page has none
+    return !exts || exts.extensions().length >= n;
   }, ALL_NAMES.length);
+}
+
+/**
+ * Wait until the page's initial chrome.storage reads have been answered. Values using the
+ * `persistable` extender (toggled, activeProfile, localProfiles) only start saving once their first
+ * read returns, so a click before that is applied in memory but never written to storage.
+ * Storage requests are answered in order, so reads issued now resolve after the page's own; the
+ * second round covers reads the page issues from its first callbacks (profiles after localProfiles).
+ */
+async function waitForStorageLoaded(page: Page): Promise<void> {
+  await page.evaluate(async () => {
+    for (let round = 0; round < 2; round++) {
+      await Promise.all([chrome.storage.sync.get(null), chrome.storage.local.get(null)]);
+    }
+  });
 }
 
 /** Popup helpers (index.html). */

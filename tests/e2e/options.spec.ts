@@ -1,4 +1,4 @@
-import { test, expect, popup, ALL_NAMES } from './fixtures';
+import { test, expect, popup, waitForPageReady, ALL_NAMES } from './fixtures';
 
 const DEFAULTS = {
   showHeader: true,
@@ -29,6 +29,7 @@ test.describe('options page', () => {
     await expect.poll(() => extensity.storage()).toEqual({ ...DEFAULTS, showHeader: false, enabledFirst: true });
 
     await page.reload();
+    await waitForPageReady(page);
     await expect(page.locator('#showHeader')).not.toBeChecked();
     await expect(page.locator('#enabledFirst')).toBeChecked();
   });
@@ -37,6 +38,7 @@ test.describe('options page', () => {
     const page = await extensity.openOptions();
     await page.locator('#searchBox').uncheck();
     await page.reload();
+    await waitForPageReady(page);
     await expect(page.locator('#searchBox')).toBeChecked();
     expect(await extensity.storage()).toEqual({});
   });
