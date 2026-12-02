@@ -10,6 +10,6 @@ A local preview (`python3 -m http.server`) does serve this folder; that's fine, 
 
 | File | What it is |
 | --- | --- |
-| [unofficial-copies.md](unofficial-copies.md) | Research behind the security advisory page (`unofficial.html`): forgeries, lookalikes, how to re-check. |
+| [unofficial-copies.md](unofficial-copies.md) | Research behind the unofficial copies page (`unofficial.html`): forgeries, lookalikes, how to re-check. |
 | [find_copies.py](find_copies.py) | Searches the extension stores for listings named Extensity and flags extra permissions. Standard library only: `python3 -I _docs/find_copies.py`. |
 | [evidence/](evidence/) | Store API responses saved on the day of each check. |

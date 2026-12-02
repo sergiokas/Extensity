@@ -1,6 +1,6 @@
 # Unofficial copies of Extensity: research notes
 
-Background for the security advisory page (`unofficial.html`). Last researched on **2026-12-02**.
+Background for the unofficial copies page (`unofficial.html`). Last researched on **2026-12-02**.
 
 Not published: GitHub Pages builds this branch with Jekyll, which skips folders whose name starts with `_`.
 See [README.md](README.md).
@@ -55,7 +55,8 @@ store description word for word. Both add permissions Extensity doesn't use:
 - `declarativeNetRequest`: block and redirect network requests
 - host permissions `http://*/*` and `https://*/*`: read and change data on every website
 
-Nothing in Extensity's features needs either, which is why the page calls them likely malicious.
+Nothing in Extensity's features needs either. The page sticks to these facts and doesn't guess at intent
+(an earlier version called them malicious).
 
 ### Microsoft Edge Add-ons: "Extensity" by Sumorica
 
@@ -96,7 +97,7 @@ These don't claim to be by Extensity's author, but the name makes them easy to c
 ## Elsewhere
 
 - **Opera add-ons:** nothing named Extensity.
-- **Download sites:** MajorGeeks offers Extensity 1.14.0 as a download. The advisory page warns about
+- **Download sites:** MajorGeeks offers Extensity 1.14.0 as a download. The unofficial copies page warns about
   `.crx`/`.zip` downloads in general instead of naming sites.
 - **GitHub:** 124 forks of `sergiokas/Extensity`. Most are untouched copies. Notable ones: `diluteoxygen/Rextensity`
   ("A Fork of Extensity, Reborn."), `YuzuMikan404/Extensity-for-Firefox` (archived), Extensity-fox,
@@ -112,5 +113,7 @@ These don't claim to be by Extensity's author, but the name makes them easy to c
 - "Forgery" is only for listings that pose as Extensity (same name, icon and description). Others with a
   similar name get "Not Extensity".
 - Permissions are shown next to Extensity's, with the extras in red.
+- It's called "Unofficial copies", not "Security advisory": a security advisory usually means a flaw in the
+  publisher's own product, which would make Extensity look like the problem.
 - Open questions: whether to report the Edge and Firefox listings to Microsoft and Mozilla, and whether the
   author still controls @ExtensityChrome on X.

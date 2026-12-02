@@ -2287,7 +2287,7 @@ p {
   display: inline;
 }
 
-/* ---------- Security advisory page (unofficial.html) ---------- */
+/* ---------- Unofficial copies page (unofficial.html) ---------- */
 
 .eyebrow .icon {
   width: 1.1em;
@@ -2581,7 +2581,7 @@ code {
   color: #ffa49e;
 }
 
-/* Full-width red warning band (advisory page, and the advisory section on the home page) */
+/* Full-width red warning band (unofficial copies page, and its section on the home page) */
 
 .warning-band {
   padding-block: clamp(2.5rem, 5vw, 3.5rem);
