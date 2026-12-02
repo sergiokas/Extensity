@@ -51,11 +51,25 @@ To try changes by hand: `chrome://extensions` → Developer mode → *Load unpac
 | `tests/e2e/` | Playwright specs; `fixtures.ts` holds the browser setup and helpers. |
 | `tests/fixtures/extensions/` | Dummy extensions (Fixture Alpha/Bravo/Charlie) for Extensity to manage in tests. |
 
+## Browser compatibility
+
+- A large share of users are in education and use Chromebooks. These are often managed devices that run Chrome
+  versions well behind the current release.
+- The code can be modernized, but only a little. Before using a newer JS feature, CSS feature, web API or
+  `chrome.*` API (or a newer signature of one), check which Chrome version introduced it (MDN, Chrome extension
+  API reference). Prefer things that have been in stable Chrome for years.
+- Keep using callbacks for `chrome.*` calls, as the existing code does. Promise support arrived API by API in
+  different Chrome versions.
+- Don't add or raise `minimum_chrome_version`, and don't raise the effective minimum Chrome version, without asking.
+- The e2e suite only runs on Playwright's current Chromium, so it can't catch compatibility regressions. Review
+  for them by hand.
+
 ## Code conventions
 
 - **ES5 browser scripts, no modules.** `var`, constructor functions, `var self = this`. Files share globals, so
-  `<script>` order matters: libs → `engine.js` → page script. Match the existing style; don't introduce a build
-  step, framework, ES modules or TypeScript into the extension itself unless asked.
+  `<script>` order matters: libs → `engine.js` → page script. Match the existing style; modest modernization is
+  fine within the compatibility limits above. Don't introduce a build step, framework, ES modules or TypeScript
+  into the extension itself unless asked.
 - Use Underscore (`_`) for collections. `_.str` (underscore.string) is loaded in the popup and profiles page,
   **not** in `options.html`.
 - Bindings use **knockout-secure-binding**: write `data-sbind="..."`, never `data-bind`. Its expression language
@@ -81,6 +95,27 @@ Changing or renaming keys affects every user's synced data and needs a migration
 | sync `dismissals`, `migration` | Legacy. |
 
 `toggled`, `activeProfile` and `localProfiles` use the `persistable` extender, which writes on every change.
+
+### User data loss is real
+
+Users have lost all their saved profiles ([#63](https://github.com/sergiokas/Extensity/issues/63); duplicates
+such as #68). Reports came from Chrome, Edge and Brave, and clustered around browser and extension updates.
+
+- **Likely cause:** a Chromium bug at the time that flagged extensions as corrupted and reinstalled them
+  (crbug.com/995436 was the main suspect). A reinstall wipes the extension's `chrome.storage.local`. This was
+  never proven.
+- **Who is most exposed:** users whose profiles outgrew the sync quota. Their profiles live only in
+  `chrome.storage.local`, which isn't synced or backed up anywhere.
+- **No way to recover:** there is still no export/import (#77).
+
+Treat stored data as irreplaceable:
+
+- Write only the keys you mean to change. Never clear storage or replace it wholesale.
+- Never write back a value that came from a missing, failed or not-yet-completed read. *Save* on the profiles
+  page replaces the whole `profiles` value with what the page holds in memory, and sync copies it to every
+  machine. A save after a failed load erases whatever survived.
+- Make migrations additive: keep the old keys until the new data is confirmed written.
+- Changes to storage reads and writes, and releases that include them, need extra care and tests.
 
 ## Testing
 
