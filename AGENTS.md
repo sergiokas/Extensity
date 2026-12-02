@@ -1,0 +1,126 @@
+# AGENTS.md
+
+Guidance for coding agents (and humans) working on Extensity.
+
+Extensity is a Chrome extension (Manifest V3) to quickly enable/disable other extensions, switch between
+*profiles* (named sets of enabled extensions) and launch apps. Chrome Web Store id: `jjmflmamggggndanpgfnpelongoepncg`.
+
+There is no bundler, transpiler or framework build: **the repo root is the unpacked extension**. Pages load
+their scripts and styles straight from `js/` and `styles/`. Node is only used for tooling (tests, minification).
+
+## Commands
+
+Requires Node 20.11+.
+
+| Task | Command |
+| --- | --- |
+| First-time setup | `npm run setup` (`npm ci` + `playwright install chromium`) |
+| Static checks (fast, no browser) | `npm run check` |
+| E2E tests, headless | `npm test` |
+| E2E tests, headed | `npm run test:headed` (prefix `SLOWMO=300` to watch actions) |
+| Playwright UI / debugger | `npm run test:ui` / `npm run test:debug` |
+| One file or test | `npx playwright test tests/e2e/popup.spec.ts -g "master switch"` |
+| Release build | `npm run build` (runs `make`, outputs `dist/` and `dist/dist.zip`) |
+| E2E against the minified build | `npm run test:dist` |
+| Last HTML report | `npm run test:report` |
+
+**Before calling work done:** `npm run check && npm test`. Also run `npm run test:dist` if you touched the
+`Makefile`, added files, or changed anything minification could break.
+
+To try changes by hand: `chrome://extensions` → Developer mode → *Load unpacked* → select the repo root.
+
+## Layout
+
+| Path | What it is |
+| --- | --- |
+| `manifest.json` | MV3 manifest. Permissions: `management`, `storage` only. **Only place the version lives.** |
+| `index.html` + `js/index.js` | Toolbar popup (`ExtensityViewModel`, master switch, search, profiles, favorites). |
+| `options.html` + `js/options.js` | Options page. |
+| `profiles.html` + `js/profiles.js` | Profile editor. |
+| `js/engine.js` | Shared Knockout models and extenders used by every page (`OptionsCollection`, `ProfileCollectionModel`, `ExtensionCollectionModel`, `persistable`, ...). |
+| `js/migration.js` | Background service worker; only migrates pre-1.4.0 `localStorage` settings. |
+| `js/libs/` | Vendored Knockout 3.5.1, knockout-secure-binding, Underscore, underscore.string. **Do not edit**; replace whole files to upgrade. |
+| `styles/` | Plain CSS. `index.css` = popup, `options.css` = options + profiles. Dark mode lives in `prefers-color-scheme` blocks. |
+| `images/`, `fonts/` | Icons, Font Awesome 4 webfont (shipped). `graphics/` is store artwork (not shipped). |
+| `Makefile` | Release build (copy, minify, zip). |
+| `scripts/check.mjs` | Static checks (see below). |
+| `tests/e2e/` | Playwright specs; `fixtures.ts` holds the browser setup and helpers. |
+| `tests/fixtures/extensions/` | Dummy extensions (Fixture Alpha/Bravo/Charlie) for Extensity to manage in tests. |
+
+## Code conventions
+
+- **ES5 browser scripts, no modules.** `var`, constructor functions, `var self = this`. Files share globals, so
+  `<script>` order matters: libs → `engine.js` → page script. Match the existing style; don't introduce a build
+  step, framework, ES modules or TypeScript into the extension itself unless asked.
+- Use Underscore (`_`) for collections. `_.str` (underscore.string) is loaded in the popup and profiles page,
+  **not** in `options.html`.
+- Bindings use **knockout-secure-binding**: write `data-sbind="..."`, never `data-bind`. Its expression language
+  is a restricted subset (property access, calls, `!`, `&&`, `||`, comparisons); keep logic in view models.
+- **MV3 CSP:** no inline `<script>` code, no `on*=` attributes, no `eval`/`new Function`. Knockout templates use
+  `<script type="text/html">`.
+- Each page's view model is the global `vm` (useful in DevTools; tests use it to wait for loading).
+- 2-space indentation in JS; HTML mixes tabs and spaces, so follow the surrounding lines.
+- Static assets go in the existing folders. `npm run check` fails if something referenced isn't shipped by
+  the `Makefile` (`FILES`/`DIRS`), or a new `js/*.js` / `styles/*.css` file isn't in its `JS`/`CSS` minify list.
+
+## Storage model (`chrome.storage`)
+
+Changing or renaming keys affects every user's synced data and needs a migration.
+
+| Area / key | Meaning |
+| --- | --- |
+| sync `showHeader`, `groupApps`, `appsFirst`, `enabledFirst`, `searchBox`, `showOptions`, `keepAlwaysOn`, `showReserved` | Options; written only by *Save* on the options page. Defaults in `OptionsCollection`. |
+| sync `profiles` | `{ [profileName]: extensionId[] }`, written by *Save* on the profiles page. Reserved names: `__always_on` (Always On) and `__favorites` (Favorites); any `__` prefix is reserved. |
+| sync `localProfiles` | `true` when `profiles` exceeded the sync quota (8 KB per item) and lives in **local** `profiles` instead. |
+| sync `toggled` | Ids switched off by the master switch, restored on the next flip. |
+| sync `activeProfile` | Name of the last activated profile (check mark in the popup). |
+| sync `dismissals`, `migration` | Legacy. |
+
+`toggled`, `activeProfile` and `localProfiles` use the `persistable` extender, which writes on every change.
+
+## Testing
+
+- Playwright + Chromium only. Each test gets a **fresh temporary browser profile** with Extensity (repo root, or
+  `EXTENSITY_PATH`) and the three fixture extensions loaded unpacked, so tests never share state.
+- It must be Playwright's bundled Chromium with `channel: 'chromium'`: branded Google Chrome ignores
+  `--load-extension`, and the default headless shell can't run extensions.
+- Playwright can't click the toolbar button, so the popup is tested by opening `chrome-extension://<id>/index.html` in a tab.
+- Use the `extensity` fixture (`tests/e2e/fixtures.ts`):
+  - `openPopup()` / `openOptions()` / `openProfiles()` open a page and wait for the models to load
+  - `seed({ sync, local })` presets storage **before** opening a page
+  - `storage(area)` reads storage
+  - `ids()` maps fixture keys to extension ids
+  - `isEnabled(key)`, `enabledState()` and `setEnabled(key, bool)` read and change real enabled state through
+    `chrome.management` in Extensity's service worker
+- Assert on real extension state with `expect.poll(() => extensity.enabledState())`, not only on CSS classes.
+- Pages load storage asynchronously. When an option changes behavior, wait for a visible effect of it before
+  interacting (see the `keepAlwaysOn` test).
+- Known bugs are encoded as `test.fail()` with a comment. When you fix the bug, remove `test.fail()`. Playwright
+  reports "expected to fail, but passed" until you do.
+- On failure, traces and screenshots are in `test-results/`; open one with `npx playwright show-trace <trace.zip>`.
+- Not covered by e2e: Chrome Apps (deprecated, can't be loaded as fixtures), the `chrome://extensions` shortcut,
+  real popup sizing, cross-machine sync, and the pre-1.4.0 migration (needs an update event).
+
+## Build and release
+
+- `make` copies the `FILES`/`DIRS` listed in the `Makefile` into `dist/`, minifies JS with uglify-js and CSS
+  with sass (both local dev dependencies), and zips `dist/dist.zip`. `dist/` is gitignored.
+- To release, bump `version` in `manifest.json` and add an entry to the top of *What's new* in `README.md`.
+  Uploading to the Chrome Web Store is manual and done by the maintainer: never publish.
+
+## Guardrails
+
+- Don't add manifest permissions or host permissions without asking. Chrome disables the extension for
+  existing users until they approve the new permissions.
+- Don't edit `js/libs/`, and don't commit `dist/`, `node_modules/` or test output.
+- Keep the popup fast; it is rebuilt every time the toolbar button is clicked.
+
+## Known issues
+
+- Clearing the active profile isn't persisted: `unsetProfile()` writes `activeProfile: undefined`, which
+  `chrome.storage` ignores (covered by a `test.fail()` in `popup.spec.ts`).
+- `DismissalsCollection` stores the whole `storage.get` result object instead of the array, so dismissals never
+  persist. Only an unused computed in `index.js` reads it.
+- `js/migration.js` compares versions as strings (`"1.13.0" < "1.4.0"` is true) and reads `localStorage`,
+  which doesn't exist in MV3 service workers. On update from 1.10+ without a `migration` flag it throws inside
+  the worker. No data is written, so it is harmless but noisy.
