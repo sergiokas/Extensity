@@ -5,8 +5,9 @@ Guidance for coding agents (and humans) working on Extensity.
 Extensity is a Chrome extension (Manifest V3) to quickly enable/disable other extensions, switch between
 *profiles* (named sets of enabled extensions) and launch apps. Chrome Web Store id: `jjmflmamggggndanpgfnpelongoepncg`.
 
-There is no bundler, transpiler or framework build: **the repo root is the unpacked extension**. Pages load
-their scripts and styles straight from `js/` and `styles/`. Node is only used for tooling (tests, minification).
+There is no bundler, transpiler or framework build: **`src/` is the unpacked extension**. Pages load their
+scripts and styles straight from `src/js/` and `src/styles/`. Node is only used for tooling at the repo root
+(tests, minification). Paths in HTML, CSS and `manifest.json` are relative to `src/`.
 
 ## Commands
 
@@ -19,10 +20,14 @@ Requires Node 20.11+.
 | E2E tests, headless | `npm test` |
 | E2E tests, headed | `npm run test:headed` (prefix `SLOWMO=300` to watch actions) |
 | Playwright UI / debugger | `npm run test:ui` / `npm run test:debug` |
-| One file or test | `npx playwright test tests/e2e/popup.spec.ts -g "master switch"` |
+| One file or test | `npm test -- popup -g "master switch"` (extra args go to Playwright) |
 | Release build | `npm run build` (runs `make`, outputs `dist/` and `dist/dist.zip`) |
 | E2E against the minified build | `npm run test:dist` |
 | Last HTML report | `npm run test:report` |
+
+Run Playwright through these npm scripts: they pass `-c tests` so `tests/playwright.config.ts` is used. A bare
+`npx playwright test` from the root still finds the specs, but runs them with Playwright's defaults and writes
+its output to the repo root.
 
 **Before calling work done:** `npm run check && npm test`. Also run `npm run test:dist` if you touched the
 `Makefile`, added files, or changed anything minification could break.
@@ -31,25 +36,29 @@ CI (`.github/workflows/test.yml`) runs `check`, `test` and `test:dist` on Ubuntu
 push to `master`. The HTML report is uploaded as the `playwright-report` artifact; on failure, traces and
 screenshots are uploaded as `test-results`.
 
-To try changes by hand: `chrome://extensions` → Developer mode → *Load unpacked* → select the repo root.
+To try changes by hand: `chrome://extensions` → Developer mode → *Load unpacked* → select the `src/` folder.
 
 ## Layout
 
 | Path | What it is |
 | --- | --- |
-| `manifest.json` | MV3 manifest. Permissions: `management`, `storage` only. **Only place the version lives.** |
-| `index.html` + `js/index.js` | Toolbar popup (`ExtensityViewModel`, master switch, search, profiles, favorites). |
-| `options.html` + `js/options.js` | Options page. |
-| `profiles.html` + `js/profiles.js` | Profile editor. |
-| `js/engine.js` | Shared Knockout models and extenders used by every page (`OptionsCollection`, `ProfileCollectionModel`, `ExtensionCollectionModel`, `persistable`, ...). |
-| `js/migration.js` | Background service worker; only migrates pre-1.4.0 `localStorage` settings. |
-| `js/libs/` | Vendored Knockout 3.5.1, knockout-secure-binding, Underscore, underscore.string. **Do not edit**; replace whole files to upgrade. |
-| `styles/` | Plain CSS. `index.css` = popup, `options.css` = options + profiles. Dark mode lives in `prefers-color-scheme` blocks. |
-| `images/`, `fonts/` | Icons, Font Awesome 4 webfont (shipped). `graphics/` is store artwork (not shipped). |
-| `Makefile` | Release build (copy, minify, zip). |
+| `src/` | **The extension.** Everything Chrome loads lives here, and only this ships. |
+| `src/manifest.json` | MV3 manifest. Permissions: `management`, `storage` only. **Only place the version lives.** |
+| `src/index.html` + `src/js/index.js` | Toolbar popup (`ExtensityViewModel`, master switch, search, profiles, favorites). |
+| `src/options.html` + `src/js/options.js` | Options page. |
+| `src/profiles.html` + `src/js/profiles.js` | Profile editor. |
+| `src/js/engine.js` | Shared Knockout models and extenders used by every page (`OptionsCollection`, `ProfileCollectionModel`, `ExtensionCollectionModel`, `persistable`, ...). |
+| `src/js/migration.js` | Background service worker; only migrates pre-1.4.0 `localStorage` settings. |
+| `src/js/libs/` | Vendored Knockout 3.5.1, knockout-secure-binding, Underscore, underscore.string. **Do not edit**; replace whole files to upgrade. |
+| `src/styles/` | Plain CSS. `index.css` = popup, `options.css` = options + profiles. Dark mode lives in `prefers-color-scheme` blocks. |
+| `src/images/`, `src/fonts/` | Icons, Font Awesome 4 webfont. |
+| `graphics/` | Store artwork (not shipped). |
+| `Makefile` | Release build: copies `src/` (`SRC`, `FILES`, `DIRS`) into `dist/`, minifies, zips. |
 | `scripts/check.mjs` | Static checks (see below). |
+| `tests/playwright.config.ts` | Playwright config. |
 | `tests/e2e/` | Playwright specs; `fixtures.ts` holds the browser setup and helpers. |
 | `tests/fixtures/extensions/` | Dummy extensions (Fixture Alpha/Bravo/Charlie) for Extensity to manage in tests. |
+| `tests/output/` | Generated, gitignored: `report/` (HTML report), `results/` (traces and screenshots of failures). |
 
 ## Browser compatibility
 
@@ -78,8 +87,9 @@ To try changes by hand: `chrome://extensions` → Developer mode → *Load unpac
   `<script type="text/html">`.
 - Each page's view model is the global `vm` (useful in DevTools; tests use it to wait for loading).
 - 2-space indentation in JS; HTML mixes tabs and spaces, so follow the surrounding lines.
-- Static assets go in the existing folders. `npm run check` fails if something referenced isn't shipped by
-  the `Makefile` (`FILES`/`DIRS`), or a new `js/*.js` / `styles/*.css` file isn't in its `JS`/`CSS` minify list.
+- Extension files go in the existing folders under `src/`. `npm run check` fails if something referenced isn't
+  shipped by the `Makefile` (`FILES`/`DIRS`), or a new `src/js/*.js` / `src/styles/*.css` file isn't in its
+  `JS`/`CSS` minify list.
 
 ## Storage model (`chrome.storage`)
 
@@ -119,7 +129,7 @@ Treat stored data as irreplaceable:
 
 ## Testing
 
-- Playwright + Chromium only. Each test gets a **fresh temporary browser profile** with Extensity (repo root, or
+- Playwright + Chromium only. Each test gets a **fresh temporary browser profile** with Extensity (`src/`, or
   `EXTENSITY_PATH`) and the three fixture extensions loaded unpacked, so tests never share state.
 - It must be Playwright's bundled Chromium with `channel: 'chromium'`: branded Google Chrome ignores
   `--load-extension`, and the default headless shell can't run extensions.
@@ -137,22 +147,23 @@ Treat stored data as irreplaceable:
   After `page.reload()` or other manual navigation, call `waitForPageReady(page)` before interacting.
 - Known bugs are encoded as `test.fail()` with a comment. When you fix the bug, remove `test.fail()`. Playwright
   reports "expected to fail, but passed" until you do.
-- On failure, traces and screenshots are in `test-results/`; open one with `npx playwright show-trace <trace.zip>`.
+- On failure, traces and screenshots are in `tests/output/results/`; open one with
+  `npx playwright show-trace <trace.zip>`.
 - Not covered by e2e: Chrome Apps (deprecated, can't be loaded as fixtures), the `chrome://extensions` shortcut,
   real popup sizing, cross-machine sync, and the pre-1.4.0 migration (needs an update event).
 
 ## Build and release
 
-- `make` copies the `FILES`/`DIRS` listed in the `Makefile` into `dist/`, minifies JS with uglify-js and CSS
-  with sass (both local dev dependencies), and zips `dist/dist.zip`. `dist/` is gitignored.
-- To release, bump `version` in `manifest.json` and add an entry to the top of *What's new* in `README.md`.
+- `make` copies the `FILES`/`DIRS` listed in the `Makefile` from `src/` into `dist/`, minifies JS with uglify-js
+  and CSS with sass (both local dev dependencies), and zips `dist/dist.zip`. `dist/` is gitignored.
+- To release, bump `version` in `src/manifest.json` and add an entry to the top of *What's new* in `README.md`.
   Uploading to the Chrome Web Store is manual and done by the maintainer: never publish.
 
 ## Guardrails
 
 - Don't add manifest permissions or host permissions without asking. Chrome disables the extension for
   existing users until they approve the new permissions.
-- Don't edit `js/libs/`, and don't commit `dist/`, `node_modules/` or test output.
+- Don't edit `src/js/libs/`, and don't commit `dist/`, `node_modules/` or test output.
 - Keep the popup fast; it is rebuilt every time the toolbar button is clicked.
 
 ## Known issues
@@ -164,6 +175,6 @@ Treat stored data as irreplaceable:
   can't click that fast, but automation can.
 - `DismissalsCollection` stores the whole `storage.get` result object instead of the array, so dismissals never
   persist. Only an unused computed in `index.js` reads it.
-- `js/migration.js` compares versions as strings (`"1.13.0" < "1.4.0"` is true) and reads `localStorage`,
+- `src/js/migration.js` compares versions as strings (`"1.13.0" < "1.4.0"` is true) and reads `localStorage`,
   which doesn't exist in MV3 service workers. On update from 1.10+ without a `migration` flag it throws inside
   the worker. No data is written, so it is harmless but noisy.

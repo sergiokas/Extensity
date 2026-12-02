@@ -17,8 +17,8 @@ declare global {
 
 const ROOT = path.resolve(__dirname, '..', '..');
 
-/** Directory loaded as Extensity: the repo root, or EXTENSITY_PATH (e.g. `dist`) to test the build. */
-export const EXTENSITY_PATH = path.resolve(ROOT, process.env.EXTENSITY_PATH || '.');
+/** Directory loaded as Extensity: the `src` folder, or EXTENSITY_PATH (e.g. `dist`) to test the build. */
+export const EXTENSITY_PATH = path.resolve(ROOT, process.env.EXTENSITY_PATH || 'src');
 
 const FIXTURE_DIR = path.join(ROOT, 'tests', 'fixtures', 'extensions');
 

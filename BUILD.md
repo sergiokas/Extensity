@@ -13,7 +13,8 @@ npm run setup
 
 ## Building
 
-To build the distributable version (`dist/` and `dist/dist.zip`), run:
+The extension source lives in `src/`; load that folder with *Load unpacked* on `chrome://extensions` during
+development. To build the distributable version (`dist/` and `dist/dist.zip`) from it, run:
 
 ```
 npm run build
