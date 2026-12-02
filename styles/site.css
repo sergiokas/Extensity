@@ -1966,7 +1966,7 @@ p {
   color: var(--gold);
 }
 
-.page-hero p {
+.page-hero h1 ~ p {
   max-width: 36rem;
   margin: 1.1rem auto 0;
   color: var(--muted);
@@ -2153,6 +2153,347 @@ p {
 
 .copy.copied .done {
   display: inline;
+}
+
+/* ---------- Unofficial copies page (unofficial.html) ---------- */
+
+.eyebrow .icon {
+  width: 1.1em;
+  height: 1.1em;
+}
+
+.official {
+  max-width: 52rem;
+  margin-inline: auto;
+  padding: clamp(1.5rem, 4.5vw, 2.75rem);
+  border: 1px solid rgb(252 185 53 / 0.45);
+  border-radius: calc(var(--radius) + 6px);
+  background:
+    radial-gradient(28rem 16rem at 100% 0%, rgb(255 170 0 / 0.12), transparent 70%),
+    linear-gradient(180deg, rgb(255 255 255 / 0.08), rgb(255 255 255 / 0.03));
+  box-shadow: 0 30px 70px -40px rgb(0 0 0 / 0.8);
+}
+
+.official-head {
+  display: flex;
+  align-items: center;
+  gap: 1.1rem;
+}
+
+.official-head img {
+  width: 64px;
+  height: 64px;
+  border-radius: 14px;
+  box-shadow: 0 8px 20px -8px rgb(0 0 0 / 0.6);
+}
+
+.official-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  color: var(--gold);
+  font-size: 0.85rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.official-label .icon {
+  width: 1.15em;
+  height: 1.15em;
+}
+
+.official h2 {
+  margin-top: 0.25rem;
+  font-family: var(--font-display);
+  font-size: clamp(1.5rem, 3vw, 2rem);
+  font-weight: 400;
+}
+
+.facts {
+  display: grid;
+  gap: 0;
+  margin: 1.75rem 0 0;
+  border-top: 1px solid var(--line);
+}
+
+.facts > div {
+  display: grid;
+  grid-template-columns: 9rem minmax(0, 1fr);
+  gap: 1rem;
+  padding: 0.8rem 0;
+  border-bottom: 1px solid var(--line);
+}
+
+@media (max-width: 560px) {
+  .facts > div {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.2rem;
+  }
+}
+
+.facts dt {
+  color: var(--faint);
+  font-size: 0.92rem;
+}
+
+.facts dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.facts a {
+  color: var(--cream);
+  text-decoration-color: rgb(255 246 233 / 0.35);
+  text-underline-offset: 3px;
+}
+
+.facts a:hover {
+  color: var(--gold);
+}
+
+.facts strong {
+  color: var(--gold);
+  font-weight: 600;
+}
+
+code {
+  font-family: var(--font-mono);
+  font-size: 0.88em;
+}
+
+.facts code,
+.checklist code,
+.listing p code,
+.mini-card code {
+  padding: 0.1em 0.4em;
+  border-radius: 5px;
+  background: rgb(0 0 0 / 0.3);
+}
+
+.official-note {
+  margin-top: 1.25rem;
+  color: var(--muted);
+}
+
+.disclaimer {
+  max-width: 52rem;
+  margin: 2rem auto 0;
+  padding: 1.5rem 1.75rem;
+  border-left: 4px solid var(--amber);
+  border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+  background: rgb(0 0 0 / 0.18);
+  color: var(--muted);
+  font-size: 1.08rem;
+}
+
+.disclaimer p + p {
+  margin-top: 0.75rem;
+}
+
+.disclaimer strong {
+  color: var(--text);
+}
+
+.listings {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr));
+  gap: 1.1rem;
+}
+
+.listing {
+  display: grid;
+  align-content: start;
+  gap: 1rem;
+  padding: 1.6rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--card);
+}
+
+.listing header {
+  display: grid;
+  gap: 0.35rem;
+}
+
+.listing .store {
+  justify-self: start;
+  padding: 0.2rem 0.65rem;
+  border-radius: 999px;
+  background: rgb(255 255 255 / 0.1);
+  color: var(--muted);
+  font-size: 0.78rem;
+  font-weight: 600;
+}
+
+.listing h3 {
+  margin-top: 0.35rem;
+  font-size: 1.25rem;
+  font-weight: 650;
+}
+
+.listing .id {
+  color: var(--faint);
+  font-size: 0.82rem;
+  overflow-wrap: anywhere;
+}
+
+.listing p {
+  color: var(--muted);
+}
+
+.listing.danger {
+  border-color: rgb(255 147 0 / 0.55);
+  background:
+    linear-gradient(180deg, rgb(255 147 0 / 0.1), rgb(255 147 0 / 0.02));
+}
+
+.listing.danger .store {
+  background: var(--orange);
+  color: var(--navy-900);
+}
+
+.signs {
+  display: grid;
+  gap: 0.7rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.signs li {
+  display: flex;
+  gap: 0.65rem;
+  color: var(--muted);
+}
+
+.signs .icon {
+  margin-top: 0.2em;
+  color: var(--amber);
+}
+
+.more-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr));
+  gap: 1.1rem;
+  margin-top: 1.1rem;
+}
+
+.mini-card {
+  display: flex;
+  gap: 1rem;
+  padding: 1.5rem;
+  border: 1px dashed var(--line-strong);
+  border-radius: var(--radius);
+}
+
+.mini-card > .icon {
+  width: 1.6rem;
+  height: 1.6rem;
+  color: var(--mist);
+}
+
+.mini-card h3 {
+  font-size: 1.1rem;
+  font-weight: 650;
+}
+
+.mini-card p {
+  margin-top: 0.4rem;
+  color: var(--muted);
+}
+
+.checked {
+  margin-top: 2rem;
+  color: var(--faint);
+  font-size: 0.92rem;
+}
+
+.checklist {
+  display: grid;
+  gap: 1rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.checklist li {
+  display: flex;
+  gap: 1rem;
+  padding: 1.2rem 1.3rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--card);
+  color: var(--muted);
+}
+
+.checklist li > div {
+  min-width: 0;
+}
+
+.checklist code {
+  word-break: break-all;
+}
+
+.checklist strong {
+  display: block;
+  margin-bottom: 0.2rem;
+  color: var(--text);
+  font-weight: 600;
+}
+
+.checklist .num {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  border-radius: 50%;
+  background: linear-gradient(180deg, var(--gold), var(--orange));
+  color: var(--navy-900);
+  font-family: var(--font-display);
+  font-weight: 700;
+}
+
+.report {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: clamp(1.25rem, 4vw, 2.5rem);
+  max-width: 52rem;
+  margin-inline: auto;
+  padding: clamp(1.75rem, 5vw, 3rem);
+  border: 1px solid var(--line-strong);
+  border-radius: calc(var(--radius) + 6px);
+  background: linear-gradient(180deg, rgb(255 255 255 / 0.07), rgb(255 255 255 / 0.03));
+}
+
+@media (max-width: 620px) {
+  .report {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.report-icon {
+  width: 3rem;
+  height: 3rem;
+  padding: 0.7rem;
+  border-radius: 14px;
+  background: linear-gradient(180deg, var(--mist), var(--steel));
+}
+
+.report h2 {
+  font-family: var(--font-display);
+  font-size: clamp(1.6rem, 3vw, 2.2rem);
+  font-weight: 400;
+}
+
+.report p {
+  margin-top: 0.9rem;
+  color: var(--muted);
+}
+
+.report .donate-row {
+  margin-top: 1.75rem;
 }
 
 /* ---------- Reveal on scroll ----------
