@@ -1,0 +1,153 @@
+import {
+  test as base,
+  expect,
+  chromium,
+  type BrowserContext,
+  type Locator,
+  type Page,
+  type Worker,
+} from '@playwright/test';
+import path from 'node:path';
+
+// `chrome` only exists inside the browser (service worker / extension pages).
+declare const chrome: any;
+declare global {
+  interface Window { vm: any }
+}
+
+const ROOT = path.resolve(__dirname, '..', '..');
+
+/** Directory loaded as Extensity: the repo root, or EXTENSITY_PATH (e.g. `dist`) to test the build. */
+export const EXTENSITY_PATH = path.resolve(ROOT, process.env.EXTENSITY_PATH || '.');
+
+const FIXTURE_DIR = path.join(ROOT, 'tests', 'fixtures', 'extensions');
+
+/** Dummy extensions loaded next to Extensity so it has something to manage. */
+export const FIXTURES = {
+  alpha: 'Fixture Alpha',
+  bravo: 'Fixture Bravo',
+  charlie: 'Fixture Charlie', // has an options page
+} as const;
+export type FixtureKey = keyof typeof FIXTURES;
+export const ALL_NAMES = Object.values(FIXTURES);
+
+type ExtensionPage = 'index.html' | 'options.html' | 'profiles.html';
+type StorageArea = 'sync' | 'local';
+
+/** Helpers bound to one test's browser context. */
+export class Extensity {
+  constructor(
+    readonly context: BrowserContext,
+    /** Extensity's background service worker (js/migration.js); runs code with full extension privileges. */
+    readonly worker: Worker,
+    readonly id: string,
+  ) {}
+
+  url(file: ExtensionPage): string {
+    return `chrome-extension://${this.id}/${file}`;
+  }
+
+  /** Open an Extensity page in a new tab and wait until its view model has loaded the extension list. */
+  async open(file: ExtensionPage): Promise<Page> {
+    const page = await this.context.newPage();
+    await page.goto(this.url(file));
+    if (file !== 'options.html') await waitForExtensionList(page);
+    return page;
+  }
+
+  openPopup() { return this.open('index.html'); }
+  openOptions() { return this.open('options.html'); }
+  openProfiles() { return this.open('profiles.html'); }
+
+  /** Write chrome.storage values before opening a page (e.g. options, profiles). */
+  async seed(values: Partial<Record<StorageArea, Record<string, unknown>>>): Promise<void> {
+    await this.worker.evaluate(async (v) => {
+      if (v.sync) await chrome.storage.sync.set(v.sync);
+      if (v.local) await chrome.storage.local.set(v.local);
+    }, values);
+  }
+
+  storage(area: StorageArea = 'sync'): Promise<Record<string, any>> {
+    return this.worker.evaluate((a) => chrome.storage[a].get(null), area);
+  }
+
+  /** Fixture key -> extension id. */
+  async ids(): Promise<Record<FixtureKey, string>> {
+    const all: { id: string; name: string }[] = await this.worker.evaluate(() => chrome.management.getAll());
+    const out = {} as Record<FixtureKey, string>;
+    for (const key of Object.keys(FIXTURES) as FixtureKey[]) {
+      const match = all.find((e) => e.name === FIXTURES[key]);
+      if (!match) throw new Error(`Fixture extension "${FIXTURES[key]}" is not installed`);
+      out[key] = match.id;
+    }
+    return out;
+  }
+
+  async isEnabled(key: FixtureKey): Promise<boolean> {
+    const id = (await this.ids())[key];
+    return this.worker.evaluate(async (i) => (await chrome.management.get(i)).enabled, id);
+  }
+
+  /** Fixture key -> enabled, read from chrome.management (the source of truth). */
+  async enabledState(): Promise<Record<FixtureKey, boolean>> {
+    const ids = await this.ids();
+    const out = {} as Record<FixtureKey, boolean>;
+    for (const key of Object.keys(ids) as FixtureKey[]) {
+      out[key] = await this.worker.evaluate(async (i) => (await chrome.management.get(i)).enabled, ids[key]);
+    }
+    return out;
+  }
+
+  /** Enable/disable a fixture behind Extensity's back (as the user would on chrome://extensions). */
+  async setEnabled(key: FixtureKey, enabled: boolean): Promise<void> {
+    const id = (await this.ids())[key];
+    await this.worker.evaluate(([i, e]) => chrome.management.setEnabled(i, e), [id, enabled] as const);
+  }
+}
+
+/**
+ * Pages build their view models asynchronously (chrome.management.getAll + chrome.storage reads).
+ * Wait until the fixture extensions are in the model so clicks don't race the initial load.
+ */
+export async function waitForExtensionList(page: Page): Promise<void> {
+  await page.waitForFunction((n) => {
+    const exts = window.vm && (window.vm.exts || window.vm.ext);
+    return !!exts && exts.extensions().length >= n;
+  }, ALL_NAMES.length);
+}
+
+/** Popup helpers (index.html). */
+export const popup = {
+  /** Extension rows; scope with `section` when Favorites duplicates rows. */
+  rows: (page: Page): Locator => page.locator('#content li.extension'),
+  row: (page: Page, name: string): Locator => page.locator('#content li.extension').filter({ hasText: name }),
+  rowNames: (page: Page): Locator => page.locator('#content li.extension > span'),
+  profiles: (page: Page): Locator => page.locator('section#profiles li'),
+  switchIcon: (page: Page): Locator => page.locator('#header a.switch i'),
+};
+
+export const test = base.extend<{ context: BrowserContext; extensity: Extensity }>({
+  // Every test gets a throwaway Chromium profile with Extensity + fixtures loaded unpacked.
+  // Must be Playwright's bundled Chromium: branded Google Chrome ignores --load-extension.
+  context: async ({ headless }, use) => {
+    const dirs = [EXTENSITY_PATH, ...['alpha', 'bravo', 'charlie'].map((d) => path.join(FIXTURE_DIR, d))].join(',');
+    const context = await chromium.launchPersistentContext('', {
+      channel: 'chromium', // full Chromium in new-headless mode; headless-shell can't load extensions
+      headless,
+      slowMo: Number(process.env.SLOWMO) || 0,
+      args: [`--disable-extensions-except=${dirs}`, `--load-extension=${dirs}`],
+    });
+    await use(context);
+    await context.close();
+  },
+
+  extensity: async ({ context }, use) => {
+    const isExtensity = (w: Worker) => w.url().endsWith('/js/migration.js');
+    const worker =
+      context.serviceWorkers().find(isExtensity) ??
+      (await context.waitForEvent('serviceworker', { predicate: isExtensity }));
+    await use(new Extensity(context, worker, new URL(worker.url()).host));
+  },
+});
+
+export { expect };

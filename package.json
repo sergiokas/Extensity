@@ -1,0 +1,25 @@
+{
+  "name": "extensity",
+  "private": true,
+  "description": "Quickly enable/disable Google Chrome extensions",
+  "license": "BSD-2-Clause",
+  "engines": {
+    "node": ">=20.11"
+  },
+  "scripts": {
+    "check": "node scripts/check.mjs",
+    "build": "make",
+    "test": "playwright test",
+    "test:headed": "playwright test --headed",
+    "test:ui": "playwright test --ui",
+    "test:debug": "playwright test --debug",
+    "test:dist": "make && EXTENSITY_PATH=dist playwright test",
+    "test:report": "playwright show-report",
+    "setup": "npm ci && playwright install chromium"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.65.2",
+    "sass": "^1.108.2",
+    "uglify-js": "^3.19.3"
+  }
+}

@@ -1,0 +1,6 @@
+{
+  "name": "Fixture Bravo",
+  "version": "1.0.0",
+  "manifest_version": 3,
+  "description": "Dummy extension loaded by the Extensity e2e tests."
+}

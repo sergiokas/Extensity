@@ -1,0 +1,7 @@
+{
+  "name": "Fixture Charlie",
+  "version": "1.0.0",
+  "manifest_version": 3,
+  "description": "Dummy extension with an options page, loaded by the Extensity e2e tests.",
+  "options_page": "options.html"
+}
