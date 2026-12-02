@@ -1,3 +1,8 @@
 dist/
 .project
 .vscode
+node_modules/
+test-results/
+playwright-report/
+blob-report/
+.DS_Store

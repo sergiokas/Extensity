@@ -2,17 +2,32 @@
 
 ## Prerequisites
 
-- uglify-js
-- sass
+- Node.js 20.11+
+- `make` and `zip`
+
+Install the tooling (uglify-js, sass and Playwright) locally:
 
 ```
-npm install -g uglify-js sass
+npm run setup
 ```
 
 ## Building
 
-To build the distributable version, just run:
+To build the distributable version (`dist/` and `dist/dist.zip`), run:
 
 ```
-make
+npm run build
 ```
+
+(`make` works too; it uses the tools from `node_modules/.bin`, falling back to globally installed ones.)
+
+## Checking and testing
+
+```
+npm run check        # static checks: manifest, file references, MV3 CSP rules
+npm test             # end-to-end tests in headless Chromium
+npm run test:headed  # same, with visible browser windows
+npm run test:dist    # build, then run the tests against dist/
+```
+
+See [AGENTS.md](AGENTS.md) for details on the test setup and project conventions.
