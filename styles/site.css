@@ -498,7 +498,7 @@ p {
   align-items: center;
   gap: 0.6rem;
   margin-bottom: 1.5rem;
-  padding: 0.35rem 0.9rem 0.35rem 0.4rem;
+  padding: 0.35rem 0.95rem;
   border: 1px solid var(--line-strong);
   border-radius: 999px;
   background: rgb(255 255 255 / 0.06);
@@ -598,7 +598,7 @@ p {
 
 .demo-window {
   position: relative;
-  min-height: 520px;
+  min-height: 452px;
   border: 1px solid rgb(255 255 255 / 0.16);
   border-radius: 14px;
   background: var(--navy-900);
@@ -1022,6 +1022,12 @@ p {
   box-shadow: 0 0 15px var(--px-hover-shadow) inset;
 }
 
+/* Set by the demo's opening animation when it clicks a row by itself */
+.px-row.auto-press {
+  background-color: var(--px-hover);
+  box-shadow: 0 0 0 2px var(--amber) inset;
+}
+
 .px-row:focus-visible {
   outline: 2px solid var(--steel);
   outline-offset: -2px;
@@ -1154,6 +1160,111 @@ p {
   stroke-width: 2.6;
 }
 
+/* Memory meter under the window: one segment per extension that's on */
+
+.mem {
+  margin-top: 1rem;
+  padding: 0.85rem 1rem 0.8rem;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: rgb(0 0 0 / 0.18);
+}
+
+.mem-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.25rem 1rem;
+}
+
+.mem-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  color: var(--muted);
+  font-size: 0.92rem;
+}
+
+.mem-label .icon {
+  width: 1.15em;
+  height: 1.15em;
+  color: var(--gold);
+}
+
+.mem-value {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.25rem;
+  color: var(--faint);
+  font-size: 0.92rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.mem-value b {
+  min-width: 2.4em;
+  color: var(--text);
+  font-size: 1.55rem;
+  font-weight: 700;
+  line-height: 1;
+  text-align: right;
+}
+
+.mem-delta {
+  margin-right: 0.5rem;
+  padding: 0.1rem 0.5rem;
+  border-radius: 999px;
+  background: rgb(70 195 123 / 0.16);
+  color: #8be0ae;
+  font-size: 0.82rem;
+  font-weight: 600;
+}
+
+.mem-delta.up {
+  background: rgb(255 170 0 / 0.16);
+  color: var(--gold);
+}
+
+.mem-bar {
+  display: flex;
+  height: 14px;
+  margin-top: 0.7rem;
+  border-radius: 999px;
+  background: rgb(255 255 255 / 0.07);
+  overflow: hidden;
+}
+
+/* Full width is every extension on (477 MB in the example) */
+.mem-seg {
+  position: relative;
+  flex: none;
+  width: calc(var(--mb) * 100% / 477);
+  transition: width 0.6s var(--ease-out);
+}
+
+.mem-seg::before {
+  content: "";
+  position: absolute;
+  inset: 0 2px 0 0;
+  background: var(--c);
+}
+
+.mem-seg.off {
+  width: 0;
+}
+
+.mem-note {
+  margin-top: 0.55rem;
+  color: var(--faint);
+  font-size: 0.8rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mem-seg {
+    transition: none;
+  }
+}
+
 /* Under the window */
 
 .demo-bar {
@@ -1225,7 +1336,7 @@ p {
 /* Narrow screens: drop the browser chrome we don't need */
 @container (max-width: 520px) {
   .demo-window {
-    min-height: 450px;
+    min-height: 452px;
   }
 
   .demo-nav,
@@ -1507,6 +1618,18 @@ p {
 .step p {
   margin-top: 0.55rem;
   color: var(--muted);
+}
+
+.key {
+  display: inline-block;
+  padding: 0 0.4em;
+  border: 1px solid var(--line-strong);
+  border-bottom-width: 2px;
+  border-radius: 5px;
+  background: rgb(255 255 255 / 0.06);
+  font-family: var(--font-mono);
+  font-size: 0.85em;
+  line-height: 1.5;
 }
 
 .step .kbd {

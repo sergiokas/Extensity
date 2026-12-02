@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Extensity: quickly enable and disable Chrome extensions</title>
-  <meta name="description" content="Extensity allows you to quickly enable and disable Google Chrome extensions with a single click.">
+  <meta name="description" content="Turn Chrome extensions on and off with one click, and keep Chrome lean by only running the ones you need. Free and open source since 2011.">
   <link rel="canonical" href="https://sergiokas.github.io/Extensity/">
   <meta name="theme-color" content="#304669">
   <meta name="color-scheme" content="dark">
@@ -12,7 +12,7 @@
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Extensity">
   <meta property="og:title" content="Extensity: quickly enable and disable Chrome extensions">
-  <meta property="og:description" content="Turn any Chrome extension on or off with one click, switch whole sets with Profiles, and keep your toolbar clean. Free and open source.">
+  <meta property="og:description" content="Turn Chrome extensions on and off with one click, and only run the ones you need. Free and open source since 2011.">
   <meta property="og:url" content="https://sergiokas.github.io/Extensity/">
   <meta property="og:image" content="https://sergiokas.github.io/Extensity/images/social.png">
   <meta property="og:image:width" content="1200">
@@ -64,6 +64,7 @@
     <symbol id="i-pointer" viewBox="0 0 24 24"><path d="m4 4 7 17 2.5-7.5L21 11 4 4z"/></symbol>
     <symbol id="i-pin" viewBox="0 0 24 24"><path d="M12 16v6M9 3h6l-1 6 3 3v2H7v-2l3-3-1-6z"/></symbol>
     <symbol id="i-chevron" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+    <symbol id="i-chip" viewBox="0 0 24 24"><rect x="5" y="5" width="14" height="14" rx="2"/><rect x="9" y="9" width="6" height="6"/><path d="M9 2v3M15 2v3M9 19v3M15 19v3M19 9h3M19 15h3M2 9h3M2 15h3"/></symbol>
     <symbol id="i-warning" viewBox="0 0 24 24"><path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0zM12 9v4M12 17h.01"/></symbol>
     <symbol id="i-back" viewBox="0 0 24 24"><path d="M19 12H5M11 6l-6 6 6 6"/></symbol>
     <symbol id="i-forward" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
@@ -103,25 +104,24 @@
     <section class="hero">
       <div class="container hero-grid">
         <div class="hero-copy">
-          <p class="hero-kicker rise" style="--i:0"><span class="pill">Free</span> Open source, since 2011</p>
-          <h1 class="rise" style="--i:1">Your extensions, <em>one click</em> away.</h1>
+          <p class="hero-kicker rise" style="--i:0">Free and open source since 2011</p>
+          <h1 class="rise" style="--i:1">Only run the extensions <em>you need</em>.</h1>
           <p class="hero-lead rise" style="--i:2">
-            Extensity lists every extension you've installed in one tidy popup. Switch any of them on or off
-            with a click, turn them all off at once, or swap whole sets with Profiles. Chrome stays fast,
-            and your toolbar stays clean.
+            Every extension you leave on uses memory, and a lot of them load into every page you open, even if
+            you haven't touched them in weeks. Extensity puts all of them in one list, so you can turn off the
+            ones you don't need right now and get them back with a click when you do.
           </p>
           <div class="hero-cta rise" style="--i:3">
             <a class="btn btn-primary" href="https://chromewebstore.google.com/detail/extensity/jjmflmamggggndanpgfnpelongoepncg">
               Add to Chrome <svg class="icon"><use href="#i-arrow"/></svg>
             </a>
             <a class="btn btn-ghost" href="https://github.com/sergiokas/Extensity">
-              <svg class="icon"><use href="#i-github"/></svg> View the source
+              <svg class="icon"><use href="#i-github"/></svg> Source on GitHub
             </a>
           </div>
           <ul class="hero-note rise" style="--i:4">
-            <li><svg class="icon"><use href="#i-check"/></svg> No ads</li>
-            <li><svg class="icon"><use href="#i-check"/></svg> No tracking</li>
-            <li><svg class="icon"><use href="#i-check"/></svg> Just two permissions</li>
+            <li><svg class="icon"><use href="#i-check"/></svg> No ads, no tracking</li>
+            <li><svg class="icon"><use href="#i-check"/></svg> 300,000 users on the Chrome Web Store</li>
           </ul>
         </div>
 
@@ -212,8 +212,28 @@
             </div>
           </div>
 
+          <!-- Memory used by the extensions that are on. Example figures; site.js keeps it in sync. -->
+          <div class="mem" id="mem">
+            <div class="mem-head">
+              <p class="mem-label"><svg class="icon" aria-hidden="true"><use href="#i-chip"/></svg> Memory used by extensions</p>
+              <p class="mem-value"><span class="mem-delta" id="mem-delta" hidden></span><b id="mem-mb">411</b> MB</p>
+            </div>
+            <div class="mem-bar" aria-hidden="true">
+              <span class="mem-seg" data-ext="ad" data-mb="128" style="--c:#e5484d;--mb:128" title="Ad Shield: 128 MB"></span>
+              <span class="mem-seg" data-ext="color" data-mb="34" style="--c:#d6409f;--mb:34" title="Color Picker: 34 MB"></span>
+              <span class="mem-seg" data-ext="grammar" data-mb="96" style="--c:#30a46c;--mb:96" title="Grammar Helper: 96 MB"></span>
+              <span class="mem-seg" data-ext="json" data-mb="22" style="--c:#6e56cf;--mb:22" title="JSON Viewer: 22 MB"></span>
+              <span class="mem-seg" data-ext="local" data-mb="48" style="--c:#4b5563;--mb:48" title="Local Build: 48 MB"></span>
+              <span class="mem-seg" data-ext="translate" data-mb="61" style="--c:#0090ff;--mb:61" title="Page Translator: 61 MB"></span>
+              <span class="mem-seg" data-ext="shot" data-mb="41" style="--c:#12a594;--mb:41" title="Screenshot Tool: 41 MB"></span>
+              <span class="mem-seg" data-ext="tabs" data-mb="29" style="--c:#3e63dd;--mb:29" title="Tab Suspender: 29 MB"></span>
+              <span class="mem-seg" data-ext="video" data-mb="18" style="--c:#f76b15;--mb:18" title="Video Speed: 18 MB"></span>
+            </div>
+            <p class="mem-note">Example numbers. What you save depends on your extensions and how many tabs you have open.</p>
+          </div>
+
           <div class="demo-bar">
-            <p class="demo-hint"><svg class="icon" aria-hidden="true"><use href="#i-pointer"/></svg> <span id="demo-msg" aria-live="polite">Try it: click an extension, a profile or the switch.</span></p>
+            <p class="demo-hint"><svg class="icon" aria-hidden="true"><use href="#i-pointer"/></svg> <span id="demo-msg" aria-live="polite">Try it: click an extension to turn it off and watch the memory go down.</span></p>
             <div class="demo-controls">
               <button class="chip" type="button" id="demo-dark" aria-pressed="false"><svg class="icon" aria-hidden="true"><use href="#i-moon"/></svg> Dark mode</button>
               <button class="chip" type="button" id="demo-reset"><svg class="icon" aria-hidden="true"><use href="#i-reload"/></svg> Reset</button>
@@ -227,19 +247,19 @@
     <section class="section section-dark" id="features">
       <div class="container">
         <div class="section-head reveal">
-          <p class="eyebrow">Features</p>
-          <h2 class="section-title">Made for people with <em>too many</em> extensions.</h2>
+          <h2 class="section-title">Why turn extensions off?</h2>
           <p class="section-lead">
-            Extensions you don't need right now still use memory, slow pages down and crowd the toolbar.
-            Extensity keeps all of them a click away, so you only run the ones you're using.
+            Extensions you aren't using still take up memory. Most of them load into every page you open, and
+            some keep running in the background the whole time. An extension that's turned off doesn't run at
+            all. Turning it back on takes one click, and it comes back with all its settings.
           </p>
         </div>
 
         <div class="features">
           <article class="feature wide reveal">
             <div class="feature-icon amber"><svg class="icon"><use href="#i-pointer"/></svg></div>
-            <h3>One click on, one click off</h3>
-            <p>Every extension is listed in one popup. Click a name to disable it, and click it again to bring it back. Its settings and data stay just as you left them.</p>
+            <h3>One click to turn it off</h3>
+            <p>All your extensions are in the Extensity popup. Click one to turn it off, and click it again when you need it. Nothing gets uninstalled, so its settings and data stay where they were.</p>
             <div class="mini" aria-hidden="true">
               <span class="mini-chip"><span class="ext-ico" style="--c:#e5484d"><svg class="icon"><use href="#i-shield"/></svg></span>Ad Shield</span>
               <span class="mini-chip off"><span class="ext-ico" style="--c:#f76b15"><svg class="icon"><use href="#g-play"/></svg></span>Video Speed</span>
@@ -250,8 +270,8 @@
 
           <article class="feature wide reveal">
             <div class="feature-icon amber"><svg class="icon"><use href="#i-power"/></svg></div>
-            <h3>The master switch</h3>
-            <p>Turn every extension off with a single click, then back on with another. Extensity remembers exactly which ones were running.</p>
+            <h3>Or turn everything off</h3>
+            <p>The switch at the top of the popup turns all your extensions off. Flip it again and the ones that were on come back, and only those.</p>
             <div class="mini-switch" aria-hidden="true">
               <span class="track"></span>
               <span class="tiles">
@@ -268,37 +288,37 @@
           <article class="feature reveal">
             <div class="feature-icon"><svg class="icon"><use href="#i-layers"/></svg></div>
             <h3>Profiles</h3>
-            <p>Group extensions into profiles like <em>Work</em> or <em>Web dev</em>, and switch the whole set with one click.</p>
+            <p>Make a profile for each thing you do, like <em>Work</em> or <em>Web dev</em>, with the extensions it needs. Picking a profile turns those on and everything else off.</p>
           </article>
 
           <article class="feature reveal">
             <div class="feature-icon"><svg class="icon"><use href="#i-bulb"/></svg></div>
             <h3>Always On</h3>
-            <p>Pick the extensions you never want off. They stay enabled whichever profile you choose.</p>
+            <p>Extensions you never want off, like a password manager, go in Always On. They stay on whatever profile you pick.</p>
           </article>
 
           <article class="feature reveal">
             <div class="feature-icon"><svg class="icon"><use href="#i-star"/></svg></div>
             <h3>Favorites</h3>
-            <p>Keep the extensions you reach for most in their own list at the top of the popup.</p>
+            <p>The ones you use most can go in Favorites, at the top of the list.</p>
           </article>
 
           <article class="feature reveal">
             <div class="feature-icon"><svg class="icon"><use href="#i-search"/></svg></div>
-            <h3>Instant search</h3>
-            <p>Start typing to find any extension, even in a list of hundreds. The ideal companion for extension collectors.</p>
+            <h3>Search</h3>
+            <p>Start typing and the list filters as you go. Handy if you collect extensions and the list no longer fits on the screen.</p>
           </article>
 
           <article class="feature reveal">
             <div class="feature-icon"><svg class="icon"><use href="#i-sync"/></svg></div>
-            <h3>Synced everywhere</h3>
-            <p>Your options and profiles follow you to every computer where you're signed in to Chrome.</p>
+            <h3>Sync</h3>
+            <p>Options and profiles sync through your Chrome account, so you get the same setup on every computer you sign in to.</p>
           </article>
 
           <article class="feature reveal">
             <div class="feature-icon"><svg class="icon"><use href="#i-moon"/></svg></div>
             <h3>Dark mode</h3>
-            <p>The popup follows your system's light or dark theme. Try the <em>Dark mode</em> button under the demo above.</p>
+            <p>The popup follows your system's light or dark setting. The <em>Dark mode</em> button under the demo shows what it looks like.</p>
           </article>
         </div>
       </div>
@@ -308,21 +328,20 @@
     <section class="section" id="start">
       <div class="container">
         <div class="section-head center reveal">
-          <p class="eyebrow">Get started</p>
-          <h2 class="section-title">Up and running in a minute.</h2>
+          <h2 class="section-title">Getting started</h2>
         </div>
         <ol class="steps">
           <li class="step reveal">
-            <h3>Add it to Chrome</h3>
-            <p>Install Extensity from the <a class="text-link" href="https://chromewebstore.google.com/detail/extensity/jjmflmamggggndanpgfnpelongoepncg">Chrome Web Store</a>. It's free, and there's no account to create.</p>
+            <h3>Install it</h3>
+            <p>Add Extensity from the <a class="text-link" href="https://chromewebstore.google.com/detail/extensity/jjmflmamggggndanpgfnpelongoepncg">Chrome Web Store</a>. It's free, and you don't need an account.</p>
           </li>
           <li class="step reveal">
-            <h3>Pin it to the toolbar</h3>
-            <p>Click the <span class="kbd" title="Extensions menu"><svg class="icon" aria-hidden="true"><use href="#i-puzzle"/></svg></span> extensions menu in Chrome's toolbar, then the <span class="kbd" title="Pin"><svg class="icon" aria-hidden="true"><use href="#i-pin"/></svg></span> pin next to Extensity.</p>
+            <h3>Pin it</h3>
+            <p>Chrome puts new extensions in the <span class="kbd" title="Extensions menu"><svg class="icon" aria-hidden="true"><use href="#i-puzzle"/></svg></span> puzzle piece menu. Open it and click the <span class="kbd" title="Pin"><svg class="icon" aria-hidden="true"><use href="#i-pin"/></svg></span> pin next to Extensity so it stays in the toolbar.</p>
           </li>
           <li class="step reveal">
-            <h3>Start switching</h3>
-            <p>Click the Extensity icon, then any extension to turn it on or off. Set up profiles from the <span class="kbd" title="Profiles"><svg class="icon" aria-hidden="true"><use href="#i-user"/></svg></span> icon in the popup.</p>
+            <h3>Turn off what you don't need</h3>
+            <p>Click the Extensity icon, then any extension to turn it off. Profiles are set up from the <span class="kbd" title="Profiles"><svg class="icon" aria-hidden="true"><use href="#i-user"/></svg></span> person icon in the popup.</p>
           </li>
         </ol>
       </div>
@@ -332,16 +351,15 @@
     <section class="section section-dark" id="privacy">
       <div class="container split">
         <div class="section-head reveal">
-          <p class="eyebrow">Privacy &amp; open source</p>
-          <h2 class="section-title">Two permissions. <em>No ads.</em> No tracking.</h2>
+          <h2 class="section-title">It only asks for two permissions</h2>
           <p class="section-lead">
-            Extensity only asks Chrome for what it needs to do its job. It has no servers and no analytics,
-            and it doesn't send your data anywhere.
+            Extensity has no servers, no analytics and no accounts. Nothing leaves your browser, apart from your
+            settings, which sync through your own Chrome account.
           </p>
           <ul class="promises">
-            <li><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg><span><strong>No ads, ever.</strong> No paid Pro version and no in-app purchases either.</span></li>
-            <li><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg><span><strong>No tracking.</strong> Extensity doesn't collect anything about you or your extensions.</span></li>
-            <li><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg><span><strong>Open source since 2011.</strong> Every line is on GitHub, under a BSD license.</span></li>
+            <li><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg><span><strong>No ads.</strong> There's no paid version and nothing to buy, either.</span></li>
+            <li><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg><span><strong>No tracking.</strong> It doesn't collect anything about you or your extensions.</span></li>
+            <li><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg><span><strong>Open source since 2011.</strong> The code is on GitHub under a BSD license, so you can check all of this yourself.</span></li>
           </ul>
         </div>
 
@@ -367,19 +385,18 @@
     <section class="section" id="history">
       <div class="container">
         <div class="section-head reveal">
-          <p class="eyebrow">History</p>
-          <h2 class="section-title">Small improvements, since 2011.</h2>
+          <h2 class="section-title">Around since 2011</h2>
         </div>
         <ol class="timeline">
-          <li class="reveal"><span class="year">2011</span><h3>First release</h3><p>One list of every extension, and a click to switch each one.</p></li>
-          <li class="reveal"><span class="year">2015</span><h3>Master switch</h3><p>Turn every extension off, then back on.</p></li>
-          <li class="reveal"><span class="year">2016</span><h3>Profiles</h3><p>The most requested feature: switch groups of extensions at once.</p></li>
-          <li class="reveal"><span class="year">2017</span><h3>Search</h3><p>A search box for long lists.</p></li>
-          <li class="reveal"><span class="year">2018</span><h3>Sync</h3><p>Settings and profiles follow you between computers.</p></li>
+          <li class="reveal"><span class="year">2011</span><h3>First release</h3><p>A list of all your extensions, and a click to turn each one on or off.</p></li>
+          <li class="reveal"><span class="year">2015</span><h3>Master switch</h3><p>Everything off, then back on.</p></li>
+          <li class="reveal"><span class="year">2016</span><h3>Profiles</h3><p>The feature people asked for the most.</p></li>
+          <li class="reveal"><span class="year">2017</span><h3>Search</h3><p>For long lists.</p></li>
+          <li class="reveal"><span class="year">2018</span><h3>Sync</h3><p>The same settings and profiles on all your computers.</p></li>
           <li class="reveal"><span class="year">2020</span><h3>Always On</h3><p>Extensions that stay on in every profile.</p></li>
-          <li class="reveal"><span class="year">2024</span><h3>Favorites &amp; dark mode</h3><p>Plus the move to Manifest V3.</p></li>
+          <li class="reveal"><span class="year">2024</span><h3>Favorites and dark mode</h3><p>And the move to Manifest V3.</p></li>
         </ol>
-        <p class="after-list reveal"><a class="text-link" href="https://github.com/sergiokas/Extensity#whats-new">Read the full changelog <svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></a></p>
+        <p class="after-list reveal"><a class="text-link" href="https://github.com/sergiokas/Extensity#whats-new">Full changelog on GitHub <svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></a></p>
       </div>
     </section>
 
@@ -387,47 +404,53 @@
     <section class="section section-dark" id="faq">
       <div class="container">
         <div class="section-head center reveal">
-          <p class="eyebrow">FAQ</p>
-          <h2 class="section-title">Questions, answered.</h2>
+          <h2 class="section-title">Questions</h2>
         </div>
         <div class="faq reveal">
           <details>
-            <summary>Does disabling an extension delete its data? <svg class="icon" aria-hidden="true"><use href="#i-chevron"/></svg></summary>
-            <div class="answer"><p>No. Disabling an extension only stops it from running. Its settings and data stay where they are, and it picks up where it left off when you turn it back on.</p></div>
+            <summary>Does turning extensions off really make Chrome faster? <svg class="icon" aria-hidden="true"><use href="#i-chevron"/></svg></summary>
+            <div class="answer">
+              <p>Yes, if they were doing something. An extension that's turned off doesn't run at all: nothing in the background, and nothing added to the pages you visit. How much you notice depends on what you have installed. Ad blockers, grammar checkers and anything that works on every page are usually the heaviest.</p>
+              <p>To see how much memory each one uses, open Chrome's Task Manager: <span class="key">Shift</span>+<span class="key">Esc</span>, or <em>Window › Task Manager</em> on a Mac.</p>
+            </div>
+          </details>
+          <details>
+            <summary>Does turning an extension off delete its data? <svg class="icon" aria-hidden="true"><use href="#i-chevron"/></svg></summary>
+            <div class="answer"><p>No. It just stops running. Its settings and data stay put, and it's the way you left it when you turn it back on.</p></div>
           </details>
           <details>
             <summary>I installed Extensity. Where is it? <svg class="icon" aria-hidden="true"><use href="#i-chevron"/></svg></summary>
-            <div class="answer"><p>Chrome tucks new extensions into the puzzle-piece menu on the right of the toolbar. Open it and click the pin next to Extensity to keep its icon in the toolbar.</p></div>
+            <div class="answer"><p>Chrome hides new extensions in the puzzle piece menu on the right of the toolbar. Open it and click the pin next to Extensity to keep it in the toolbar.</p></div>
           </details>
           <details>
             <summary>How do profiles work? <svg class="icon" aria-hidden="true"><use href="#i-chevron"/></svg></summary>
             <div class="answer">
-              <p>A profile is a named set of extensions, like <em>Work</em> or <em>Web dev</em>. Pick one in the popup and Extensity turns on exactly those extensions and turns the rest off. You create and edit profiles on the profiles page, which opens from the person icon in the popup.</p>
-              <p>Extensions in the <em>Always On</em> profile are added to every profile, so they stay on whichever one you pick.</p>
+              <p>A profile is a list of extensions with a name, like <em>Work</em> or <em>Web dev</em>. When you pick one in the popup, Extensity turns on the extensions in it and turns off the rest. You make and edit profiles on the profiles page (the person icon in the popup).</p>
+              <p>Anything in <em>Always On</em> is part of every profile, so it stays on no matter which one you pick.</p>
             </div>
           </details>
           <details>
             <summary>Are my settings synced between computers? <svg class="icon" aria-hidden="true"><use href="#i-chevron"/></svg></summary>
-            <div class="answer"><p>Yes. Options and profiles are saved with Chrome sync, so they follow you to other computers where you're signed in. If your profiles grow past Chrome's sync size limit, Extensity keeps them on the current computer instead.</p></div>
+            <div class="answer"><p>Yes. Options and profiles are saved with Chrome sync, so they show up on other computers where you're signed in to Chrome. Chrome limits how much an extension can sync, though. If your profiles get bigger than that, Extensity keeps them only on the computer you're using.</p></div>
           </details>
           <details>
             <summary>Why can't I turn some extensions off? <svg class="icon" aria-hidden="true"><use href="#i-chevron"/></svg></summary>
-            <div class="answer"><p>Some extensions are installed by an administrator, for example on school or work Chromebooks. Chrome doesn't let any other extension turn those off, Extensity included.</p></div>
+            <div class="answer"><p>Those were installed by an administrator, which is common on school and work Chromebooks. Chrome doesn't let other extensions turn them off, and that includes Extensity.</p></div>
           </details>
           <details>
             <summary>Does it work in Edge, Brave or other browsers? <svg class="icon" aria-hidden="true"><use href="#i-chevron"/></svg></summary>
-            <div class="answer"><p>Extensity is built for Chrome, and runs in Chromium-based browsers that can install from the Chrome Web Store, such as Microsoft Edge and Brave. In Edge, turn on <em>Allow extensions from other stores</em> first.</p></div>
+            <div class="answer"><p>Extensity is made for Chrome, but it also works in browsers that can install from the Chrome Web Store, like Microsoft Edge and Brave. In Edge you need to turn on <em>Allow extensions from other stores</em> first.</p></div>
           </details>
           <details>
             <summary>Is there an Extensity for Firefox, or an Extensity Plus or Ultra? <svg class="icon" aria-hidden="true"><use href="#i-chevron"/></svg></summary>
             <div class="answer">
-              <p>No. Extensity is only published on the Chrome Web Store. The listings called Extensity in the Firefox and Edge stores, and editions like Plus or Ultra, were made by other people. Some of them copy Extensity's name and icon to look official.</p>
-              <p><a class="text-link" href="unofficial.html">See the known copies and how to check you have the real one</a>.</p>
+              <p>No. I only publish Extensity on the Chrome Web Store. The ones called Extensity in the Firefox and Edge stores, and things like Extensity Plus or Ultra, were made by other people. Some of them copy Extensity's name and icon to look like the real one.</p>
+              <p><a class="text-link" href="unofficial.html">Read the security advisory</a> to see the known copies and how to check yours.</p>
             </div>
           </details>
           <details>
             <summary>I found a bug or have an idea. Where do I send it? <svg class="icon" aria-hidden="true"><use href="#i-chevron"/></svg></summary>
-            <div class="answer"><p>Please <a class="text-link" href="https://github.com/sergiokas/Extensity/issues">open an issue on GitHub</a>. Bug reports, feature ideas and pull requests are all welcome.</p></div>
+            <div class="answer"><p><a class="text-link" href="https://github.com/sergiokas/Extensity/issues">Open an issue on GitHub</a>. Bugs, ideas and pull requests are all welcome there.</p></div>
           </details>
         </div>
       </div>
@@ -437,17 +460,16 @@
     <section class="section" id="support">
       <div class="container">
         <div class="section-head center reveal">
-          <p class="eyebrow">Support</p>
-          <h2 class="section-title">Free for everyone. <em>Kept going by you.</em></h2>
+          <h2 class="section-title">Help keep Extensity free</h2>
         </div>
         <div class="support-card reveal">
           <img class="avatar" src="images/headshot.jpg" width="72" height="72" alt="Sergio, the author of Extensity">
           <div>
             <blockquote>
-              <p>I started Extensity as a hobby project, and I want to keep it free, with all its features, for everyone.</p>
-              <p>If it makes your day a little easier, please consider a small donation. It pays for the time to keep it working with new Chrome releases, answer support requests and build new features.</p>
+              <p>I started Extensity as a hobby project, and I want to keep it, with all its features, free for everyone.</p>
+              <p>If you find it useful, please consider a small donation. It pays for the time it takes to keep it working with new Chrome releases, answer support questions and add new features.</p>
             </blockquote>
-            <p class="signature">Sergio, author of Extensity · <a href="help.html">Read the whole story</a></p>
+            <p class="signature">Sergio, author of Extensity · <a href="help.html">Read the whole note</a></p>
 
             <div class="donate-row">
               <form action="https://www.paypal.com/cgi-bin/webscr" method="post" target="_top">
@@ -460,7 +482,7 @@
 
             <p class="other-help">
               <span>Other ways to help:</span>
-              <a class="text-link" href="https://chromewebstore.google.com/detail/extensity/jjmflmamggggndanpgfnpelongoepncg/reviews">Rate it on the Web Store</a>
+              <a class="text-link" href="https://chromewebstore.google.com/detail/extensity/jjmflmamggggndanpgfnpelongoepncg/reviews">Leave a review</a>
               <a class="text-link" href="https://github.com/sergiokas/Extensity/issues">Report a bug</a>
               <a class="text-link" href="https://github.com/sergiokas/Extensity">Contribute on GitHub</a>
             </p>
@@ -476,9 +498,9 @@
           <p class="warning-kicker">Security advisory</p>
           <h2 id="advisory-title">Watch out for fake copies of Extensity.</h2>
           <p>
-            Listings called “Extensity” in the Firefox and Microsoft Edge stores copy its name, icon and description,
-            and ask for permissions Extensity never needs. They weren't made by Extensity's author. The real
-            Extensity is only on the Chrome Web Store.
+            Some listings in the Firefox and Microsoft Edge stores use Extensity's name, icon and description. I
+            didn't make them, and they ask for permissions Extensity doesn't need. The real Extensity is only on
+            the Chrome Web Store.
           </p>
           <div class="warning-actions">
             <a class="btn btn-ghost" href="unofficial.html">Read the security advisory <svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></a>

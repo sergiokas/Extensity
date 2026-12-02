@@ -35,10 +35,50 @@ function initDemo(root) {
     .map((row) => row.dataset.ext);
   const hint = message.textContent;
 
+  // Memory meter: example figures for each extension, in MB (data-mb in the page).
+  const segments = new Map(
+    [...root.querySelectorAll('.mem-seg')].map((el) => [el.dataset.ext, el]),
+  );
+  const memoryOf = (id) => Number(segments.get(id)?.dataset.mb ?? 0);
+  const memNumber = root.querySelector('#mem-mb');
+  const memDelta = root.querySelector('#mem-delta');
+  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+
   // Same model as the real popup (js/index.js on master).
   let enabled = new Set(initiallyEnabled);
   let toggled = []; // ids the master switch turned off, restored on the next flip
   let activeProfile = null;
+
+  const memoryInUse = () => [...enabled].reduce((sum, id) => sum + memoryOf(id), 0);
+  const initialMemory = memoryInUse();
+  let shownMemory = initialMemory;
+  let countFrame;
+
+  // Count the number towards the new total instead of jumping to it.
+  function showMemory() {
+    const target = memoryInUse();
+    const diff = initialMemory - target;
+    memDelta.hidden = diff === 0;
+    memDelta.classList.toggle('up', diff < 0);
+    memDelta.textContent = diff > 0 ? `−${diff} MB` : `+${-diff} MB`;
+    for (const [id, seg] of segments) seg.classList.toggle('off', !enabled.has(id));
+
+    cancelAnimationFrame(countFrame);
+    if (reduceMotion.matches) {
+      shownMemory = target;
+      memNumber.textContent = target;
+      return;
+    }
+    const from = shownMemory;
+    const start = performance.now();
+    const step = (now) => {
+      const t = Math.min((now - start) / 600, 1);
+      shownMemory = Math.round(from + (target - from) * (1 - (1 - t) ** 3));
+      memNumber.textContent = shownMemory;
+      if (t < 1) countFrame = requestAnimationFrame(step);
+    };
+    countFrame = requestAnimationFrame(step);
+  }
 
   function render() {
     for (const row of extRows) {
@@ -54,12 +94,25 @@ function initDemo(root) {
     masterSwitch.title = switchedOff
       ? 'Switch the extensions back on.'
       : 'Switch enabled extensions off. Click again to switch back on.';
+    showMemory();
   }
 
   function say(text) {
     const count = document.createElement('strong');
     count.textContent = enabled.size;
-    message.replaceChildren(text ? `${text} · ` : '', count, ` of ${extRows.length} extensions on`);
+    message.replaceChildren(
+      text ? `${text} · ` : '',
+      count,
+      ` of ${extRows.length} on, ${memoryInUse()} MB`,
+    );
+  }
+
+  function toggleExtension(id) {
+    if (enabled.has(id)) enabled.delete(id);
+    else enabled.add(id);
+    activeProfile = null;
+    render();
+    say(`${names[id]} ${enabled.has(id) ? 'on' : 'off'}`);
   }
 
   let toastTimer;
@@ -78,11 +131,7 @@ function initDemo(root) {
         showToast(`Opens the options page of ${names[id]}`);
         return;
       }
-      if (enabled.has(id)) enabled.delete(id);
-      else enabled.add(id);
-      activeProfile = null;
-      render();
-      say(`${names[id]} ${enabled.has(id) ? 'on' : 'off'}`);
+      toggleExtension(id);
     });
   }
 
@@ -158,6 +207,50 @@ function initDemo(root) {
     applyTheme();
   });
   applyTheme();
+
+  // The first time the demo comes into view, it turns a few extensions off by
+  // itself so you can see the memory go down. Any click or key press in the
+  // demo stops it, and it never runs again. Skipped for reduced motion.
+  const autoplaySteps = ['grammar', 'shot', 'color', 'json'];
+  let autoplayTimer;
+  let interacted = false;
+
+  function stopAutoplay() {
+    interacted = true;
+    clearTimeout(autoplayTimer);
+    for (const row of extRows) row.classList.remove('auto-press');
+  }
+  root.addEventListener('pointerdown', stopAutoplay, { capture: true });
+  root.addEventListener('keydown', stopAutoplay, { capture: true });
+
+  function autoplay(index = 0) {
+    if (interacted || popup.hidden) return;
+    if (index === autoplaySteps.length) {
+      const off = autoplaySteps.length;
+      message.textContent = `${off} extensions off, ${initialMemory - memoryInUse()} MB freed. Your turn: click anything in the popup.`;
+      return;
+    }
+    const id = autoplaySteps[index];
+    const row = extRows.find((r) => r.dataset.ext === id);
+    row.classList.add('auto-press');
+    autoplayTimer = setTimeout(() => {
+      row.classList.remove('auto-press');
+      if (enabled.has(id)) toggleExtension(id);
+      autoplayTimer = setTimeout(() => autoplay(index + 1), 550);
+    }, 250);
+  }
+
+  if (!reduceMotion.matches && 'IntersectionObserver' in window) {
+    const watcher = new IntersectionObserver(
+      (entries) => {
+        if (!entries.some((entry) => entry.isIntersecting)) return;
+        watcher.disconnect();
+        autoplayTimer = setTimeout(() => autoplay(), 900);
+      },
+      { threshold: 0.6 },
+    );
+    watcher.observe(root.querySelector('.demo-window'));
+  }
 
   resetButton.addEventListener('click', () => {
     enabled = new Set(initiallyEnabled);
