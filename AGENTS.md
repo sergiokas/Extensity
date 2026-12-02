@@ -27,6 +27,10 @@ Requires Node 20.11+.
 **Before calling work done:** `npm run check && npm test`. Also run `npm run test:dist` if you touched the
 `Makefile`, added files, or changed anything minification could break.
 
+CI (`.github/workflows/test.yml`) runs `check`, `test` and `test:dist` on Ubuntu for every pull request and every
+push to `master`. The HTML report is uploaded as the `playwright-report` artifact; on failure, traces and
+screenshots are uploaded as `test-results`.
+
 To try changes by hand: `chrome://extensions` → Developer mode → *Load unpacked* → select the repo root.
 
 ## Layout
