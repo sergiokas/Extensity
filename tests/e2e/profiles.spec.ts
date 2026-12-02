@@ -1,5 +1,5 @@
 import type { Page } from '@playwright/test';
-import { test, expect, popup, FIXTURES, type FixtureKey } from './fixtures';
+import { test, expect, popup, waitForPageReady, FIXTURES, type FixtureKey } from './fixtures';
 
 const sidebar = {
   reserved: (page: Page, name: 'Always On' | 'Favorites') => page.locator('ul.items').first().locator('li', { hasText: name }),
@@ -125,6 +125,7 @@ test.describe('profiles page', () => {
     expect(sync.profiles).toBeUndefined();
 
     await page.reload();
+    await waitForPageReady(page);
     await expect(sidebar.profiles(page)).toHaveCount(1); // read back from local storage
   });
 

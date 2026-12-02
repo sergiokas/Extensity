@@ -6,3 +6,7 @@ test-results/
 playwright-report/
 blob-report/
 .DS_Store
+
+# Claude Code: local worktrees and per-user settings
+.claude/worktrees/
+.claude/settings.local.json

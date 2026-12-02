@@ -90,15 +90,16 @@ Changing or renaming keys affects every user's synced data and needs a migration
   `--load-extension`, and the default headless shell can't run extensions.
 - Playwright can't click the toolbar button, so the popup is tested by opening `chrome-extension://<id>/index.html` in a tab.
 - Use the `extensity` fixture (`tests/e2e/fixtures.ts`):
-  - `openPopup()` / `openOptions()` / `openProfiles()` open a page and wait for the models to load
+  - `openPopup()` / `openOptions()` / `openProfiles()` open a page and wait until it is ready: the extension
+    list is loaded and the initial `chrome.storage` reads have been answered
   - `seed({ sync, local })` presets storage **before** opening a page
   - `storage(area)` reads storage
   - `ids()` maps fixture keys to extension ids
   - `isEnabled(key)`, `enabledState()` and `setEnabled(key, bool)` read and change real enabled state through
     `chrome.management` in Extensity's service worker
 - Assert on real extension state with `expect.poll(() => extensity.enabledState())`, not only on CSS classes.
-- Pages load storage asynchronously. When an option changes behavior, wait for a visible effect of it before
-  interacting (see the `keepAlwaysOn` test).
+- Pages load their data asynchronously, and clicking before it has loaded makes tests flaky (see Known issues).
+  After `page.reload()` or other manual navigation, call `waitForPageReady(page)` before interacting.
 - Known bugs are encoded as `test.fail()` with a comment. When you fix the bug, remove `test.fail()`. Playwright
   reports "expected to fail, but passed" until you do.
 - On failure, traces and screenshots are in `test-results/`; open one with `npx playwright show-trace <trace.zip>`.
@@ -123,6 +124,9 @@ Changing or renaming keys affects every user's synced data and needs a migration
 
 - Clearing the active profile isn't persisted: `unsetProfile()` writes `activeProfile: undefined`, which
   `chrome.storage` ignores (covered by a `test.fail()` in `popup.spec.ts`).
+- The `persistable` extender only starts saving once its initial storage read returns. A change made before
+  then (e.g. flipping the master switch the instant the popup opens) is applied but never saved. A person
+  can't click that fast, but automation can.
 - `DismissalsCollection` stores the whole `storage.get` result object instead of the array, so dismissals never
   persist. Only an unused computed in `index.js` reads it.
 - `js/migration.js` compares versions as strings (`"1.13.0" < "1.4.0"` is true) and reads `localStorage`,
