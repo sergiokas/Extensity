@@ -1,58 +1,488 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
-  <meta charset='utf-8'>
-  <title>Extensity for Google Chrome</title>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Extensity: quickly enable and disable Chrome extensions</title>
   <meta name="description" content="Extensity allows you to quickly enable and disable Google Chrome extensions with a single click.">
-  <link rel="shortcut icon" href="images/icon16.png" />
-  <link rel="stylesheet" href="styles/index.css" type="text/css" />
+  <link rel="canonical" href="https://sergiokas.github.io/Extensity/">
+  <meta name="theme-color" content="#304669">
+  <meta name="color-scheme" content="dark">
+
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Extensity">
+  <meta property="og:title" content="Extensity: quickly enable and disable Chrome extensions">
+  <meta property="og:description" content="Turn any Chrome extension on or off with one click, switch whole sets with Profiles, and keep your toolbar clean. Free and open source.">
+  <meta property="og:url" content="https://sergiokas.github.io/Extensity/">
+  <meta property="og:image" content="https://sergiokas.github.io/Extensity/images/social.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Extensity: quickly enable and disable Chrome extensions">
+  <meta name="twitter:card" content="summary_large_image">
+
+  <link rel="icon" href="images/icon16.png" sizes="16x16" type="image/png">
+  <link rel="icon" href="images/icon48.png" sizes="48x48" type="image/png">
+  <link rel="icon" href="images/icon128.png" sizes="128x128" type="image/png">
+  <link rel="apple-touch-icon" href="images/icon128.png">
+  <link rel="stylesheet" href="styles/site.css">
+  <script type="module" src="scripts/site.js"></script>
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "SoftwareApplication",
+    "name": "Extensity",
+    "description": "Quickly enable and disable Google Chrome extensions with a single click.",
+    "applicationCategory": "BrowserApplication",
+    "operatingSystem": "Google Chrome",
+    "url": "https://sergiokas.github.io/Extensity/",
+    "downloadUrl": "https://chromewebstore.google.com/detail/extensity/jjmflmamggggndanpgfnpelongoepncg",
+    "image": "https://sergiokas.github.io/Extensity/images/icon128.png",
+    "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" }
+  }
+  </script>
 </head>
 <body>
-  <div id="container">
-    <h1><img src="images/icon48.png" /> <a href="index.html">Extensity</a></h1>
-    <div class="description">
-      Quickly enable/disable Google Chrome extensions
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <symbol id="i-github" viewBox="0 0 16 16"><path class="solid" fill="currentColor" stroke="none" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></symbol>
+    <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+    <symbol id="i-external" viewBox="0 0 24 24"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6M15 3h6v6M10 14 21 3"/></symbol>
+    <symbol id="i-star" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M12 2.5l2.94 5.96 6.56.95-4.75 4.63 1.12 6.54L12 17.5l-5.87 3.08 1.12-6.54L2.5 9.41l6.56-.95z"/></symbol>
+    <symbol id="i-cog" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></symbol>
+    <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="10" r="3"/><path d="M6.2 18.4a7 7 0 0 1 11.6 0"/></symbol>
+    <symbol id="i-puzzle" viewBox="0 0 24 24"><path d="M6 5h4a2 2 0 0 1 4 0h4a1 1 0 0 1 1 1v4a2 2 0 0 1 0 4v4a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1z"/></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol>
+    <symbol id="i-flask" viewBox="0 0 24 24"><path d="M9 3h6M10 3v6l-5 9a1.5 1.5 0 0 0 1.3 2.2h11.4A1.5 1.5 0 0 0 19 18l-5-9V3M7.5 14h9"/></symbol>
+    <symbol id="i-bulb" viewBox="0 0 24 24"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.6 10.8c.6.5 1 1.2 1 2V16h5.2v-.2c0-.8.4-1.5 1-2A6 6 0 0 0 12 3z"/></symbol>
+    <symbol id="i-power" viewBox="0 0 24 24"><path d="M12 3v8M6.3 6.3a8 8 0 1 0 11.4 0"/></symbol>
+    <symbol id="i-layers" viewBox="0 0 24 24"><path d="M12 2 2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/></symbol>
+    <symbol id="i-sync" viewBox="0 0 24 24"><path d="M21 12a9 9 0 0 1-15.5 6.2L3 16M3 12a9 9 0 0 1 15.5-6.2L21 8M21 3v5h-5M3 21v-5h5"/></symbol>
+    <symbol id="i-moon" viewBox="0 0 24 24"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></symbol>
+    <symbol id="i-heart" viewBox="0 0 24 24"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></symbol>
+    <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></symbol>
+    <symbol id="i-pointer" viewBox="0 0 24 24"><path d="m4 4 7 17 2.5-7.5L21 11 4 4z"/></symbol>
+    <symbol id="i-pin" viewBox="0 0 24 24"><path d="M12 16v6M9 3h6l-1 6 3 3v2H7v-2l3-3-1-6z"/></symbol>
+    <symbol id="i-chevron" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+    <symbol id="i-warning" viewBox="0 0 24 24"><path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0zM12 9v4M12 17h.01"/></symbol>
+    <symbol id="i-back" viewBox="0 0 24 24"><path d="M19 12H5M11 6l-6 6 6 6"/></symbol>
+    <symbol id="i-forward" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+    <symbol id="i-reload" viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.34-5.66L20 8.5M20 3.5v5h-5"/></symbol>
+    <!-- glyphs for the made-up extensions in the demo -->
+    <symbol id="g-drop" viewBox="0 0 24 24"><path d="M12 2.7l5.7 5.7a8 8 0 1 1-11.4 0z"/></symbol>
+    <symbol id="g-pen" viewBox="0 0 24 24"><path d="M12 20h9M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></symbol>
+    <symbol id="g-braces" viewBox="0 0 24 24"><path d="M8 3H7a2 2 0 0 0-2 2v5a2 2 0 0 1-2 2 2 2 0 0 1 2 2v5a2 2 0 0 0 2 2h1M16 3h1a2 2 0 0 1 2 2v5a2 2 0 0 0 2 2 2 2 0 0 0-2 2v5a2 2 0 0 1-2 2h-1"/></symbol>
+    <symbol id="g-code" viewBox="0 0 24 24"><path d="m16 18 6-6-6-6M8 6l-6 6 6 6"/></symbol>
+    <symbol id="g-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></symbol>
+    <symbol id="g-camera" viewBox="0 0 24 24"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></symbol>
+    <symbol id="g-play" viewBox="0 0 24 24"><path d="M6 4l14 8-14 8V4z"/></symbol>
+  </svg>
+
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="site-header">
+    <nav class="nav container" aria-label="Main">
+      <a class="brand" href="./"><img src="images/icon48.png" width="34" height="34" alt=""> Extensity</a>
+      <ul class="nav-links">
+        <li><a href="#features">Features</a></li>
+        <li><a href="#start">Get started</a></li>
+        <li><a href="#privacy">Privacy</a></li>
+        <li><a href="#faq">FAQ</a></li>
+        <li><a href="#support">Support</a></li>
+      </ul>
+      <div class="nav-actions">
+        <a class="nav-github" href="https://github.com/sergiokas/Extensity" aria-label="Extensity on GitHub"><svg class="icon"><use href="#i-github"/></svg></a>
+        <a class="btn btn-primary btn-small" href="https://chromewebstore.google.com/detail/extensity/jjmflmamggggndanpgfnpelongoepncg"><span>Add to Chrome<span class="long">, it's free</span></span></a>
+      </div>
+    </nav>
+  </header>
+
+  <main id="main">
+    <!-- Hero -->
+    <section class="hero">
+      <div class="container hero-grid">
+        <div class="hero-copy">
+          <p class="hero-kicker rise" style="--i:0"><span class="pill">Free</span> Open source, since 2011</p>
+          <h1 class="rise" style="--i:1">Your extensions, <em>one click</em> away.</h1>
+          <p class="hero-lead rise" style="--i:2">
+            Extensity lists every extension you've installed in one tidy popup. Switch any of them on or off
+            with a click, turn them all off at once, or swap whole sets with Profiles. Chrome stays fast,
+            and your toolbar stays clean.
+          </p>
+          <div class="hero-cta rise" style="--i:3">
+            <a class="btn btn-primary" href="https://chromewebstore.google.com/detail/extensity/jjmflmamggggndanpgfnpelongoepncg">
+              Add to Chrome <svg class="icon"><use href="#i-arrow"/></svg>
+            </a>
+            <a class="btn btn-ghost" href="https://github.com/sergiokas/Extensity">
+              <svg class="icon"><use href="#i-github"/></svg> View the source
+            </a>
+          </div>
+          <ul class="hero-note rise" style="--i:4">
+            <li><svg class="icon"><use href="#i-check"/></svg> No ads</li>
+            <li><svg class="icon"><use href="#i-check"/></svg> No tracking</li>
+            <li><svg class="icon"><use href="#i-check"/></svg> Just two permissions</li>
+          </ul>
+        </div>
+
+        <!-- Interactive replica of the popup. Works as a static picture without JavaScript. -->
+        <div class="demo" id="demo">
+          <div class="demo-window">
+            <div class="demo-tabs" aria-hidden="true">
+              <div class="demo-dots"><span></span><span></span><span></span></div>
+              <div class="demo-tab">Your favourite website</div>
+            </div>
+            <div class="demo-toolbar">
+              <div class="demo-nav" aria-hidden="true">
+                <svg class="icon"><use href="#i-back"/></svg>
+                <svg class="icon"><use href="#i-forward"/></svg>
+                <svg class="icon"><use href="#i-reload"/></svg>
+              </div>
+              <div class="demo-address" aria-hidden="true">example.com</div>
+              <div class="demo-exts" aria-hidden="true">
+                <span class="tb-icon" data-ext="ad"><span class="ext-ico" style="--c:#e5484d"><svg class="icon"><use href="#i-shield"/></svg></span></span>
+                <span class="tb-icon" data-ext="color"><span class="ext-ico" style="--c:#d6409f"><svg class="icon"><use href="#g-drop"/></svg></span></span>
+                <span class="tb-icon" data-ext="grammar"><span class="ext-ico" style="--c:#30a46c"><svg class="icon"><use href="#g-pen"/></svg></span></span>
+                <span class="tb-icon" data-ext="json"><span class="ext-ico" style="--c:#6e56cf"><svg class="icon"><use href="#g-braces"/></svg></span></span>
+                <span class="tb-icon off" data-ext="local"><span class="ext-ico" style="--c:#4b5563"><svg class="icon"><use href="#g-code"/></svg></span></span>
+                <span class="tb-icon" data-ext="translate"><span class="ext-ico" style="--c:#0090ff"><svg class="icon"><use href="#g-globe"/></svg></span></span>
+                <span class="tb-icon" data-ext="shot"><span class="ext-ico" style="--c:#12a594"><svg class="icon"><use href="#g-camera"/></svg></span></span>
+                <span class="tb-icon" data-ext="tabs"><span class="ext-ico" style="--c:#3e63dd"><svg class="icon"><use href="#i-moon"/></svg></span></span>
+                <span class="tb-icon off" data-ext="video"><span class="ext-ico" style="--c:#f76b15"><svg class="icon"><use href="#g-play"/></svg></span></span>
+              </div>
+              <button class="tb-extensity" type="button" aria-expanded="true" aria-controls="px" aria-label="Extensity (demo)" title="Extensity">
+                <img src="images/icon48.png" width="18" height="18" alt="">
+              </button>
+              <span class="tb-puzzle" aria-hidden="true"><svg class="icon"><use href="#i-puzzle"/></svg></span>
+            </div>
+            <div class="demo-page" aria-hidden="true">
+              <span class="h"></span>
+              <span class="w90"></span>
+              <span class="w75"></span>
+              <span class="img"></span>
+              <span class="w90"></span>
+              <span class="w60"></span>
+              <span class="w75"></span>
+            </div>
+
+            <div class="px" id="px" role="group" aria-label="Extensity popup demo">
+              <div class="px-header">
+                <a class="px-title" href="https://chromewebstore.google.com/detail/extensity/jjmflmamggggndanpgfnpelongoepncg"><img src="images/icon48.png" width="16" height="16" alt=""> Extensity</a>
+                <button class="px-action px-switch" type="button" aria-pressed="false" title="Switch enabled extensions off. Click again to switch back on.">
+                  <span class="visually-hidden">All extensions off</span>
+                  <svg class="icon" viewBox="0 0 26 16" aria-hidden="true"><rect x="1" y="1" width="24" height="14" rx="7"/><circle class="knob" cx="18" cy="8" r="4.2"/></svg>
+                </button>
+                <span class="px-action" title="Chrome Extensions" aria-hidden="true"><svg class="icon"><use href="#i-puzzle"/></svg></span>
+                <span class="px-action" title="Profiles" aria-hidden="true"><svg class="icon"><use href="#i-user"/></svg></span>
+                <span class="px-action" title="Extensity options" aria-hidden="true"><svg class="icon"><use href="#i-cog"/></svg></span>
+                <a class="px-action star" href="https://chromewebstore.google.com/detail/extensity/jjmflmamggggndanpgfnpelongoepncg/reviews" title="Rate Extensity. Thanks!"><span class="visually-hidden">Rate Extensity</span><svg class="icon" aria-hidden="true"><use href="#i-star"/></svg></a>
+              </div>
+
+              <label class="px-search">
+                <svg class="icon" aria-hidden="true"><use href="#i-search"/></svg>
+                <span class="visually-hidden">Search extensions</span>
+                <input type="search" placeholder="Search" autocomplete="off" spellcheck="false" id="px-q">
+              </label>
+
+              <section class="px-profiles" aria-label="Profiles">
+                <h2>Profiles</h2>
+                <ul>
+                  <li><button class="px-row px-profile" type="button" data-profile="movie" aria-pressed="false"><span class="mark"><svg class="icon check" aria-hidden="true"><use href="#i-check"/></svg><svg class="icon user" aria-hidden="true"><use href="#i-user"/></svg></span><span class="name">Movie night</span></button></li>
+                  <li><button class="px-row px-profile" type="button" data-profile="webdev" aria-pressed="false"><span class="mark"><svg class="icon check" aria-hidden="true"><use href="#i-check"/></svg><svg class="icon user" aria-hidden="true"><use href="#i-user"/></svg></span><span class="name">Web dev</span></button></li>
+                  <li><button class="px-row px-profile" type="button" data-profile="work" aria-pressed="false"><span class="mark"><svg class="icon check" aria-hidden="true"><use href="#i-check"/></svg><svg class="icon user" aria-hidden="true"><use href="#i-user"/></svg></span><span class="name">Work</span></button></li>
+                </ul>
+              </section>
+
+              <section aria-label="Extensions">
+                <h2>Extensions</h2>
+                <ul class="px-list">
+                  <li><button class="px-row px-ext" type="button" data-ext="ad" aria-pressed="true"><span class="ext-ico" style="--c:#e5484d"><svg class="icon"><use href="#i-shield"/></svg></span><span class="name">Ad Shield</span><svg class="icon gear" aria-hidden="true"><use href="#i-cog"/></svg></button></li>
+                  <li><button class="px-row px-ext" type="button" data-ext="color" aria-pressed="true"><span class="ext-ico" style="--c:#d6409f"><svg class="icon"><use href="#g-drop"/></svg></span><span class="name">Color Picker</span></button></li>
+                  <li><button class="px-row px-ext" type="button" data-ext="grammar" aria-pressed="true"><span class="ext-ico" style="--c:#30a46c"><svg class="icon"><use href="#g-pen"/></svg></span><span class="name">Grammar Helper</span><svg class="icon gear" aria-hidden="true"><use href="#i-cog"/></svg></button></li>
+                  <li><button class="px-row px-ext" type="button" data-ext="json" aria-pressed="true"><span class="ext-ico" style="--c:#6e56cf"><svg class="icon"><use href="#g-braces"/></svg></span><span class="name">JSON Viewer</span></button></li>
+                  <li><button class="px-row px-ext" type="button" data-ext="local" aria-pressed="false"><span class="ext-ico" style="--c:#4b5563"><svg class="icon"><use href="#g-code"/></svg></span><span class="name">Local Build</span><svg class="icon flask" aria-hidden="true"><title>Development</title><use href="#i-flask"/></svg></button></li>
+                  <li><button class="px-row px-ext" type="button" data-ext="translate" aria-pressed="true"><span class="ext-ico" style="--c:#0090ff"><svg class="icon"><use href="#g-globe"/></svg></span><span class="name">Page Translator</span><svg class="icon gear" aria-hidden="true"><use href="#i-cog"/></svg></button></li>
+                  <li><button class="px-row px-ext" type="button" data-ext="shot" aria-pressed="true"><span class="ext-ico" style="--c:#12a594"><svg class="icon"><use href="#g-camera"/></svg></span><span class="name">Screenshot Tool</span></button></li>
+                  <li><button class="px-row px-ext" type="button" data-ext="tabs" aria-pressed="true"><span class="ext-ico" style="--c:#3e63dd"><svg class="icon"><use href="#i-moon"/></svg></span><span class="name">Tab Suspender</span><svg class="icon gear" aria-hidden="true"><use href="#i-cog"/></svg></button></li>
+                  <li><button class="px-row px-ext" type="button" data-ext="video" aria-pressed="false"><span class="ext-ico" style="--c:#f76b15"><svg class="icon"><use href="#g-play"/></svg></span><span class="name">Video Speed</span><svg class="icon gear" aria-hidden="true"><use href="#i-cog"/></svg></button></li>
+                </ul>
+                <p class="px-empty" hidden><svg class="icon" aria-hidden="true"><use href="#i-warning"/></svg>No Extensions or Apps found.</p>
+              </section>
+              <div class="px-toast" role="status"></div>
+            </div>
+          </div>
+
+          <div class="demo-bar">
+            <p class="demo-hint"><svg class="icon" aria-hidden="true"><use href="#i-pointer"/></svg> <span id="demo-msg" aria-live="polite">Try it: click an extension, a profile or the switch.</span></p>
+            <div class="demo-controls">
+              <button class="chip" type="button" id="demo-dark" aria-pressed="false"><svg class="icon" aria-hidden="true"><use href="#i-moon"/></svg> Dark mode</button>
+              <button class="chip" type="button" id="demo-reset"><svg class="icon" aria-hidden="true"><use href="#i-reload"/></svg> Reset</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Features -->
+    <section class="section section-dark" id="features">
+      <div class="container">
+        <div class="section-head reveal">
+          <p class="eyebrow">Features</p>
+          <h2 class="section-title">Made for people with <em>too many</em> extensions.</h2>
+          <p class="section-lead">
+            Extensions you don't need right now still use memory, slow pages down and crowd the toolbar.
+            Extensity keeps all of them a click away, so you only run the ones you're using.
+          </p>
+        </div>
+
+        <div class="features">
+          <article class="feature wide reveal">
+            <div class="feature-icon amber"><svg class="icon"><use href="#i-pointer"/></svg></div>
+            <h3>One click on, one click off</h3>
+            <p>Every extension is listed in one popup. Click a name to disable it, and click it again to bring it back. Its settings and data stay just as you left them.</p>
+            <div class="mini" aria-hidden="true">
+              <span class="mini-chip"><span class="ext-ico" style="--c:#e5484d"><svg class="icon"><use href="#i-shield"/></svg></span>Ad Shield</span>
+              <span class="mini-chip off"><span class="ext-ico" style="--c:#f76b15"><svg class="icon"><use href="#g-play"/></svg></span>Video Speed</span>
+              <span class="mini-chip"><span class="ext-ico" style="--c:#30a46c"><svg class="icon"><use href="#g-pen"/></svg></span>Grammar Helper</span>
+              <span class="mini-chip off"><span class="ext-ico" style="--c:#4b5563"><svg class="icon"><use href="#g-code"/></svg></span>Local Build</span>
+            </div>
+          </article>
+
+          <article class="feature wide reveal">
+            <div class="feature-icon amber"><svg class="icon"><use href="#i-power"/></svg></div>
+            <h3>The master switch</h3>
+            <p>Turn every extension off with a single click, then back on with another. Extensity remembers exactly which ones were running.</p>
+            <div class="mini-switch" aria-hidden="true">
+              <span class="track"></span>
+              <span class="tiles">
+                <span class="ext-ico" style="--c:#e5484d;--i:0"><svg class="icon"><use href="#i-shield"/></svg></span>
+                <span class="ext-ico" style="--c:#d6409f;--i:1"><svg class="icon"><use href="#g-drop"/></svg></span>
+                <span class="ext-ico" style="--c:#30a46c;--i:2"><svg class="icon"><use href="#g-pen"/></svg></span>
+                <span class="ext-ico" style="--c:#0090ff;--i:3"><svg class="icon"><use href="#g-globe"/></svg></span>
+                <span class="ext-ico" style="--c:#12a594;--i:4"><svg class="icon"><use href="#g-camera"/></svg></span>
+                <span class="ext-ico" style="--c:#3e63dd;--i:5"><svg class="icon"><use href="#i-moon"/></svg></span>
+              </span>
+            </div>
+          </article>
+
+          <article class="feature reveal">
+            <div class="feature-icon"><svg class="icon"><use href="#i-layers"/></svg></div>
+            <h3>Profiles</h3>
+            <p>Group extensions into profiles like <em>Work</em> or <em>Web dev</em>, and switch the whole set with one click.</p>
+          </article>
+
+          <article class="feature reveal">
+            <div class="feature-icon"><svg class="icon"><use href="#i-bulb"/></svg></div>
+            <h3>Always On</h3>
+            <p>Pick the extensions you never want off. They stay enabled whichever profile you choose.</p>
+          </article>
+
+          <article class="feature reveal">
+            <div class="feature-icon"><svg class="icon"><use href="#i-star"/></svg></div>
+            <h3>Favorites</h3>
+            <p>Keep the extensions you reach for most in their own list at the top of the popup.</p>
+          </article>
+
+          <article class="feature reveal">
+            <div class="feature-icon"><svg class="icon"><use href="#i-search"/></svg></div>
+            <h3>Instant search</h3>
+            <p>Start typing to find any extension, even in a list of hundreds. The ideal companion for extension collectors.</p>
+          </article>
+
+          <article class="feature reveal">
+            <div class="feature-icon"><svg class="icon"><use href="#i-sync"/></svg></div>
+            <h3>Synced everywhere</h3>
+            <p>Your options and profiles follow you to every computer where you're signed in to Chrome.</p>
+          </article>
+
+          <article class="feature reveal">
+            <div class="feature-icon"><svg class="icon"><use href="#i-moon"/></svg></div>
+            <h3>Dark mode</h3>
+            <p>The popup follows your system's light or dark theme. Try the <em>Dark mode</em> button under the demo above.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- Getting started -->
+    <section class="section" id="start">
+      <div class="container">
+        <div class="section-head center reveal">
+          <p class="eyebrow">Get started</p>
+          <h2 class="section-title">Up and running in a minute.</h2>
+        </div>
+        <ol class="steps">
+          <li class="step reveal">
+            <h3>Add it to Chrome</h3>
+            <p>Install Extensity from the <a class="text-link" href="https://chromewebstore.google.com/detail/extensity/jjmflmamggggndanpgfnpelongoepncg">Chrome Web Store</a>. It's free, and there's no account to create.</p>
+          </li>
+          <li class="step reveal">
+            <h3>Pin it to the toolbar</h3>
+            <p>Click the <span class="kbd" title="Extensions menu"><svg class="icon" aria-hidden="true"><use href="#i-puzzle"/></svg></span> extensions menu in Chrome's toolbar, then the <span class="kbd" title="Pin"><svg class="icon" aria-hidden="true"><use href="#i-pin"/></svg></span> pin next to Extensity.</p>
+          </li>
+          <li class="step reveal">
+            <h3>Start switching</h3>
+            <p>Click the Extensity icon, then any extension to turn it on or off. Set up profiles from the <span class="kbd" title="Profiles"><svg class="icon" aria-hidden="true"><use href="#i-user"/></svg></span> icon in the popup.</p>
+          </li>
+        </ol>
+      </div>
+    </section>
+
+    <!-- Privacy and open source -->
+    <section class="section section-dark" id="privacy">
+      <div class="container split">
+        <div class="section-head reveal">
+          <p class="eyebrow">Privacy &amp; open source</p>
+          <h2 class="section-title">Two permissions. <em>No ads.</em> No tracking.</h2>
+          <p class="section-lead">
+            Extensity only asks Chrome for what it needs to do its job. It has no servers and no analytics,
+            and it doesn't send your data anywhere.
+          </p>
+          <ul class="promises">
+            <li><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg><span><strong>No ads, ever.</strong> No paid Pro version and no in-app purchases either.</span></li>
+            <li><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg><span><strong>No tracking.</strong> Extensity doesn't collect anything about you or your extensions.</span></li>
+            <li><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg><span><strong>Open source since 2011.</strong> Every line is on GitHub, under a BSD license.</span></li>
+          </ul>
+        </div>
+
+        <div class="reveal">
+          <div class="terminal">
+            <div class="terminal-bar" aria-hidden="true"><span></span><span></span><span></span><b>manifest.json</b></div>
+<pre><code><span class="k">"permissions"</span>: [
+  <span class="s">"management"</span>, <span class="c">// turn extensions on and off</span>
+  <span class="s">"storage"</span>     <span class="c">// save options and profiles</span>
+]</code></pre>
+            <hr>
+<pre><code><span class="p">$</span> git clone https://github.com/sergiokas/Extensity.git</code></pre>
+          </div>
+          <div class="terminal-links">
+            <a class="text-link" href="https://github.com/sergiokas/Extensity">Browse the source <svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+            <a class="text-link" href="https://github.com/sergiokas/Extensity/issues">Report an issue <svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- History -->
+    <section class="section" id="history">
+      <div class="container">
+        <div class="section-head reveal">
+          <p class="eyebrow">History</p>
+          <h2 class="section-title">Small improvements, since 2011.</h2>
+        </div>
+        <ol class="timeline">
+          <li class="reveal"><span class="year">2011</span><h3>First release</h3><p>One list of every extension, and a click to switch each one.</p></li>
+          <li class="reveal"><span class="year">2015</span><h3>Master switch</h3><p>Turn every extension off, then back on.</p></li>
+          <li class="reveal"><span class="year">2016</span><h3>Profiles</h3><p>The most requested feature: switch groups of extensions at once.</p></li>
+          <li class="reveal"><span class="year">2017</span><h3>Search</h3><p>A search box for long lists.</p></li>
+          <li class="reveal"><span class="year">2018</span><h3>Sync</h3><p>Settings and profiles follow you between computers.</p></li>
+          <li class="reveal"><span class="year">2020</span><h3>Always On</h3><p>Extensions that stay on in every profile.</p></li>
+          <li class="reveal"><span class="year">2024</span><h3>Favorites &amp; dark mode</h3><p>Plus the move to Manifest V3.</p></li>
+        </ol>
+        <p class="after-list reveal"><a class="text-link" href="https://github.com/sergiokas/Extensity#whats-new">Read the full changelog <svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></a></p>
+      </div>
+    </section>
+
+    <!-- FAQ -->
+    <section class="section section-dark" id="faq">
+      <div class="container">
+        <div class="section-head center reveal">
+          <p class="eyebrow">FAQ</p>
+          <h2 class="section-title">Questions, answered.</h2>
+        </div>
+        <div class="faq reveal">
+          <details>
+            <summary>Does disabling an extension delete its data? <svg class="icon" aria-hidden="true"><use href="#i-chevron"/></svg></summary>
+            <div class="answer"><p>No. Disabling an extension only stops it from running. Its settings and data stay where they are, and it picks up where it left off when you turn it back on.</p></div>
+          </details>
+          <details>
+            <summary>I installed Extensity. Where is it? <svg class="icon" aria-hidden="true"><use href="#i-chevron"/></svg></summary>
+            <div class="answer"><p>Chrome tucks new extensions into the puzzle-piece menu on the right of the toolbar. Open it and click the pin next to Extensity to keep its icon in the toolbar.</p></div>
+          </details>
+          <details>
+            <summary>How do profiles work? <svg class="icon" aria-hidden="true"><use href="#i-chevron"/></svg></summary>
+            <div class="answer">
+              <p>A profile is a named set of extensions, like <em>Work</em> or <em>Web dev</em>. Pick one in the popup and Extensity turns on exactly those extensions and turns the rest off. You create and edit profiles on the profiles page, which opens from the person icon in the popup.</p>
+              <p>Extensions in the <em>Always On</em> profile are added to every profile, so they stay on whichever one you pick.</p>
+            </div>
+          </details>
+          <details>
+            <summary>Are my settings synced between computers? <svg class="icon" aria-hidden="true"><use href="#i-chevron"/></svg></summary>
+            <div class="answer"><p>Yes. Options and profiles are saved with Chrome sync, so they follow you to other computers where you're signed in. If your profiles grow past Chrome's sync size limit, Extensity keeps them on the current computer instead.</p></div>
+          </details>
+          <details>
+            <summary>Why can't I turn some extensions off? <svg class="icon" aria-hidden="true"><use href="#i-chevron"/></svg></summary>
+            <div class="answer"><p>Some extensions are installed by an administrator, for example on school or work Chromebooks. Chrome doesn't let any other extension turn those off, Extensity included.</p></div>
+          </details>
+          <details>
+            <summary>Does it work in Edge, Brave or other browsers? <svg class="icon" aria-hidden="true"><use href="#i-chevron"/></svg></summary>
+            <div class="answer"><p>Extensity is built for Chrome, and runs in Chromium-based browsers that can install from the Chrome Web Store, such as Microsoft Edge and Brave. In Edge, turn on <em>Allow extensions from other stores</em> first.</p></div>
+          </details>
+          <details>
+            <summary>I found a bug or have an idea. Where do I send it? <svg class="icon" aria-hidden="true"><use href="#i-chevron"/></svg></summary>
+            <div class="answer"><p>Please <a class="text-link" href="https://github.com/sergiokas/Extensity/issues">open an issue on GitHub</a>. Bug reports, feature ideas and pull requests are all welcome.</p></div>
+          </details>
+        </div>
+      </div>
+    </section>
+
+    <!-- Support -->
+    <section class="section" id="support">
+      <div class="container">
+        <div class="section-head center reveal">
+          <p class="eyebrow">Support</p>
+          <h2 class="section-title">Free for everyone. <em>Kept going by you.</em></h2>
+        </div>
+        <div class="support-card reveal">
+          <img class="avatar" src="images/headshot.jpg" width="72" height="72" alt="Sergio, the author of Extensity">
+          <div>
+            <blockquote>
+              <p>I started Extensity as a hobby project, and I want to keep it free, with all its features, for everyone.</p>
+              <p>If it makes your day a little easier, please consider a small donation. It pays for the time to keep it working with new Chrome releases, answer support requests and build new features.</p>
+            </blockquote>
+            <p class="signature">Sergio, author of Extensity · <a href="help.html">Read the whole story</a></p>
+
+            <div class="donate-row">
+              <form action="https://www.paypal.com/cgi-bin/webscr" method="post" target="_top">
+                <input type="hidden" name="cmd" value="_s-xclick">
+                <input type="hidden" name="encrypted" value="-----BEGIN PKCS7-----MIIHRwYJKoZIhvcNAQcEoIIHODCCBzQCAQExggEwMIIBLAIBADCBlDCBjjELMAkGA1UEBhMCVVMxCzAJBgNVBAgTAkNBMRYwFAYDVQQHEw1Nb3VudGFpbiBWaWV3MRQwEgYDVQQKEwtQYXlQYWwgSW5jLjETMBEGA1UECxQKbGl2ZV9jZXJ0czERMA8GA1UEAxQIbGl2ZV9hcGkxHDAaBgkqhkiG9w0BCQEWDXJlQHBheXBhbC5jb20CAQAwDQYJKoZIhvcNAQEBBQAEgYArAq/G/pxHWLtN5TE3XBZ7aq8cETjeTFmi4ZRn1eAm7ndX/AiWJuyh5gYiB1Bm+wkM4hiTIWJL4TSVzaQXW6yYb8/SUmQB0Q7O9dt0AD5EOv4lnNihmtds/mm1iR/Pw/QMhnnPxs/rW+njb+RFuo4NO1T295V5h4FW/w7HTU+2LDELMAkGBSsOAwIaBQAwgcQGCSqGSIb3DQEHATAUBggqhkiG9w0DBwQIRWwNUoe4AASAgaD9GOVprpklPV3bVSz6i8wfH2qZ6Kiv/KifBLkPeLNInDkbbkkRgUHmzbrEaogOUv09Ccq7BvuDfBh2nMc/9xz5aVHBoTb7K/SqKCky+BmljxyyiDB+ak4HFLo1KfzCctMgGYvp3MexxyZiASlm1YAOvOW99Cl8H7eE4qcr/6vDZ/hboTsKlatlZshdsIeqCXJg4dVhVY0yHqXN6K/kcP1BoIIDhzCCA4MwggLsoAMCAQICAQAwDQYJKoZIhvcNAQEFBQAwgY4xCzAJBgNVBAYTAlVTMQswCQYDVQQIEwJDQTEWMBQGA1UEBxMNTW91bnRhaW4gVmlldzEUMBIGA1UEChMLUGF5UGFsIEluYy4xEzARBgNVBAsUCmxpdmVfY2VydHMxETAPBgNVBAMUCGxpdmVfYXBpMRwwGgYJKoZIhvcNAQkBFg1yZUBwYXlwYWwuY29tMB4XDTA0MDIxMzEwMTMxNVoXDTM1MDIxMzEwMTMxNVowgY4xCzAJBgNVBAYTAlVTMQswCQYDVQQIEwJDQTEWMBQGA1UEBxMNTW91bnRhaW4gVmlldzEUMBIGA1UEChMLUGF5UGFsIEluYy4xEzARBgNVBAsUCmxpdmVfY2VydHMxETAPBgNVBAMUCGxpdmVfYXBpMRwwGgYJKoZIhvcNAQkBFg1yZUBwYXlwYWwuY29tMIGfMA0GCSqGSIb3DQEBAQUAA4GNADCBiQKBgQDBR07d/ETMS1ycjtkpkvjXZe9k+6CieLuLsPumsJ7QC1odNz3sJiCbs2wC0nLE0uLGaEtXynIgRqIddYCHx88pb5HTXv4SZeuv0Rqq4+axW9PLAAATU8w04qqjaSXgbGLP3NmohqM6bV9kZZwZLR/klDaQGo1u9uDb9lr4Yn+rBQIDAQABo4HuMIHrMB0GA1UdDgQWBBSWn3y7xm8XvVk/UtcKG+wQ1mSUazCBuwYDVR0jBIGzMIGwgBSWn3y7xm8XvVk/UtcKG+wQ1mSUa6GBlKSBkTCBjjELMAkGA1UEBhMCVVMxCzAJBgNVBAgTAkNBMRYwFAYDVQQHEw1Nb3VudGFpbiBWaWV3MRQwEgYDVQQKEwtQYXlQYWwgSW5jLjETMBEGA1UECxQKbGl2ZV9jZXJ0czERMA8GA1UEAxQIbGl2ZV9hcGkxHDAaBgkqhkiG9w0BCQEWDXJlQHBheXBhbC5jb22CAQAwDAYDVR0TBAUwAwEB/zANBgkqhkiG9w0BAQUFAAOBgQCBXzpWmoBa5e9fo6ujionW1hUhPkOBakTr3YCDjbYfvJEiv/2P+IobhOGJr85+XHhN0v4gUkEDI8r2/rNk1m0GA8HKddvTjyGw/XqXa+LSTlDYkqI8OwR8GEYj4efEtcRpRYBxV8KxAW93YDWzFGvruKnnLbDAF6VR5w/cCMn5hzGCAZowggGWAgEBMIGUMIGOMQswCQYDVQQGEwJVUzELMAkGA1UECBMCQ0ExFjAUBgNVBAcTDU1vdW50YWluIFZpZXcxFDASBgNVBAoTC1BheVBhbCBJbmMuMRMwEQYDVQQLFApsaXZlX2NlcnRzMREwDwYDVQQDFAhsaXZlX2FwaTEcMBoGCSqGSIb3DQEJARYNcmVAcGF5cGFsLmNvbQIBADAJBgUrDgMCGgUAoF0wGAYJKoZIhvcNAQkDMQsGCSqGSIb3DQEHATAcBgkqhkiG9w0BCQUxDxcNMTIwODAxMTg0OTU3WjAjBgkqhkiG9w0BCQQxFgQUKycnVxIwhmZxWPLHNpCERNfx7HQwDQYJKoZIhvcNAQEBBQAEgYBfa0i2T+DeQIaDryKD8717ljcQmiK07ycf/jajuoKMRhzCLnfQAklaj+sRVyVo1892cANJeTv7FQbXArBdRRuxI3+szOme0MGRDOZJCoYzmTANMnZO4UpwhS4MMkJVbzLNerbN2J/xuutQSjn124GCesHltdfxlT6dN5e8T2g1Rg==-----END PKCS7-----">
+                <button class="btn btn-primary" type="submit"><svg class="icon" aria-hidden="true"><use href="#i-heart"/></svg> Donate with PayPal</button>
+              </form>
+              <a class="btn btn-ghost" href="help.html#crypto"><img class="icon btc" src="images/btc-icon.png" width="20" height="20" alt=""> Bitcoin or Ethereum</a>
+            </div>
+
+            <p class="other-help">
+              <span>Other ways to help:</span>
+              <a class="text-link" href="https://chromewebstore.google.com/detail/extensity/jjmflmamggggndanpgfnpelongoepncg/reviews">Rate it on the Web Store</a>
+              <a class="text-link" href="https://github.com/sergiokas/Extensity/issues">Report a bug</a>
+              <a class="text-link" href="https://github.com/sergiokas/Extensity">Contribute on GitHub</a>
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div class="footer-brand">
+          <a class="brand" href="./"><img src="images/icon48.png" width="34" height="34" alt=""> Extensity</a>
+          <p>Quickly enable and disable Chrome extensions. Free and open source since 2011.</p>
+        </div>
+        <ul class="footer-links">
+          <li><a href="#features">Features</a></li>
+          <li><a href="#faq">FAQ</a></li>
+          <li><a href="help.html">Support</a></li>
+          <li><a href="https://chromewebstore.google.com/detail/extensity/jjmflmamggggndanpgfnpelongoepncg">Chrome Web Store</a></li>
+          <li><a href="https://github.com/sergiokas/Extensity">GitHub</a></li>
+          <li><a href="https://github.com/sergiokas/Extensity/issues">Issues</a></li>
+        </ul>
+      </div>
+      <div class="footer-bottom">
+        <p>Made by <a href="https://github.com/sergiokas">sergiokas</a>. Released under a <a href="https://github.com/sergiokas/Extensity/blob/master/LICENSE.md">BSD license</a>.</p>
+        <p>Not affiliated with Google. Chrome is a trademark of Google LLC.</p>
+      </div>
     </div>
-    <p>
-      Tired of having too many extensions in your toolbar? Try Extensity, a quick access extension
-      for lightning fast enabling and disabling all your extensions for Google Chrome. Just enable
-      the extension when you want to use it, and disable when you want to get rid of it for a little while.
-    </p>
-    <ul>
-     <li>Keep your browser fast - disable extensions that you won't use right away.</li>
-     <li>Keep your toolbar clean.</li>
-     <li>Ideal companion for extensions collectors.</li>
-     <li>Turn all extensions off (and back on) with a single click.</li>
-     <li>Quick switch between several extensions groups using the Profiles feature.</li>
-		 <li>Keep computers in sync with Chrome Cloud Storage support.</li>
-   </ul>
-   <p>Extensity is open source software. Full source code at <a href="https://github.com/sergiokas/Extensity">GitHub</a>.</p>
-   <h2>Installation</h2>
-   <pre><a href="https://chromewebstore.google.com/detail/jjmflmamggggndanpgfnpelongoepncg"><img src="images/chrome.png" /></a> <a href="https://chromewebstore.google.com/detail/jjmflmamggggndanpgfnpelongoepncg" target="_blank">Visit the Chrome Web Store</a></pre>
-
-   <h2>Helping out</h2>
-   <p>
-    Any help to keep Extensity development going is welcome!.
-  </p>
-  <form action="https://www.paypal.com/cgi-bin/webscr" method="post" class="donate">
-    <input type="hidden" name="cmd" value="_s-xclick">
-    <input type="hidden" name="encrypted" value="-----BEGIN PKCS7-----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-----END PKCS7-----">
-    <button alt="PayPal - The safer, easier way to pay online!">Donate with <strong>PayPal</strong></button>
-    <img alt="" border="0" src="https://www.paypalobjects.com/en_US/i/scr/pixel.gif" width="1" height="1">
-    <a class="crypto" href="help.html#crypto"><img src="images/btc-icon.png" style="margin-bottom: 5px;"/> Donate with Bitcoin or Ethereum</a>
-  </form>
-
-   <h2>Author</h2>
-   <pre><img src="images/headshot.jpg" width="32px" /> <a href="https://github.com/sergiokas">sergiokas</a></pre>
-
-  <h2>Source</h2>
-  <p>
-    Extensity is open source software.
-  </p>
-  <pre>$ git clone https://github.com/sergiokas/Extensity.git</pre>
-  <div class="footer">
-    get the source code on GitHub : <a href="https://github.com/sergiokas/Extensity"><strong>sergiokas/Extensity</strong></a>
-  </div>
-</div>
+  </footer>
 </body>
 </html>

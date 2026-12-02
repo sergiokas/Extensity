@@ -1,83 +1,171 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
-  <meta charset='utf-8'>
-  <title>Extensity for Google Chrome</title>
-  <meta name="description" content="Extensity allows you to quickly enable and disable Google Chrome extensions with a single click.">
-  <link rel="shortcut icon" href="images/icon16.png" />
-  <link rel="stylesheet" href="styles/index.css" type="text/css" />
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Support Extensity</title>
+  <meta name="description" content="Extensity is free for everyone, with no ads and no paid version. Help keep it that way with a small donation.">
+  <link rel="canonical" href="https://sergiokas.github.io/Extensity/help.html">
+  <meta name="theme-color" content="#304669">
+  <meta name="color-scheme" content="dark">
+
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Extensity">
+  <meta property="og:title" content="Support Extensity">
+  <meta property="og:description" content="Extensity is free for everyone, with no ads and no paid version. Help keep it that way with a small donation.">
+  <meta property="og:url" content="https://sergiokas.github.io/Extensity/help.html">
+  <meta property="og:image" content="https://sergiokas.github.io/Extensity/images/social.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Extensity: quickly enable and disable Chrome extensions">
+  <meta name="twitter:card" content="summary_large_image">
+
+  <link rel="icon" href="images/icon16.png" sizes="16x16" type="image/png">
+  <link rel="icon" href="images/icon48.png" sizes="48x48" type="image/png">
+  <link rel="icon" href="images/icon128.png" sizes="128x128" type="image/png">
+  <link rel="apple-touch-icon" href="images/icon128.png">
+  <link rel="stylesheet" href="styles/site.css">
+  <script type="module" src="scripts/site.js"></script>
 </head>
 <body>
-  <div id="container">
-    <h1><img src="images/icon48.png" /> <a href="index.html">Extensity</a></h1>
-    <div class="description">
-      Quickly enable/disable Google Chrome extensions
-    </div>
-    <div class="donate">
-      <img src="images/headshot.jpg" class="face" />
-      <p>Hey there,</p>
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <symbol id="i-github" viewBox="0 0 16 16"><path fill="currentColor" stroke="none" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></symbol>
+    <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+    <symbol id="i-heart" viewBox="0 0 24 24"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></symbol>
+    <symbol id="i-copy" viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol>
+  </svg>
 
-      <p>I don't want to take too much of your time, so if you find Extensity useful, please consider helping me out with a small donation. Any amount will be appreciated, and funds will be used to dedicate some time to keep Extensity working with new Chrome releases, reply to support inquiries and create new features. </p>
+  <a class="skip-link" href="#main">Skip to content</a>
 
-      <form action="https://www.paypal.com/cgi-bin/webscr" method="post" target="_top" class="donate-form">
-      <input type="hidden" name="cmd" value="_s-xclick">
-      <input type="hidden" name="encrypted" value="-----BEGIN PKCS7-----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-----END PKCS7-----
-      ">
-      <input type="image" src="https://sergiokas.github.io/Extensity/images/paypal-donate-button.png" border="0" name="submit" alt="PayPal - The safer, easier way to pay online!">
-      <img alt="" border="0px" src="https://www.paypalobjects.com/en_US/i/scr/pixel.gif" width="1" height="1">
-      </form>
-
-      <p align="center">
-        <a class="crypto" href="#crypto"><img src="images/btc-icon.png" /> Donate with Bitcoin or Ethereum</a>
-      </p>
-
-      <p>Now, the long version for those interested:</p>
-
-      <p>I've started Extensity as a hobby project a few years ago, and it's now being used by hundreds of thousands of people around the world. That was a humbling experience, but it also comes with the responsibility of keeping it up-to-date and listening to users when they have problems or request new features.</p>
-
-      <p>However, <strong>I want to keep Extensity, with all its features, free of charge for everyone.</strong></p>
-
-			<p>For that reason, Extensity will <strong>never include ads</strong>, will not release a paid <em>PRO</em> version, won't include in-app purchases, and won't track its users behavior for profit.</p>
-
-      <p>One of the most requested features was the ability to turn several extensions on and off with a single click. It's called <strong>"Profiles"</strong>, and it's now released. Automatic synchronization of your settings between computers is supported out of the box.</p>
-
-      <p>Please consider making a donation to fund the time invested in its development.</p>
-
-      <form action="https://www.paypal.com/cgi-bin/webscr" method="post" target="_top" class="donate-form">
-      <input type="hidden" name="cmd" value="_s-xclick">
-      <input type="hidden" name="encrypted" value="-----BEGIN PKCS7-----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-----END PKCS7-----
-      ">
-      <input type="image" src="https://sergiokas.github.io/Extensity/images/paypal-donate-button.png" border="0" name="submit" alt="PayPal - The safer, easier way to pay online!">
-      <img alt="" border="0px" src="https://www.paypalobjects.com/en_US/i/scr/pixel.gif" width="1" height="1">
-      </form>
-
-      <p align="center">
-        <a class="crypto" href="#crypto"><img src="images/btc-icon.png" /> Donate with Bitcoin or Ethereum</a>
-      </p>
-
-      <p>As a final note, I want to thank all of you who were using Extensity over the years, liked it, shared it, reported issues and requested new features that I didn't think of :) </p>
-
-      <p>Thank you!<br />Sergio<br /><br />---</p>
-
-
-      <p><strong>Donate with Bitcoin or Ethereum</strong></p>
-
-      <div class="crypto-widget"  style="float: left;">
-        <img src="images/btc-icon.png" class="icon" />
-        <span>12qc4vXSM6VDxkg4Lav9yJ3XekYGeBeJaf</span><br />
-        <img src="images/btc-qr.png" class="qr" />
+  <header class="site-header">
+    <nav class="nav container" aria-label="Main">
+      <a class="brand" href="./"><img src="images/icon48.png" width="34" height="34" alt=""> Extensity</a>
+      <ul class="nav-links">
+        <li><a href="./#features">Features</a></li>
+        <li><a href="./#start">Get started</a></li>
+        <li><a href="./#privacy">Privacy</a></li>
+        <li><a href="./#faq">FAQ</a></li>
+        <li><a href="help.html" aria-current="page">Support</a></li>
+      </ul>
+      <div class="nav-actions">
+        <a class="nav-github" href="https://github.com/sergiokas/Extensity" aria-label="Extensity on GitHub"><svg class="icon"><use href="#i-github"/></svg></a>
+        <a class="btn btn-primary btn-small" href="https://chromewebstore.google.com/detail/extensity/jjmflmamggggndanpgfnpelongoepncg"><span>Add to Chrome<span class="long">, it's free</span></span></a>
       </div>
+    </nav>
+  </header>
 
-      <div class="crypto-widget"  style="float: left;">
-        <img src="images/eth-icon.png" class="icon" />
-        <span>0x91E4cF2971C961CF1460FDCa4e513FB819BdcEF8</span>
-        <img src="images/eth-qr.png"  class="qr"/>
+  <main id="main">
+    <section class="page-hero">
+      <div class="container">
+        <h1 class="rise" style="--i:0">Support <em>Extensity</em></h1>
+        <p class="rise" style="--i:1">Extensity is free for everyone, with no ads and no paid version. Small donations keep it that way.</p>
+        <div class="donate-row rise" style="--i:2">
+          <form action="https://www.paypal.com/cgi-bin/webscr" method="post" target="_top">
+            <input type="hidden" name="cmd" value="_s-xclick">
+            <input type="hidden" name="encrypted" value="-----BEGIN PKCS7-----MIIHRwYJKoZIhvcNAQcEoIIHODCCBzQCAQExggEwMIIBLAIBADCBlDCBjjELMAkGA1UEBhMCVVMxCzAJBgNVBAgTAkNBMRYwFAYDVQQHEw1Nb3VudGFpbiBWaWV3MRQwEgYDVQQKEwtQYXlQYWwgSW5jLjETMBEGA1UECxQKbGl2ZV9jZXJ0czERMA8GA1UEAxQIbGl2ZV9hcGkxHDAaBgkqhkiG9w0BCQEWDXJlQHBheXBhbC5jb20CAQAwDQYJKoZIhvcNAQEBBQAEgYBmuoo+oRI7um8e6NKoFT+EoOP1RQiaS/JfpUKwqNQZA3UWOMbJWzX1+MKexhwIbJiiQsxOoDBWRP6K2oyAyKOYbuv+y/8ZEeyXS6wOHcHTFERPJa5kcJgYeuGp3buTPwfrI/5E6r69tGL30CXFtQKHnsUp8aHuOuGZ3tCfxkTZNjELMAkGBSsOAwIaBQAwgcQGCSqGSIb3DQEHATAUBggqhkiG9w0DBwQI4IUUCygsdJqAgaCmRQl0aqQScYfFPOfTRYTpsQhGPQsEVr4s8Ef3DQv89eiQTrOP2C3Afs8j4n7c9p5v31Ssa8KgV/WD8/KJCka8kRw1N0YQ/5OCaICoFLVNAjpJvk2JyP28voNkxC8mupuHtEeB7sBBOB1NUDrgWlND30ygpIvW2rNerE+Jn8O5bG5hgm+VOrjHZr9L/sFaDXzcgaRv4PgT1zhq8S7G2ZZnoIIDhzCCA4MwggLsoAMCAQICAQAwDQYJKoZIhvcNAQEFBQAwgY4xCzAJBgNVBAYTAlVTMQswCQYDVQQIEwJDQTEWMBQGA1UEBxMNTW91bnRhaW4gVmlldzEUMBIGA1UEChMLUGF5UGFsIEluYy4xEzARBgNVBAsUCmxpdmVfY2VydHMxETAPBgNVBAMUCGxpdmVfYXBpMRwwGgYJKoZIhvcNAQkBFg1yZUBwYXlwYWwuY29tMB4XDTA0MDIxMzEwMTMxNVoXDTM1MDIxMzEwMTMxNVowgY4xCzAJBgNVBAYTAlVTMQswCQYDVQQIEwJDQTEWMBQGA1UEBxMNTW91bnRhaW4gVmlldzEUMBIGA1UEChMLUGF5UGFsIEluYy4xEzARBgNVBAsUCmxpdmVfY2VydHMxETAPBgNVBAMUCGxpdmVfYXBpMRwwGgYJKoZIhvcNAQkBFg1yZUBwYXlwYWwuY29tMIGfMA0GCSqGSIb3DQEBAQUAA4GNADCBiQKBgQDBR07d/ETMS1ycjtkpkvjXZe9k+6CieLuLsPumsJ7QC1odNz3sJiCbs2wC0nLE0uLGaEtXynIgRqIddYCHx88pb5HTXv4SZeuv0Rqq4+axW9PLAAATU8w04qqjaSXgbGLP3NmohqM6bV9kZZwZLR/klDaQGo1u9uDb9lr4Yn+rBQIDAQABo4HuMIHrMB0GA1UdDgQWBBSWn3y7xm8XvVk/UtcKG+wQ1mSUazCBuwYDVR0jBIGzMIGwgBSWn3y7xm8XvVk/UtcKG+wQ1mSUa6GBlKSBkTCBjjELMAkGA1UEBhMCVVMxCzAJBgNVBAgTAkNBMRYwFAYDVQQHEw1Nb3VudGFpbiBWaWV3MRQwEgYDVQQKEwtQYXlQYWwgSW5jLjETMBEGA1UECxQKbGl2ZV9jZXJ0czERMA8GA1UEAxQIbGl2ZV9hcGkxHDAaBgkqhkiG9w0BCQEWDXJlQHBheXBhbC5jb22CAQAwDAYDVR0TBAUwAwEB/zANBgkqhkiG9w0BAQUFAAOBgQCBXzpWmoBa5e9fo6ujionW1hUhPkOBakTr3YCDjbYfvJEiv/2P+IobhOGJr85+XHhN0v4gUkEDI8r2/rNk1m0GA8HKddvTjyGw/XqXa+LSTlDYkqI8OwR8GEYj4efEtcRpRYBxV8KxAW93YDWzFGvruKnnLbDAF6VR5w/cCMn5hzGCAZowggGWAgEBMIGUMIGOMQswCQYDVQQGEwJVUzELMAkGA1UECBMCQ0ExFjAUBgNVBAcTDU1vdW50YWluIFZpZXcxFDASBgNVBAoTC1BheVBhbCBJbmMuMRMwEQYDVQQLFApsaXZlX2NlcnRzMREwDwYDVQQDFAhsaXZlX2FwaTEcMBoGCSqGSIb3DQEJARYNcmVAcGF5cGFsLmNvbQIBADAJBgUrDgMCGgUAoF0wGAYJKoZIhvcNAQkDMQsGCSqGSIb3DQEHATAcBgkqhkiG9w0BCQUxDxcNMTYwNDEwMTgwNTI4WjAjBgkqhkiG9w0BCQQxFgQU8WdVW07ed4cmqS2si5uGOmzszl8wDQYJKoZIhvcNAQEBBQAEgYA5MvPmm/mxQFve5mE1nS0gUPg7XbwqVSEXb3eYQvq+ZlzfDIRHudONJyA5wCFLL8ubaObEHymfkxru+cXBPiUn/ZGOsmi1TnBS/04Bud+RIQgJzJlYeTSK9dHnYRe3Uy6IEbHvljZJWvwlSSx5rCyiGJZmYi3dtOnxI/PnFLzelg==-----END PKCS7-----
+      ">
+            <button class="btn btn-primary" type="submit"><svg class="icon" aria-hidden="true"><use href="#i-heart"/></svg> Donate with PayPal</button>
+          </form>
+          <a class="btn btn-ghost" href="#crypto"><img class="icon btc" src="images/btc-icon.png" width="20" height="20" alt=""> Bitcoin or Ethereum</a>
+        </div>
       </div>
+    </section>
 
-      <a name="crypto"></a>
+    <section class="section" style="padding-top: 1rem">
+      <div class="container">
+        <article class="letter reveal">
+          <header class="letter-head">
+            <img class="avatar" src="images/headshot.jpg" width="64" height="64" alt="">
+            <div>
+              <strong>A note from Sergio</strong>
+              <span>Author of Extensity</span>
+            </div>
+          </header>
 
-      <div style="clear: both;"></div>
+          <p>Hey there,</p>
+
+          <p>I don't want to take too much of your time, so if you find Extensity useful, please consider helping me out with a small donation. Any amount will be appreciated, and funds will be used to dedicate some time to keep Extensity working with new Chrome releases, reply to support inquiries and create new features.</p>
+
+          <p>Now, the long version for those interested:</p>
+
+          <p>I've started Extensity as a hobby project a few years ago, and it's now being used by hundreds of thousands of people around the world. That was a humbling experience, but it also comes with the responsibility of keeping it up-to-date and listening to users when they have problems or request new features.</p>
+
+          <p>However, <strong>I want to keep Extensity, with all its features, free of charge for everyone.</strong></p>
+
+          <p>For that reason, Extensity will <strong>never include ads</strong>, will not release a paid <em>PRO</em> version, won't include in-app purchases, and won't track its users behavior for profit.</p>
+
+          <p>One of the most requested features was the ability to turn several extensions on and off with a single click. It's called <strong>"Profiles"</strong>, and it's now released. Automatic synchronization of your settings between computers is supported out of the box.</p>
+
+          <p>Please consider making a donation to fund the time invested in its development.</p>
+
+          <div class="donate-row">
+            <form action="https://www.paypal.com/cgi-bin/webscr" method="post" target="_top">
+              <input type="hidden" name="cmd" value="_s-xclick">
+              <input type="hidden" name="encrypted" value="-----BEGIN PKCS7-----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-----END PKCS7-----
+      ">
+              <button class="btn btn-primary" type="submit"><svg class="icon" aria-hidden="true"><use href="#i-heart"/></svg> Donate with PayPal</button>
+            </form>
+            <a class="btn btn-ghost" href="#crypto"><img class="icon btc" src="images/btc-icon.png" width="20" height="20" alt=""> Bitcoin or Ethereum</a>
+          </div>
+
+          <p>As a final note, I want to thank all of you who were using Extensity over the years, liked it, shared it, reported issues and requested new features that I didn't think of :)</p>
+
+          <p class="sign">Thank you!<br>Sergio</p>
+        </article>
+      </div>
+    </section>
+
+    <section class="section section-dark" id="crypto">
+      <div class="container">
+        <div class="section-head center reveal">
+          <p class="eyebrow">Crypto</p>
+          <h2 class="section-title">Donate with Bitcoin or Ethereum</h2>
+          <p class="section-lead">Scan the code with your wallet, or copy the address.</p>
+        </div>
+        <div class="crypto">
+          <div class="wallet reveal">
+            <div class="wallet-head"><img src="images/btc-icon.png" width="36" height="36" alt=""> Bitcoin</div>
+            <img class="qr" src="images/btc-qr.png" width="168" height="168" alt="QR code for the Bitcoin address">
+            <div class="address">
+              <code id="btc-address">12qc4vXSM6VDxkg4Lav9yJ3XekYGeBeJaf</code>
+              <button class="copy" type="button" data-copy="btc-address" aria-label="Copy the Bitcoin address"><svg class="icon" aria-hidden="true"><use href="#i-copy"/></svg><span class="idle">Copy</span><span class="done">Copied</span></button>
+            </div>
+          </div>
+          <div class="wallet reveal">
+            <div class="wallet-head"><img src="images/eth-icon.png" width="36" height="36" alt=""> Ethereum</div>
+            <img class="qr" src="images/eth-qr.png" width="168" height="168" alt="QR code for the Ethereum address">
+            <div class="address">
+              <code id="eth-address">0x91E4cF2971C961CF1460FDCa4e513FB819BdcEF8</code>
+              <button class="copy" type="button" data-copy="eth-address" aria-label="Copy the Ethereum address"><svg class="icon" aria-hidden="true"><use href="#i-copy"/></svg><span class="idle">Copy</span><span class="done">Copied</span></button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div class="footer-brand">
+          <a class="brand" href="./"><img src="images/icon48.png" width="34" height="34" alt=""> Extensity</a>
+          <p>Quickly enable and disable Chrome extensions. Free and open source since 2011.</p>
+        </div>
+        <ul class="footer-links">
+          <li><a href="./#features">Features</a></li>
+          <li><a href="./#faq">FAQ</a></li>
+          <li><a href="help.html">Support</a></li>
+          <li><a href="https://chromewebstore.google.com/detail/extensity/jjmflmamggggndanpgfnpelongoepncg">Chrome Web Store</a></li>
+          <li><a href="https://github.com/sergiokas/Extensity">GitHub</a></li>
+          <li><a href="https://github.com/sergiokas/Extensity/issues">Issues</a></li>
+        </ul>
+      </div>
+      <div class="footer-bottom">
+        <p>Made by <a href="https://github.com/sergiokas">sergiokas</a>. Released under a <a href="https://github.com/sergiokas/Extensity/blob/master/LICENSE.md">BSD license</a>.</p>
+        <p>Not affiliated with Google. Chrome is a trademark of Google LLC.</p>
+      </div>
     </div>
-  </div>
+  </footer>
 </body>
 </html>
