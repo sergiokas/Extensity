@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Unofficial copies of Extensity</title>
+  <title>Security advisory: unofficial copies of Extensity</title>
   <meta name="description" content="Extensity is only published on the Chrome Web Store. Listings for Firefox, Edge and other stores, and editions like Plus or Ultra, are not Extensity.">
   <link rel="canonical" href="https://sergiokas.github.io/Extensity/unofficial.html">
   <meta name="theme-color" content="#304669">
@@ -11,7 +11,7 @@
 
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Extensity">
-  <meta property="og:title" content="Unofficial copies of Extensity">
+  <meta property="og:title" content="Security advisory: unofficial copies of Extensity">
   <meta property="og:description" content="Extensity is only published on the Chrome Web Store. Listings for Firefox, Edge and other stores, and editions like Plus or Ultra, are not Extensity.">
   <meta property="og:url" content="https://sergiokas.github.io/Extensity/unofficial.html">
   <meta property="og:image" content="https://sergiokas.github.io/Extensity/images/social.png">
@@ -47,10 +47,11 @@
       <a class="brand" href="./"><img src="images/icon48.png" width="34" height="34" alt=""> Extensity</a>
       <ul class="nav-links">
         <li><a href="./#features">Features</a></li>
-        <li><a href="./#start">Get started</a></li>
-        <li><a href="./#privacy">Privacy</a></li>
+        <li class="nav-optional"><a href="./#start">Get started</a></li>
+        <li class="nav-optional"><a href="./#privacy">Privacy</a></li>
         <li><a href="./#faq">FAQ</a></li>
         <li><a href="help.html">Support</a></li>
+        <li><a href="unofficial.html" aria-current="page">Security advisory</a></li>
       </ul>
       <div class="nav-actions">
         <a class="nav-github" href="https://github.com/sergiokas/Extensity" aria-label="Extensity on GitHub"><svg class="icon"><use href="#i-github"/></svg></a>
@@ -62,7 +63,7 @@
   <main id="main">
     <section class="page-hero">
       <div class="container">
-        <p class="eyebrow rise" style="--i:0"><svg class="icon" aria-hidden="true"><use href="#i-warning"/></svg> Heads up</p>
+        <p class="eyebrow rise" style="--i:0"><svg class="icon" aria-hidden="true"><use href="#i-warning"/></svg> Security advisory</p>
         <h1 class="rise" style="--i:1">Is it really <em>Extensity</em>?</h1>
         <p class="rise" style="--i:2">
           Extensity is published in exactly one place: the Chrome Web Store. Every other listing that uses
@@ -75,19 +76,32 @@
     <section class="section" style="padding-top: 1rem">
       <div class="container">
         <div class="official reveal">
+          <p class="verdict ok"><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg> Official · Verified</p>
           <div class="official-head">
-            <img src="images/icon128.png" width="64" height="64" alt="">
+            <img class="official-icon" src="images/icon128.png" width="64" height="64" alt="">
             <div>
               <p class="official-label"><svg class="icon" aria-hidden="true"><use href="#i-shield"/></svg> The only official Extensity</p>
               <h2>Extensity on the Chrome Web Store</h2>
+              <p class="by">by sergiokas</p>
             </div>
           </div>
-          <dl class="facts">
-            <div><dt>Store page</dt><dd><a href="https://chromewebstore.google.com/detail/extensity/jjmflmamggggndanpgfnpelongoepncg">chromewebstore.google.com/detail/extensity/<wbr><strong>jjmflmamggggndanpgfnpelongoepncg</strong></a></dd></div>
-            <div><dt>Source code</dt><dd><a href="https://github.com/sergiokas/Extensity">github.com/sergiokas/Extensity</a></dd></div>
-            <div><dt>Website</dt><dd><a href="./">sergiokas.github.io/Extensity</a> (this site)</dd></div>
-            <div><dt>Permissions</dt><dd><code>management</code> and <code>storage</code>, nothing else</dd></div>
-          </dl>
+
+          <div class="official-body">
+            <dl class="facts">
+              <div><dt>Store page</dt><dd><a href="https://chromewebstore.google.com/detail/extensity/jjmflmamggggndanpgfnpelongoepncg">Chrome Web Store</a></dd></div>
+              <div><dt>ID</dt><dd><strong class="ext-id">jjmflmamggggndanpgfnpelongoepncg</strong></dd></div>
+              <div><dt>Source code</dt><dd><a href="https://github.com/sergiokas/Extensity">github.com/sergiokas/Extensity</a></dd></div>
+              <div><dt>Website</dt><dd><a href="./">sergiokas.github.io/Extensity</a> (this site)</dd></div>
+            </dl>
+            <div class="perms ok">
+              <p class="perms-title">Permissions <span>That's all it asks for</span></p>
+              <ul>
+                <li><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg><code>management</code><span>Turn extensions on and off</span></li>
+                <li><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg><code>storage</code><span>Save your options and profiles</span></li>
+              </ul>
+            </div>
+          </div>
+
           <p class="official-note">
             It's the same extension in Microsoft Edge, Brave and other Chromium-based browsers: install it from
             the Chrome Web Store. There's no Firefox, Safari or Opera version, no listing of mine in Edge's own store,
@@ -95,11 +109,18 @@
           </p>
         </div>
 
-        <div class="disclaimer reveal">
+      </div>
+    </section>
+
+    <!-- Warning -->
+    <section class="warning-band" aria-labelledby="warning-title">
+      <div class="container warning-inner reveal">
+        <svg class="icon warning-icon" aria-hidden="true"><use href="#i-warning"/></svg>
+        <div>
+          <h2 id="warning-title">None of the extensions below are Extensity.</h2>
           <p>
-            <strong>None of the extensions below are Extensity.</strong> I didn't make them, I haven't reviewed
-            them, and I'm not responsible for them. I can't guarantee their quality, their security, or that they
-            respect your privacy the way Extensity does.
+            I didn't make them, I haven't reviewed them, and I'm not responsible for them. I can't guarantee
+            their quality, their security, or that they respect your privacy the way Extensity does.
           </p>
           <p>
             Extensity is open source under a BSD license, so anyone is free to fork it, and some forks are honest
@@ -109,44 +130,68 @@
       </div>
     </section>
 
-    <!-- Impersonators -->
-    <section class="section section-dark" id="impersonators">
+    <!-- Forgeries -->
+    <section class="section section-dark" id="forgeries">
       <div class="container">
         <div class="section-head reveal">
-          <p class="eyebrow">Pretending to be Extensity</p>
-          <h2 class="section-title">Copies that pass themselves off <em>as mine</em>.</h2>
+          <p class="eyebrow danger"><svg class="icon" aria-hidden="true"><use href="#i-warning"/></svg> Forgeries</p>
+          <h2 class="section-title">Fakes that pass themselves off <em class="danger">as mine</em>.</h2>
           <p class="section-lead">
-            These use Extensity's name, icon and description, so they look like the real thing, or like they come
-            from me. Someone who hides who they are usually has a reason: treat these as likely malicious, and
-            don't install them.
+            These copy Extensity's name, icon and description, so in their stores they look exactly like the real
+            thing, or like they come from me. Then they ask for permissions Extensity has never needed. Someone who
+            hides who they are usually has a reason: treat these as likely malicious, and don't install them.
           </p>
         </div>
 
-        <div class="listings">
-          <article class="listing danger reveal">
-            <header>
-              <span class="store">Microsoft Edge Add-ons</span>
-              <h3>“Extensity” by Sumorica</h3>
-              <code class="id">klfgadhmaljefdojgomhhoapaoopdkgp</code>
-            </header>
+        <div class="forgeries">
+          <article class="forgery reveal">
+            <p class="verdict danger"><svg class="icon" aria-hidden="true"><use href="#i-warning"/></svg> Forgery · Not Extensity</p>
+            <div class="fake-listing">
+              <img src="images/icon128.png" width="56" height="56" alt="">
+              <div>
+                <h3>“Extensity” by Sumorica</h3>
+                <span>Microsoft Edge Add-ons</span>
+              </div>
+            </div>
             <ul class="signs">
-              <li><svg class="icon" aria-hidden="true"><use href="#i-warning"/></svg>Copies Extensity's name, icon, description and version number.</li>
-              <li><svg class="icon" aria-hidden="true"><use href="#i-warning"/></svg>Gives Extensity's old X account, @ExtensityChrome, as its website, so it looks like it's mine.</li>
-              <li><svg class="icon" aria-hidden="true"><use href="#i-warning"/></svg>Asks for access to your data on all websites, and to block and redirect web requests. Extensity needs neither.</li>
+              <li><svg class="icon" aria-hidden="true"><use href="#i-x"/></svg>Copies Extensity's name, icon, description and version number.</li>
+              <li><svg class="icon" aria-hidden="true"><use href="#i-x"/></svg>Gives Extensity's old X account, @ExtensityChrome, as its website, so it looks like it's mine.</li>
             </ul>
+            <div class="perms bad">
+              <p class="perms-title">Permissions <span>Compared with the real Extensity</span></p>
+              <ul>
+                <li class="same"><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg><code>management</code></li>
+                <li class="same"><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg><code>storage</code></li>
+                <li class="extra"><svg class="icon" aria-hidden="true"><use href="#i-warning"/></svg><code>declarativeNetRequest</code><span>Block and redirect web requests. Extensity doesn't need this.</span></li>
+                <li class="extra"><svg class="icon" aria-hidden="true"><use href="#i-warning"/></svg><code>http://*/* https://*/*</code><span>Read and change your data on all websites. Extensity doesn't need this.</span></li>
+              </ul>
+            </div>
+            <p class="id-line">Edge Add-ons ID <code>klfgadhmaljefdojgomhhoapaoopdkgp</code></p>
           </article>
 
-          <article class="listing danger reveal">
-            <header>
-              <span class="store">Firefox Add-ons</span>
-              <h3>“Extensity” by Sanopetchy</h3>
-              <code class="id">addons.mozilla.org/firefox/addon/extensity_1</code>
-            </header>
+          <article class="forgery reveal">
+            <p class="verdict danger"><svg class="icon" aria-hidden="true"><use href="#i-warning"/></svg> Forgery · Not Extensity</p>
+            <div class="fake-listing">
+              <img src="images/icon128.png" width="56" height="56" alt="">
+              <div>
+                <h3>“Extensity” by Sanopetchy</h3>
+                <span>Firefox Add-ons</span>
+              </div>
+            </div>
             <ul class="signs">
-              <li><svg class="icon" aria-hidden="true"><use href="#i-warning"/></svg>Copies Extensity's name, icon and description, and is numbered 1.14.1, as if it were the next Extensity release.</li>
-              <li><svg class="icon" aria-hidden="true"><use href="#i-warning"/></svg>Asks for access to your data on all websites, and to block and redirect web requests. Extensity needs neither.</li>
-              <li><svg class="icon" aria-hidden="true"><use href="#i-warning"/></svg>People have reported its bugs on Extensity's GitHub page, where I can't fix them.</li>
+              <li><svg class="icon" aria-hidden="true"><use href="#i-x"/></svg>Copies Extensity's name, icon and description, and is numbered 1.14.1, as if it were the next Extensity release.</li>
+              <li><svg class="icon" aria-hidden="true"><use href="#i-x"/></svg>People have reported its bugs on Extensity's GitHub page, where I can't fix them.</li>
             </ul>
+            <div class="perms bad">
+              <p class="perms-title">Permissions <span>Compared with the real Extensity</span></p>
+              <ul>
+                <li class="same"><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg><code>management</code></li>
+                <li class="same"><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg><code>storage</code></li>
+                <li class="extra"><svg class="icon" aria-hidden="true"><use href="#i-warning"/></svg><code>declarativeNetRequest</code><span>Block and redirect web requests. Extensity doesn't need this.</span></li>
+                <li class="extra"><svg class="icon" aria-hidden="true"><use href="#i-warning"/></svg><code>http://*/* https://*/*</code><span>Access your data on all websites. Extensity doesn't need this.</span></li>
+              </ul>
+            </div>
+            <p class="id-line">Firefox Add-ons page <code>addons.mozilla.org/firefox/addon/extensity_1</code></p>
           </article>
         </div>
       </div>
@@ -156,8 +201,8 @@
     <section class="section" id="others">
       <div class="container">
         <div class="section-head reveal">
-          <p class="eyebrow">Same name, different extension</p>
-          <h2 class="section-title">Other extensions using the name.</h2>
+          <p class="eyebrow">Lookalikes</p>
+          <h2 class="section-title">Same name, <em>different extension</em>.</h2>
           <p class="section-lead">
             These are separate extensions by other developers. As far as I can tell they don't claim to be made by
             me, but they borrow the Extensity name, so they're easy to confuse with it. They're not Extensity, and
@@ -166,7 +211,8 @@
         </div>
 
         <div class="listings">
-          <article class="listing reveal">
+          <article class="listing not reveal">
+            <p class="verdict soft"><svg class="icon" aria-hidden="true"><use href="#i-x"/></svg> Not Extensity</p>
             <header>
               <span class="store">Chrome Web Store</span>
               <h3>Extensity Ultra</h3>
@@ -175,7 +221,8 @@
             <p>Published by C Tech Hindi. A different extension manager with its own code.</p>
           </article>
 
-          <article class="listing reveal">
+          <article class="listing not reveal">
+            <p class="verdict soft"><svg class="icon" aria-hidden="true"><use href="#i-x"/></svg> Not Extensity</p>
             <header>
               <span class="store">Chrome Web Store</span>
               <h3>Extensity-Plus</h3>
@@ -184,7 +231,8 @@
             <p>Published by another developer. Its listing uses Extensity's tagline, <em>“Quickly enable/disable Google Chrome extensions”</em>.</p>
           </article>
 
-          <article class="listing reveal">
+          <article class="listing not reveal">
+            <p class="verdict soft"><svg class="icon" aria-hidden="true"><use href="#i-x"/></svg> Not Extensity</p>
             <header>
               <span class="store">Chrome Web Store &amp; Edge Add-ons</span>
               <h3>Extensity+ HaYTooL</h3>
@@ -268,7 +316,7 @@
           <li><a href="./#features">Features</a></li>
           <li><a href="./#faq">FAQ</a></li>
           <li><a href="help.html">Support</a></li>
-          <li><a href="unofficial.html" aria-current="page">Unofficial copies</a></li>
+          <li><a href="unofficial.html" aria-current="page">Security advisory</a></li>
           <li><a href="https://chromewebstore.google.com/detail/extensity/jjmflmamggggndanpgfnpelongoepncg">Chrome Web Store</a></li>
           <li><a href="https://github.com/sergiokas/Extensity">GitHub</a></li>
         </ul>

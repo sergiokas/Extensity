@@ -23,6 +23,8 @@
   --gold: #fcb935;
   --cream: #fff6e9;
   --black: #000;
+  --ok: #46c37b;      /* "verified" on the unofficial copies page */
+  --danger: #ff5d55;  /* "forgery" on the unofficial copies page */
 
   --text: #fff;
   --muted: rgb(255 255 255 / 0.74);
@@ -360,6 +362,12 @@ p {
   height: 1.35rem;
 }
 
+@media (max-width: 1180px) {
+  .nav-optional {
+    display: none;
+  }
+}
+
 @media (max-width: 860px) {
   .nav-links {
     display: none;
@@ -375,6 +383,7 @@ p {
   .nav-github {
     display: none;
   }
+
 }
 
 /* ---------- Sections ---------- */
@@ -2155,32 +2164,86 @@ p {
   display: inline;
 }
 
-/* ---------- Unofficial copies page (unofficial.html) ---------- */
+/* ---------- Security advisory page (unofficial.html) ---------- */
 
 .eyebrow .icon {
   width: 1.1em;
   height: 1.1em;
 }
 
+code {
+  font-family: var(--font-mono);
+  font-size: 0.88em;
+}
+
+/* Verdict bar across the top of each card: official, forgery, or not Extensity.
+   Cards that hold one set --pad and overflow: hidden. */
+.verdict {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  margin: calc(-1 * var(--pad)) calc(-1 * var(--pad)) 0;
+  padding: 0.75rem var(--pad);
+  font-size: 0.85rem;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.verdict .icon {
+  flex: none;
+  width: 1.15rem;
+  height: 1.15rem;
+  stroke-width: 2.6;
+}
+
+.verdict.ok {
+  background: var(--ok);
+  color: var(--navy-900);
+}
+
+.verdict.ok .icon {
+  stroke-width: 3.4;
+}
+
+.verdict.danger {
+  background: #c9362f;
+  color: #fff;
+}
+
+.verdict.soft {
+  border-bottom: 1px solid rgb(255 93 85 / 0.3);
+  background: rgb(255 93 85 / 0.14);
+  color: #ffb3ad;
+}
+
+/* The real one */
+
 .official {
-  max-width: 52rem;
+  --pad: clamp(1.5rem, 4.5vw, 2.75rem);
+  max-width: 56rem;
   margin-inline: auto;
-  padding: clamp(1.5rem, 4.5vw, 2.75rem);
-  border: 1px solid rgb(252 185 53 / 0.45);
+  padding: var(--pad);
+  overflow: hidden;
+  border: 1px solid rgb(70 195 123 / 0.6);
   border-radius: calc(var(--radius) + 6px);
   background:
-    radial-gradient(28rem 16rem at 100% 0%, rgb(255 170 0 / 0.12), transparent 70%),
+    radial-gradient(30rem 18rem at 100% 0%, rgb(70 195 123 / 0.14), transparent 70%),
     linear-gradient(180deg, rgb(255 255 255 / 0.08), rgb(255 255 255 / 0.03));
-  box-shadow: 0 30px 70px -40px rgb(0 0 0 / 0.8);
+  box-shadow:
+    0 0 0 6px rgb(70 195 123 / 0.06),
+    0 30px 70px -40px rgb(0 0 0 / 0.8);
 }
 
 .official-head {
   display: flex;
   align-items: center;
-  gap: 1.1rem;
+  gap: 1.25rem;
+  margin-top: 1.75rem;
 }
 
-.official-head img {
+.official-icon {
+  flex: none;
   width: 64px;
   height: 64px;
   border-radius: 14px;
@@ -2191,7 +2254,7 @@ p {
   display: inline-flex;
   align-items: center;
   gap: 0.4rem;
-  color: var(--gold);
+  color: var(--ok);
   font-size: 0.85rem;
   font-weight: 700;
   letter-spacing: 0.06em;
@@ -2210,16 +2273,39 @@ p {
   font-weight: 400;
 }
 
+.official .by {
+  margin-top: 0.2rem;
+  color: var(--muted);
+}
+
+.official-body {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+  gap: 1.5rem;
+  align-items: start;
+  margin-top: 1.75rem;
+}
+
+@media (max-width: 760px) {
+  .official-body {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.official-note {
+  margin-top: 1.5rem;
+  color: var(--muted);
+}
+
 .facts {
   display: grid;
-  gap: 0;
-  margin: 1.75rem 0 0;
+  margin: 0;
   border-top: 1px solid var(--line);
 }
 
 .facts > div {
   display: grid;
-  grid-template-columns: 9rem minmax(0, 1fr);
+  grid-template-columns: 6.5rem minmax(0, 1fr);
   gap: 1rem;
   padding: 0.8rem 0;
   border-bottom: 1px solid var(--line);
@@ -2252,17 +2338,14 @@ p {
   color: var(--gold);
 }
 
-.facts strong {
+.facts .ext-id {
   color: var(--gold);
-  font-weight: 600;
-}
-
-code {
   font-family: var(--font-mono);
-  font-size: 0.88em;
+  font-size: 0.9em;
+  font-weight: 600;
+  word-break: break-all;
 }
 
-.facts code,
 .checklist code,
 .listing p code,
 .mini-card code {
@@ -2271,29 +2354,262 @@ code {
   background: rgb(0 0 0 / 0.3);
 }
 
-.official-note {
-  margin-top: 1.25rem;
-  color: var(--muted);
+/* Permission lists: the real one in green, forgeries with their extras in red */
+
+.perms {
+  padding: 1rem 1.1rem 1.1rem;
+  border: 1px solid rgb(255 255 255 / 0.12);
+  border-radius: var(--radius-sm);
+  background: var(--black);
 }
 
-.disclaimer {
-  max-width: 52rem;
-  margin: 2rem auto 0;
-  padding: 1.5rem 1.75rem;
-  border-left: 4px solid var(--amber);
-  border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
-  background: rgb(0 0 0 / 0.18);
-  color: var(--muted);
-  font-size: 1.08rem;
-}
-
-.disclaimer p + p {
-  margin-top: 0.75rem;
-}
-
-.disclaimer strong {
+.perms-title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.25rem 1rem;
+  margin-bottom: 0.7rem;
   color: var(--text);
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
 }
+
+.perms-title span {
+  color: var(--faint);
+  font-weight: 500;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+.perms ul {
+  display: grid;
+  gap: 0.35rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.perms li {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  column-gap: 0.6rem;
+  align-items: center;
+  padding: 0.45rem 0.6rem;
+  border-radius: 6px;
+}
+
+.perms li .icon {
+  width: 1.05rem;
+  height: 1.05rem;
+}
+
+.perms li code {
+  overflow-wrap: anywhere;
+  font-size: 0.88rem;
+}
+
+.perms li span {
+  grid-column: 2;
+  color: var(--faint);
+  font-size: 0.85rem;
+}
+
+.perms.ok li {
+  background: rgb(70 195 123 / 0.1);
+}
+
+.perms.ok li .icon {
+  color: var(--ok);
+  stroke-width: 3;
+}
+
+.perms.ok li code {
+  color: #b8f0cf;
+}
+
+.perms.bad li.same,
+.perms.bad li.same .icon {
+  color: var(--faint);
+}
+
+.perms.bad li.extra {
+  background: rgb(255 93 85 / 0.16);
+  box-shadow: inset 3px 0 0 var(--danger);
+}
+
+.perms.bad li.extra .icon {
+  color: var(--danger);
+}
+
+.perms.bad li.extra code {
+  color: #ffc2be;
+  font-weight: 600;
+}
+
+.perms.bad li.extra code::before {
+  content: "+ ";
+  color: var(--danger);
+}
+
+.perms.bad li.extra span {
+  color: #ffa49e;
+}
+
+/* Full-width red warning band (advisory page, and the advisory section on the home page) */
+
+.warning-band {
+  padding-block: clamp(2.5rem, 5vw, 3.5rem);
+  border-block: 1px solid rgb(255 93 85 / 0.35);
+  background: linear-gradient(180deg, #5e3445, #512e40);
+  color: #fff;
+}
+
+.warning-inner {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: clamp(1rem, 3vw, 2rem);
+  align-items: start;
+}
+
+@media (max-width: 520px) {
+  .warning-inner {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.75rem;
+  }
+}
+
+.warning-icon {
+  width: clamp(2.25rem, 5vw, 3.25rem);
+  height: clamp(2.25rem, 5vw, 3.25rem);
+  color: #ff8f88;
+  stroke-width: 2;
+}
+
+.warning-band .warning-kicker {
+  margin: 0 0 0.35rem;
+  color: #ffb3ad;
+  font-size: 0.8rem;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.warning-band h2 {
+  font-family: var(--font-display);
+  font-size: clamp(1.7rem, 3.8vw, 2.6rem);
+  font-weight: 400;
+  text-wrap: balance;
+}
+
+.warning-band p {
+  max-width: 52rem;
+  margin-top: 0.75rem;
+  color: rgb(255 255 255 / 0.85);
+  font-size: 1.05rem;
+}
+
+.warning-actions {
+  margin-top: 1.5rem;
+}
+
+/* Forgeries */
+
+.eyebrow.danger {
+  background: linear-gradient(180deg, #ff7d76, #e2463f);
+}
+
+.section-title em.danger {
+  color: var(--danger);
+}
+
+.forgeries {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 26rem), 1fr));
+  gap: 1.25rem;
+}
+
+.forgery {
+  --pad: clamp(1.25rem, 3.5vw, 1.75rem);
+  display: grid;
+  align-content: start;
+  gap: 1.25rem;
+  padding: var(--pad);
+  overflow: hidden;
+  border: 1px solid rgb(255 93 85 / 0.6);
+  border-radius: var(--radius);
+  background:
+    linear-gradient(180deg, rgb(255 93 85 / 0.12), rgb(255 93 85 / 0.03)),
+    repeating-linear-gradient(-45deg, transparent 0 16px, rgb(255 93 85 / 0.035) 16px 32px);
+}
+
+/* How the copy shows up in its store: Extensity's own icon and name */
+.fake-listing {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding: 1rem 1.1rem;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: rgb(0 0 0 / 0.28);
+}
+
+.fake-listing img {
+  flex: none;
+  width: 56px;
+  height: 56px;
+  border-radius: 12px;
+}
+
+.fake-listing h3 {
+  font-size: 1.15rem;
+  font-weight: 650;
+}
+
+.fake-listing span {
+  display: block;
+  margin-top: 0.15rem;
+  color: var(--faint);
+  font-size: 0.88rem;
+}
+
+.signs {
+  display: grid;
+  gap: 0.7rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.signs li {
+  display: flex;
+  gap: 0.65rem;
+  color: var(--muted);
+}
+
+.signs .icon {
+  flex: none;
+  margin-top: 0.2em;
+  color: var(--danger);
+  stroke-width: 3;
+}
+
+.id-line {
+  color: var(--faint);
+  font-size: 0.85rem;
+  overflow-wrap: anywhere;
+}
+
+.id-line code {
+  padding: 0.1em 0.4em;
+  border-radius: 5px;
+  background: rgb(0 0 0 / 0.3);
+  color: var(--muted);
+}
+
+/* Lookalikes: same name, different extension */
 
 .listings {
   display: grid;
@@ -2302,11 +2618,13 @@ code {
 }
 
 .listing {
+  --pad: 1.6rem;
   display: grid;
   align-content: start;
   gap: 1rem;
-  padding: 1.6rem;
-  border: 1px solid var(--line);
+  padding: var(--pad);
+  overflow: hidden;
+  border: 1px solid rgb(255 93 85 / 0.3);
   border-radius: var(--radius);
   background: var(--card);
 }
@@ -2340,36 +2658,6 @@ code {
 
 .listing p {
   color: var(--muted);
-}
-
-.listing.danger {
-  border-color: rgb(255 147 0 / 0.55);
-  background:
-    linear-gradient(180deg, rgb(255 147 0 / 0.1), rgb(255 147 0 / 0.02));
-}
-
-.listing.danger .store {
-  background: var(--orange);
-  color: var(--navy-900);
-}
-
-.signs {
-  display: grid;
-  gap: 0.7rem;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.signs li {
-  display: flex;
-  gap: 0.65rem;
-  color: var(--muted);
-}
-
-.signs .icon {
-  margin-top: 0.2em;
-  color: var(--amber);
 }
 
 .more-cards {
