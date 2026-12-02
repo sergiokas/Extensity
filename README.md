@@ -5,7 +5,7 @@
 Tired of having too many extensions in your toolbar? Try Extensity, the ultimate tool
 for lightning fast enabling and disabling all your extensions for Google Chrome.
 Just enable the extension when you want to use it, and disable when you want to
-get rid of it for a little while. You can also launch Chrome Apps right from the list.
+get rid of it for a little while.
 
 * Keep your browser lean and fast - disable extensions that you won't use right away.
 * Keep your toolbar clean.
@@ -17,11 +17,9 @@ get rid of it for a little while. You can also launch Chrome Apps right from the
 
 Extensity is open source software. Full source code at GitHub https://github.com/sergiokas/Extensity
 
-Install it from the [Chrome Web Store](https://chrome.google.com/webstore/detail/extensity/jjmflmamggggndanpgfnpelongoepncg).
+Install it from the [Chrome Web Store](https://chromewebstore.google.com/detail/extensity/jjmflmamggggndanpgfnpelongoepncg).
 
 Website: [https://sergiokas.github.io/Extensity/](https://sergiokas.github.io/Extensity/)
-
-Follow us in Twitter: [@ExtensityChrome](https://twitter.com/ExtensityChrome)
 
 ### What's new:
 
