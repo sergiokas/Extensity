@@ -1,8 +1,10 @@
-# Primitive makefile for including just required files in the distribution.
+# Primitive makefile for including just required files in the distribution:
+# copies FILES and DIRS from the extension source (SRC) into DIST, minifies, zips.
 # Tools (uglify-js, sass) come from node_modules/.bin after `npm ci`, falling
 # back to globally installed ones.
 export PATH := $(CURDIR)/node_modules/.bin:$(PATH)
 
+SRC=src
 FILES=index.html options.html profiles.html manifest.json
 DIRS=images styles js fonts
 DIST=dist
@@ -17,7 +19,7 @@ dist: clean copy minify pack
 
 copy:
 	@echo "### Copying files"
-	cp -R $(DIRS) $(FILES) $(DIST)
+	cp -R $(addprefix $(SRC)/,$(DIRS) $(FILES)) $(DIST)
 
 minify: $(JS) $(CSS)
 	@echo "### Minification complete"

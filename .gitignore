@@ -1,10 +1,17 @@
+# Build output and dependencies
 dist/
-.project
-.vscode
 node_modules/
+
+# Playwright output (tests/output/ via the npm scripts; the root-level folders only
+# appear if Playwright is run without `-c tests`)
+tests/output/
 test-results/
 playwright-report/
 blob-report/
+
+# Editors and OS
+.project
+.vscode
 .DS_Store
 
 # Claude Code: local worktrees and per-user settings
