@@ -155,6 +155,15 @@ document.addEventListener("DOMContentLoaded", function() {
       e.toggle();
       self.unsetProfile();
     };
+
+    // Click on a list item: apps launch, extensions toggle.
+    self.activate = function(item) {
+      if (item.isApp()) {
+        self.launchApp(item);
+      } else {
+        self.toggleExtension(item);
+      }
+    };
   };
 
   _.defer(function() {

@@ -14,38 +14,29 @@
 <script src="js/index.js"></script>
 </head>
 <body>
-<section id="header" class="main" data-sbind="if: opts.showHeader">
-	<h1>
-		<a id="title" href="https://chromewebstore.google.com/detail/extensity/jjmflmamggggndanpgfnpelongoepncg" target="_blank"><img src="images/icon48.png" width="16" height="16" />&nbsp;Extensity</a>
+<!-- ko if: opts.showHeader -->
+<header id="header">
+	<a id="title" href="https://chromewebstore.google.com/detail/extensity/jjmflmamggggndanpgfnpelongoepncg" target="_blank"><img src="images/icon48.png" width="16" height="16" alt="" />Extensity</a>
+	<a class="page" href="https://chromewebstore.google.com/detail/extensity/jjmflmamggggndanpgfnpelongoepncg/reviews" target="_blank" title="Rate Extensity. Thanks!"><i class="fa fa-star"></i></a>
+	<a class="page" href="https://x.com/intent/tweet?url=https%3A%2F%2Fchromewebstore.google.com%2Fdetail%2Fextensity%2Fjjmflmamggggndanpgfnpelongoepncg&amp;text=Keep%20control%20of%20your%20Chrome%20extensions%20with%20Extensity.%20Quickly%20enable/disable%20any%20extension!" target="_blank" title="Share Extensity on X. Thanks!"><svg viewBox="0 0 24 24" width="12" height="12"><path d="M18.901 1.153h3.68l-8.04 9.19L24 22.846h-7.406l-5.8-7.584-6.638 7.584H.474l8.6-9.83L0 1.154h7.594l5.243 6.932ZM17.61 20.644h2.039L6.486 3.24H4.298Z" /></svg></a>
+	<a class="page tools" id="chrome-extensions" href="chrome://extensions" target="_blank" title="Chrome Extensions" data-sbind="click: openChromeExtensions"><i class="fa fa-puzzle-piece"></i></a>
+	<a class="page" href="profiles.html" target="_blank" title="Profiles"><i class="fa fa-user-circle-o"></i></a>
+	<a class="page" href="options.html" target="_blank" title="Extensity options"><i class="fa fa-cog"></i></a>
+	<a class="switch" href="#" title="Switch enabled extensions off. Click again to switch back on." data-sbind="click: switch.flip"><i class="fa" data-sbind="css: switch.toggleStyle"></i></a>
+</header>
+<!-- /ko -->
 
-		<!-- Actions -->
-		<a href="https://chromewebstore.google.com/detail/extensity/jjmflmamggggndanpgfnpelongoepncg/reviews" class="page" target="_blank"><i class="fa fa-star" title="Rate Extensity. Thanks!"></i></a>
+<!-- ko if: opts.searchBox -->
+<label id="search"><i class="fa fa-search"></i><input type="text" placeholder="Search" data-sbind="value: search.q, valueUpdate: 'keyup'" tabindex="1" autofocus /></label>
+<!-- /ko -->
 
-		<a href="https://www.facebook.com/sharer/sharer.php?u=https%3A%2F%2Fchromewebstore.google.com%2Fdetail%2Fextensity%2Fjjmflmamggggndanpgfnpelongoepncg" class="page" target="_blank"><i class="fa fa-facebook-official" title="Share Extensity on Facebook. Thanks!"></i></a>
-
-		<a href="https://x.com/intent/tweet?url=https%3A%2F%2Fchromewebstore.google.com%2Fdetail%2Fextensity%2Fjjmflmamggggndanpgfnpelongoepncg&amp;text=Keep%20control%20of%20your%20Chrome%20extensions%20with%20Extensity.%20Quickly%20enable/disable%20any%20extension!" class="page" target="_blank"><i class="fa fa-twitter" title="Share Extensity on X (Twitter). Thanks!"></i></a>
-
-		<a href="options.html" class="page" target="_blank"><i class="fa fa-cog" title="Extensity options"></i></a>
-
-		<a href="profiles.html" class="page" target="_blank"><i class="fa fa-user-circle-o" title="Profiles"></i></a>
-
-		<a href="chrome://extensions" class="page" id="chrome-extensions" target="_blank" data-sbind="click: openChromeExtensions"><i class="fa fa-puzzle-piece" title="Chrome Extensions"></i></a>
-
-		<a href="#" class="switch" data-sbind="click: switch.flip"><i class="fa" data-sbind="css: switch.toggleStyle" title="Switch enabled extensions off. Click again to switch back on."></i></a>
-	</h1>
-</section>
-
-<section id="search" class="main" data-sbind="if: opts.searchBox">
-	<p><i class="fa fa-search"></i> <input type="text" data-sbind="value: search.q, valueUpdate: 'keyup'" tabindex="1" autofocus /></p>
-</section>
-
-<section id="content" class="main">
+<main id="content">
 
 	<!-- Profiles -->
 	<section id="profiles" data-sbind="if: listedProfiles.any, visible: !search.q">
 		<h1>Profiles</h1>
 		<ul data-sbind="foreach: listedProfiles">
-			<li class="app" data-sbind="click: $parent.setProfile">
+			<li data-sbind="click: $parent.setProfile">
 				<i class="fa fa-check" data-sbind="visible: name() == $parent.activeProfile()"></i>
 				<i class="fa fa-lightbulb-o" data-sbind="visible: name() != $parent.activeProfile() && name() == '__always_on'"></i>
 				<i class="fa fa-star" data-sbind="visible: name() != $parent.activeProfile() && name() == '__favorites'"></i>
@@ -84,29 +75,20 @@
 	</section>
 
 	<!-- Nothing in list -->
-	<section data-sbind="visible: emptyItems">
-		<p class="empty"><i class="fa fa-exclamation-triangle"></i><br />No Extensions or Apps found.</p>
-	</section>
-</section>
+	<p class="empty" data-sbind="visible: emptyItems"><i class="fa fa-exclamation-triangle"></i>No Extensions or Apps found.</p>
+</main>
 
 <!-- Workaround for Chrome bug https://bugs.chromium.org/p/chromium/issues/detail?id=307912 -->
 <div id="workaround-307912" style="display: none; height: 1px;"></div>
 
+<!-- Extensions toggle on click, apps launch -->
 <script type="text/html" id="item-template">
-	<!-- ko if: !isApp() -->
-	<li class="extension" data-sbind="click: $parent.toggleExtension, css: {disabled: disabled}"><img width="16" height="16" data-sbind="attr: {src: icon}" />
+	<li data-sbind="click: $parent.activate, css: {extension: !isApp(), app: isApp, disabled: !isApp() && disabled()}">
+		<img width="16" height="16" alt="" data-sbind="attr: {src: icon}" />
 		<span data-sbind="text: shortName"></span>
 		<i class="fa fa-flask" title="Development" data-sbind="visible: isDevelopment"></i>
 		<i class="fa fa-gear" title="Options" data-sbind="visible: $parent.opts.showOptions() && optionsUrl() && !disabled(), click: $parent.launchOptions, clickBubble: false"></i>
 	</li>
-	<!-- /ko -->
-	<!-- ko if: isApp() -->
-	<li class="app" data-sbind="click: $parent.launchApp">
-		<img width="16" height="16" data-sbind="attr: {src: icon}" /> <span data-sbind="text: shortName"></span>
-		<i class="fa fa-flask" title="Development" data-sbind="visible: isDevelopment"></i>
-		<i class="fa fa-gear" title="Options" data-sbind="visible: $parent.opts.showOptions() && optionsUrl() && !disabled(), click: $parent.launchOptions, clickBubble: false"></i>
-	</li>
-	<!-- /ko -->
 </script>
 
 </body>
