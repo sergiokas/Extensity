@@ -1,4 +1,4 @@
-import { test, expect, popup, FIXTURES, ALL_NAMES } from './fixtures';
+import { test, expect, popup, FIXTURES, ALL_NAMES, THEME_NAME } from './fixtures';
 
 const { alpha: ALPHA, bravo: BRAVO, charlie: CHARLIE } = FIXTURES;
 
@@ -47,6 +47,21 @@ test.describe('popup: extension list', () => {
     await expect(optionsPage).toHaveURL(`chrome-extension://${ids.charlie}/options.html`);
     expect(await extensity.isEnabled('charlie')).toBe(true);
   });
+
+  test('hides the options gear of disabled extensions', async ({ extensity }) => {
+    await extensity.setEnabled('charlie', false);
+    const page = await extensity.openPopup();
+    await expect(popup.row(page, CHARLIE)).toHaveClass(/disabled/);
+    await expect(popup.row(page, CHARLIE).locator('i.fa-gear')).toBeHidden();
+  });
+
+  test('leaves installed themes out of the list', async ({ extensity }) => {
+    const installed = await extensity.worker.evaluate(() => chrome.management.getAll());
+    expect(installed.map((e: { name: string }) => e.name)).toContain(THEME_NAME);
+
+    const page = await extensity.openPopup();
+    await expect(popup.rowNames(page)).toHaveText(ALL_NAMES);
+  });
 });
 
 test.describe('popup: search', () => {
@@ -65,6 +80,19 @@ test.describe('popup: search', () => {
     await page.locator('#search input').pressSequentially('no-such-extension');
     await expect(popup.rows(page)).toHaveCount(0);
     await expect(page.getByText('No Extensions or Apps found.')).toBeVisible();
+  });
+
+  test('hides profiles while searching and filters favorites too', async ({ extensity }) => {
+    const ids = await extensity.ids();
+    await extensity.seed({ sync: { profiles: { Work: [ids.alpha], __favorites: [ids.alpha, ids.bravo] } } });
+    const page = await extensity.openPopup();
+    const favorites = page.locator('#content > section').filter({ has: page.locator('h1', { hasText: 'Favorites' }) });
+    await expect(popup.profiles(page)).toHaveText(['Work']);
+    await expect(favorites.locator('li.extension > span')).toHaveText([ALPHA, BRAVO]);
+
+    await page.locator('#search input').pressSequentially('bravo');
+    await expect(popup.profiles(page)).toBeHidden();
+    await expect(favorites.locator('li.extension > span')).toHaveText([BRAVO]);
   });
 });
 
@@ -111,6 +139,32 @@ test.describe('popup: master switch', () => {
 
     await page.locator('#header a.switch').click();
     await expect.poll(() => extensity.enabledState()).toEqual({ alpha: true, bravo: false, charlie: false });
+  });
+
+  test('switches "Always On" extensions off too when keepAlwaysOn is not set', async ({ extensity }) => {
+    const ids = await extensity.ids();
+    await extensity.seed({ sync: { profiles: { __always_on: [ids.alpha] } } });
+    const page = await extensity.openPopup();
+    await page.locator('#header a.switch').click();
+    await expect.poll(() => extensity.enabledState()).toEqual({ alpha: false, bravo: false, charlie: false });
+  });
+
+  test('switching back on skips extensions uninstalled in the meantime', async ({ extensity }) => {
+    const ids = await extensity.ids();
+    await extensity.setEnabled('alpha', false);
+    await extensity.setEnabled('bravo', false);
+    await extensity.seed({ sync: { toggled: ['notinstalledaaaaaaaaaaaaaaaaaaaa', ids.alpha, ids.bravo] } });
+    const page = await extensity.openPopup();
+    const errors: string[] = [];
+    page.on('pageerror', (e) => errors.push(e.message));
+
+    await expect(popup.switchIcon(page)).toHaveClass(/fa-toggle-off/);
+    await page.locator('#header a.switch').click();
+
+    await expect(popup.switchIcon(page)).toHaveClass(/fa-toggle-on/);
+    await expect.poll(() => extensity.enabledState()).toEqual({ alpha: true, bravo: true, charlie: true });
+    await expect.poll(async () => (await extensity.storage()).toggled).toEqual([]);
+    expect(errors).toEqual([]);
   });
 });
 
@@ -185,6 +239,43 @@ test.describe('popup: profiles', () => {
     const favorites = page.locator('#content > section').filter({ has: page.locator('h1', { hasText: 'Favorites' }) });
     await expect(favorites.locator('li.extension > span')).toHaveText([BRAVO]);
     await expect(popup.row(page, BRAVO)).toHaveCount(2); // still listed under Extensions too
+  });
+
+  test('activating a profile ignores extensions that are no longer installed', async ({ extensity }) => {
+    const ids = await extensity.ids();
+    await extensity.seed({ sync: { profiles: { Work: ['notinstalledaaaaaaaaaaaaaaaaaaaa', ids.bravo] } } });
+    const page = await extensity.openPopup();
+    const errors: string[] = [];
+    page.on('pageerror', (e) => errors.push(e.message));
+
+    await popup.profiles(page).filter({ hasText: 'Work' }).click();
+    await expect.poll(() => extensity.enabledState()).toEqual({ alpha: false, bravo: true, charlie: false });
+    expect(errors).toEqual([]);
+  });
+
+  test('switching profiles moves the active marker', async ({ extensity }) => {
+    const ids = await extensity.ids();
+    await extensity.seed({ sync: { profiles: { Play: [ids.bravo], Work: [ids.alpha] } } });
+    const page = await extensity.openPopup();
+    const check = (name: string) => popup.profiles(page).filter({ hasText: name }).locator('i.fa-check');
+
+    await popup.profiles(page).filter({ hasText: 'Work' }).click();
+    await expect(check('Work')).toBeVisible();
+    await expect(check('Play')).toBeHidden();
+
+    await popup.profiles(page).filter({ hasText: 'Play' }).click();
+    await expect(check('Play')).toBeVisible();
+    await expect(check('Work')).toBeHidden();
+    await expect.poll(() => extensity.enabledState()).toEqual({ alpha: false, bravo: true, charlie: false });
+    await expect.poll(async () => (await extensity.storage()).activeProfile).toBe('Play');
+  });
+
+  test('prunes long profile names', async ({ extensity }) => {
+    const long = 'A profile name that is much longer than thirty characters';
+    await extensity.seed({ sync: { profiles: { [long]: [] } } });
+    const page = await extensity.openPopup();
+    const text = await popup.profiles(page).innerText();
+    expect(text.trim()).toMatch(/^A profile name that is much\.\.\.$/);
   });
 });
 

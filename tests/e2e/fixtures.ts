@@ -31,6 +31,9 @@ export const FIXTURES = {
 export type FixtureKey = keyof typeof FIXTURES;
 export const ALL_NAMES = Object.values(FIXTURES);
 
+/** A theme, also loaded so tests can check that Extensity leaves themes out of its lists. Not in FIXTURES. */
+export const THEME_NAME = 'Fixture Theme';
+
 type ExtensionPage = 'index.html' | 'options.html' | 'profiles.html';
 type StorageArea = 'sync' | 'local';
 
@@ -148,7 +151,7 @@ export const test = base.extend<{ context: BrowserContext; extensity: Extensity 
   // Every test gets a throwaway Chromium profile with Extensity + fixtures loaded unpacked.
   // Must be Playwright's bundled Chromium: branded Google Chrome ignores --load-extension.
   context: async ({ headless }, use) => {
-    const dirs = [EXTENSITY_PATH, ...['alpha', 'bravo', 'charlie'].map((d) => path.join(FIXTURE_DIR, d))].join(',');
+    const dirs = [EXTENSITY_PATH, ...['alpha', 'bravo', 'charlie', 'theme'].map((d) => path.join(FIXTURE_DIR, d))].join(',');
     const context = await chromium.launchPersistentContext('', {
       channel: 'chromium', // full Chromium in new-headless mode; headless-shell can't load extensions
       headless,

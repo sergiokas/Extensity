@@ -57,7 +57,7 @@ To try changes by hand: `chrome://extensions` → Developer mode → *Load unpac
 | `scripts/check.mjs` | Static checks (see below). |
 | `tests/playwright.config.ts` | Playwright config. |
 | `tests/e2e/` | Playwright specs; `fixtures.ts` holds the browser setup and helpers. |
-| `tests/fixtures/extensions/` | Dummy extensions (Fixture Alpha/Bravo/Charlie) for Extensity to manage in tests. |
+| `tests/fixtures/extensions/` | Dummy extensions (Fixture Alpha/Bravo/Charlie) for Extensity to manage in tests, plus a theme it must ignore. |
 | `tests/output/` | Generated, gitignored: `report/` (HTML report), `results/` (traces and screenshots of failures). |
 
 ## Browser compatibility
@@ -200,7 +200,7 @@ Treat stored data as irreplaceable:
 ## Testing
 
 - Playwright + Chromium only. Each test gets a **fresh temporary browser profile** with Extensity (`src/`, or
-  `EXTENSITY_PATH`) and the three fixture extensions loaded unpacked, so tests never share state.
+  `EXTENSITY_PATH`) and the fixture extensions loaded unpacked, so tests never share state.
 - It must be Playwright's bundled Chromium with `channel: 'chromium'`: branded Google Chrome ignores
   `--load-extension`, and the default headless shell can't run extensions.
 - Playwright can't click the toolbar button, so the popup is tested by opening `chrome-extension://<id>/index.html` in a tab.
@@ -217,7 +217,8 @@ Treat stored data as irreplaceable:
   across files go in `fixtures.ts` (like `popup.*`); helpers for one page go at the top of its spec.
 - Use fixture names from `FIXTURES` / `ALL_NAMES`, not string literals. Charlie is the only fixture with an
   options page. If a test needs a new kind of extension, add a fixture under `tests/fixtures/extensions/` and
-  register it in `FIXTURES` and in the `context` fixture's directory list.
+  register it in `FIXTURES` and in the `context` fixture's directory list. The theme fixture (`THEME_NAME`) is
+  loaded but kept out of `FIXTURES`, since Extensity doesn't list or manage themes.
 - Assert on real extension state with `expect.poll(() => extensity.enabledState())`, not only on CSS classes.
 - Pages load their data asynchronously, and clicking before it has loaded makes tests flaky (see Known issues).
   After `page.reload()` or other manual navigation, call `waitForPageReady(page)` before interacting.
