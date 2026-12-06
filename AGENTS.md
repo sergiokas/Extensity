@@ -119,6 +119,9 @@ runs right after construction sees no data yet.
 - `ExtensionModel.shortName` is an eager `ko.computed` that uses `_.str`, so `ExtensionCollectionModel` can't be
   used in `options.html` unless underscore.string is added to that page.
 - Extensity leaves itself (matched by the name `"Extensity"`) and themes out of the list.
+- Chrome Apps only run on ChromeOS (`chrome.runtime.getPlatformInfo` reports `os: 'cros'`); elsewhere
+  `chrome.management.launchApp` rejects them as deprecated. Off ChromeOS the popup lists only hosted apps and
+  opens their `appLaunchUrl` in a tab.
 
 ### Bindings (knockout-secure-binding 0.5.5)
 
@@ -233,7 +236,9 @@ Treat stored data as irreplaceable:
   reports "expected to fail, but passed" until you do.
 - On failure, traces and screenshots are in `tests/output/results/`; open one with
   `npx playwright show-trace <trace.zip>`.
-- Not covered by e2e: Chrome Apps (deprecated, can't be loaded as fixtures), the `chrome://extensions` shortcut,
+- Chrome Apps are deprecated and can't be loaded as fixtures. The `popup: apps` tests fake them instead: an init
+  script adds app entries to `chrome.management.getAll`, sets the platform, and records the launch calls.
+- Not covered by e2e: launching a real Chrome App, the `chrome://extensions` shortcut,
   real popup sizing and cross-machine sync.
 
 ## Build and release

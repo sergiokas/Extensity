@@ -1,4 +1,5 @@
-import { test, expect, popup, FIXTURES, ALL_NAMES, THEME_NAME } from './fixtures';
+import type { Page } from '@playwright/test';
+import { test, expect, popup, waitForPageReady, FIXTURES, ALL_NAMES, THEME_NAME, type Extensity } from './fixtures';
 
 const { alpha: ALPHA, bravo: BRAVO, charlie: CHARLIE } = FIXTURES;
 
@@ -316,4 +317,60 @@ test.describe('popup: display options', () => {
       await expect(page.locator('body')).toHaveCSS('background-color', background);
     });
   }
+});
+
+// Chrome Apps can't be loaded as fixtures, so these tests fake what chrome.management reports and
+// record the calls a click makes instead of letting them through.
+test.describe('popup: apps', () => {
+  const HOSTED = 'Fake Hosted App';
+  const PACKAGED = 'Fake Packaged App';
+  const HOSTED_URL = 'https://example.com/hosted';
+
+  async function openPopupWithApps(extensity: Extensity, os: string): Promise<Page> {
+    const page = await extensity.context.newPage();
+    await page.addInitScript(({ os, apps }) => {
+      const calls: string[] = [];
+      (window as any).calls = calls;
+      const getAll = chrome.management.getAll.bind(chrome.management);
+      (chrome.management as any).getAll = (cb: (items: unknown[]) => void) => getAll((items) => cb([...items, ...apps]));
+      (chrome.runtime as any).getPlatformInfo = (cb: (info: { os: string }) => void) => cb({ os });
+      (chrome.management as any).launchApp = (id: string, cb?: () => void) => { calls.push(`launchApp ${id}`); if (cb) cb(); };
+      (chrome.tabs as any).create = (props: { url: string }) => { calls.push(`tab ${props.url}`); };
+      window.close = () => { calls.push('close'); };
+    }, {
+      os,
+      apps: [
+        { id: 'hosted', name: HOSTED, type: 'hosted_app', isApp: true, enabled: true, mayDisable: true, installType: 'normal', appLaunchUrl: HOSTED_URL },
+        { id: 'packaged', name: PACKAGED, type: 'packaged_app', isApp: true, enabled: true, mayDisable: true, installType: 'normal' },
+      ],
+    });
+    await page.goto(extensity.url('index.html'));
+    await waitForPageReady(page);
+    return page;
+  }
+  const apps = (page: Page) => page.locator('#content li.app > span');
+  const calls = (page: Page) => page.evaluate(() => (window as any).calls as string[]);
+
+  test('outside ChromeOS, only hosted apps are listed and they open in a tab', async ({ extensity }) => {
+    const page = await openPopupWithApps(extensity, 'mac');
+    await expect(apps(page)).toHaveText([HOSTED]);
+
+    await apps(page).click();
+    expect(await calls(page)).toEqual([`tab ${HOSTED_URL}`, 'close']);
+  });
+
+  test('outside ChromeOS, the ungrouped list leaves out packaged apps too', async ({ extensity }) => {
+    await extensity.seed({ sync: { groupApps: false } });
+    const page = await openPopupWithApps(extensity, 'linux');
+    await expect(apps(page)).toHaveText([HOSTED]);
+    await expect(popup.rowNames(page)).toHaveText(ALL_NAMES);
+  });
+
+  test('on ChromeOS, every app is listed and launched through chrome.management', async ({ extensity }) => {
+    const page = await openPopupWithApps(extensity, 'cros');
+    await expect(apps(page)).toHaveText([HOSTED, PACKAGED]);
+
+    await apps(page).filter({ hasText: PACKAGED }).click();
+    expect(await calls(page)).toEqual(['launchApp packaged', 'close']);
+  });
 });
