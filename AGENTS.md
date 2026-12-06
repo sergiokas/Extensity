@@ -145,8 +145,8 @@ Knockout catches people out:
   inline `<svg>`.
 - Dark mode is two `@media (prefers-color-scheme: ...)` blocks at the top of each stylesheet, one for `dark` and
   one for `light`. They only define CSS custom properties (`--bg`, `--text`, ...) on `:root`; the rules below use
-  them with `var()`. When you add or change a themed color, update both blocks. Colors that are the same in both
-  schemes (the brand blue `#516c97`, the orange star) are written directly in the rules.
+  them with `var()`. When you add or change a color, update both blocks. Keep text at a contrast ratio of at
+  least 4.5:1 against its background in both schemes.
 - Layout is flexbox. Selectors are scoped by section id (`#content ul li`); follow that rather than adding global
   classes.
 - The checkboxes on the options page are drawn as switches with `appearance: none`; they are still plain
