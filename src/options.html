@@ -1,46 +1,47 @@
 <!DOCTYPE html>
 <html>
 <head>
+<meta charset="utf-8" />
 <title>Extensity Options</title>
-<link rel="stylesheet" type="text/css" href="styles/options.css" />
-<link rel="stylesheet" type="text/css" href="styles/font-awesome.min.css" />
-<script type="text/javascript" src="js/libs/underscore-min.js"></script>
-<script type="text/javascript" src="js/libs/knockout-3.5.3.js"></script>
-<script type="text/javascript" src="js/libs/knockout-secure-binding.min.js"></script>
-<script type="text/javascript" src="js/engine.js"></script>
-<script type="text/javascript" src="js/options.js"></script>
+<link rel="stylesheet" href="styles/options.css" />
+<link rel="stylesheet" href="styles/font-awesome.min.css" />
+<script src="js/libs/underscore-min.js"></script>
+<script src="js/libs/knockout-3.5.3.js"></script>
+<script src="js/libs/knockout-secure-binding.min.js"></script>
+<script src="js/engine.js"></script>
+<script src="js/options.js"></script>
 </head>
 <body>
 <section id="header">
-  <div class="tabs">
-  	<h1><img src="images/icon48.png" /> Extensity Options</h1>
-  	<div id="menu">
-    	<a href="/options.html" class="selected">Options</a>
-    	<a href="/profiles.html">Profiles</a>
-  	</div>
-  </div>
-  <div class="help">
-    <!-- <i class="fa fa-close right"></i> -->
-    <i class="fa fa-warning"></i> <strong><a href="https://sergiokas.github.io/Extensity/help.html" target="_blank">Support Extensity!</a></strong><br/><br/>If you like Extensity and its new Profiles feature, <a href="https://sergiokas.github.io/Extensity/help.html" target="_blank">please consider helping out with its development <i class="fa fa-arrow-circle-right"></i></a>
-  </div>
+	<div class="tabs">
+		<h1><img src="images/icon48.png" /> Extensity Options</h1>
+		<div id="menu">
+			<a href="/options.html" class="selected">Options</a>
+			<a href="/profiles.html">Profiles</a>
+		</div>
+	</div>
+	<div class="help">
+		<i class="fa fa-warning"></i> <strong><a href="https://sergiokas.github.io/Extensity/help.html" target="_blank">Support Extensity!</a></strong><br /><br />If you like Extensity and its new Profiles feature, <a href="https://sergiokas.github.io/Extensity/help.html" target="_blank">please consider helping out with its development <i class="fa fa-arrow-circle-right"></i></a>
+	</div>
 </section>
 <div class="clear"></div>
 <section id="content">
 	<fieldset id="options">
-    <legend>Layout</legend>
-    <div class="field">
-      <input type="checkbox" name="showHeader" id="showHeader" data-sbind="checked: options.showHeader" />
-      <label for="showHeader">
-        Show header at the top
-      </label>
-    </div>
-    <div class="field">
-      <input type="checkbox" name="searchBox" id="searchBox" data-sbind="checked: options.searchBox"/>
-      <label for="searchBox">
-        Show search box
-      </label>
-    </div>
-    <legend>Apps &amp; Extensions</legend>
+		<legend>Layout</legend>
+		<div class="field">
+			<input type="checkbox" name="showHeader" id="showHeader" data-sbind="checked: options.showHeader" />
+			<label for="showHeader">
+				Show header at the top
+			</label>
+		</div>
+		<div class="field">
+			<input type="checkbox" name="searchBox" id="searchBox" data-sbind="checked: options.searchBox" />
+			<label for="searchBox">
+				Show search box
+			</label>
+		</div>
+
+		<legend>Apps &amp; Extensions</legend>
 		<div class="field">
 			<input type="checkbox" name="groupApps" id="groupApps" data-sbind="checked: options.groupApps" />
 			<label for="groupApps">
@@ -48,36 +49,38 @@
 			</label>
 		</div>
 		<div class="field">
-			<input type="checkbox" name="appsFirst" id="appsFirst" data-sbind="checked: options.appsFirst"/>
+			<input type="checkbox" name="appsFirst" id="appsFirst" data-sbind="checked: options.appsFirst" />
 			<label for="appsFirst">
 				Show Apps first when grouped
 			</label>
 		</div>
-    <div class="field">
-      <input type="checkbox" name="enabledFirst" id="enabledFirst" data-sbind="checked: options.enabledFirst"/>
-      <label for="enabledFirst">
-        Show enabled Extensions at the top
-      </label>
-    </div>
-    <div class="field">
-      <input type="checkbox" name="showOptions" id="showOptions" data-sbind="checked: options.showOptions"/>
-      <label for="showOptions">
-        Show options icon for each item
-      </label>
-    </div>
-    <legend>Profiles &amp; Lists</legend>
-    <div class="field">
-      <input type="checkbox" name="showReserved" id="showReserved" data-sbind="checked: options.showReserved"/>
-      <label for="showReserved">
-        Show "Favorites" and "Always On" profiles in the list
-      </label>
-    </div>
-    <div class="field">
-      <input type="checkbox" name="keepAlwaysOn" id="keepAlwaysOn" data-sbind="checked: options.keepAlwaysOn"/>
-      <label for="keepAlwaysOn">
-        Keep "Always On" extensions enabled when switching everything off
-      </label>
-    </div>
+		<div class="field">
+			<input type="checkbox" name="enabledFirst" id="enabledFirst" data-sbind="checked: options.enabledFirst" />
+			<label for="enabledFirst">
+				Show enabled Extensions at the top
+			</label>
+		</div>
+		<div class="field">
+			<input type="checkbox" name="showOptions" id="showOptions" data-sbind="checked: options.showOptions" />
+			<label for="showOptions">
+				Show options icon for each item
+			</label>
+		</div>
+
+		<legend>Profiles &amp; Lists</legend>
+		<div class="field">
+			<input type="checkbox" name="showReserved" id="showReserved" data-sbind="checked: options.showReserved" />
+			<label for="showReserved">
+				Show "Favorites" and "Always On" profiles in the list
+			</label>
+		</div>
+		<div class="field">
+			<input type="checkbox" name="keepAlwaysOn" id="keepAlwaysOn" data-sbind="checked: options.keepAlwaysOn" />
+			<label for="keepAlwaysOn">
+				Keep "Always On" extensions enabled when switching everything off
+			</label>
+		</div>
+
 		<div class="field">
 			<button id="save" data-sbind="click: save">Save</button>&nbsp;
 			<a href="#" id="close" data-sbind="click: close">Close</a>

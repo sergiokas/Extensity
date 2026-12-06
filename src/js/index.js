@@ -2,15 +2,12 @@ document.addEventListener("DOMContentLoaded", function() {
 
   var SearchViewModel = function() {
     var self = this;
-    self.q = ko.observable("");
 
-    // TODO: Add more search control here.
+    self.q = ko.observable("");
   };
 
   var SwitchViewModel = function(exts, profiles, opts) {
     var self = this;
-
-    var init = [];
 
     self.exts = exts;
     self.profiles = profiles;
@@ -22,30 +19,30 @@ document.addEventListener("DOMContentLoaded", function() {
     });
 
     self.toggleStyle = ko.pureComputed(function() {
-      return (self.any()) ? 'fa-toggle-off' : 'fa-toggle-on'
+      return self.any() ? 'fa-toggle-off' : 'fa-toggle-on';
     });
 
     var disableFilterFn = function(item) {
       // Filter out Always On extensions when disabling, if option is set.
-      if(!self.opts.keepAlwaysOn()) return true;
-      return !_(self.profiles.always_on().items()).contains(item.id());
+      if (!self.opts.keepAlwaysOn()) return true;
+      return !_(self.profiles.alwaysOn().items()).contains(item.id());
     };
 
     self.flip = function() {
-      if(self.any()) {
+      if (self.any()) {
         // Re-enable
         _(self.toggled()).each(function(id) {
-          // Old disabled extensions may be removed
-          try{ self.exts.find(id).enable();} catch(e) {};
+          // Extensions switched off earlier may have been uninstalled since.
+          var ext = self.exts.find(id);
+          if (ext) ext.enable();
         });
         self.toggled([]);
       } else {
         // Disable
         self.toggled(self.exts.enabled.pluck());
         self.exts.enabled.disable(disableFilterFn);
-      };
+      }
     };
-
   };
 
   var ExtensityViewModel = function() {
@@ -54,26 +51,35 @@ document.addEventListener("DOMContentLoaded", function() {
     self.profiles = new ProfileCollectionModel();
     self.exts = new ExtensionCollectionModel();
     self.opts = new OptionsCollection();
-    self.dismissals = new DismissalsCollection();
     self.switch = new SwitchViewModel(self.exts, self.profiles, self.opts);
     self.search = new SearchViewModel();
     self.activeProfile = ko.observable().extend({persistable: "activeProfile"});
 
+    // Private helpers
+    var closePopup = function() {
+      window.close();
+    };
+
+    var openTab = function(url) {
+      chrome.tabs.create({url: url});
+      closePopup();
+    };
+
     var filterFn = function(i) {
       // Filtering function for search box
-      if(!self.opts.searchBox()) return true;
-      if(!self.search.q()) return true;
+      if (!self.opts.searchBox()) return true;
+      if (!self.search.q()) return true;
       return i.name().toUpperCase().indexOf(self.search.q().toUpperCase()) !== -1;
     };
 
     var filterProfileFn = function(i) {
-      if(!i.reserved()) return true;
+      if (!i.reserved()) return true;
       return self.opts.showReserved() && i.hasItems();
-    }
+    };
 
     var filterFavoriteFn = function(i) {
-      return (self.profiles.favorites().contains(i));
-    }
+      return self.profiles.favorites().contains(i);
+    };
 
     var nameSortFn = function(i) {
       return i.name().toUpperCase();
@@ -101,24 +107,21 @@ document.addEventListener("DOMContentLoaded", function() {
         .filter(filterFn)
         .sortBy(nameSortFn)
         .sortBy(statusSortFn)
-        .value()
+        .value();
     }).extend({countable: null});
 
     self.listedApps = ko.computed(function() {
-      // Sorted/Filtered list of apps
-      return _(self.exts.apps())
-        .filter(filterFn);
+      // Filtered list of apps, already sorted by name
+      return _(self.exts.apps()).filter(filterFn);
     }).extend({countable: null});
 
     self.listedItems = ko.computed(function() {
-      // Sorted/Filtered list of all items
-      return _(self.exts.items())
-        .filter(filterFn);
+      // Filtered list of all items, already sorted by name
+      return _(self.exts.items()).filter(filterFn);
     }).extend({countable: null});
 
     self.listedProfiles = ko.computed(function() {
-      return _(self.profiles.items())
-        .filter(filterProfileFn);
+      return _(self.profiles.items()).filter(filterProfileFn);
     }).extend({countable: null});
 
     self.listedFavorites = ko.computed(function() {
@@ -137,11 +140,11 @@ document.addEventListener("DOMContentLoaded", function() {
     self.setProfile = function(p) {
       self.activeProfile(p.name());
       // Profile items, plus always-on items
-      var ids = _.union(p.items(), self.profiles.always_on().items());
-      var to_enable = _.intersection(self.exts.disabled.pluck(),ids);
-      var to_disable = _.difference(self.exts.enabled.pluck(), ids);
-      _(to_enable).each(function(id) { self.exts.find(id).enable() });
-      _(to_disable).each(function(id) { self.exts.find(id).disable() });
+      var ids = _.union(p.items(), self.profiles.alwaysOn().items());
+      var toEnable = _.intersection(self.exts.disabled.pluck(), ids);
+      var toDisable = _.difference(self.exts.enabled.pluck(), ids);
+      _(toEnable).each(function(id) { self.exts.find(id).enable(); });
+      _(toDisable).each(function(id) { self.exts.find(id).disable(); });
     };
 
     self.unsetProfile = function() {
@@ -151,23 +154,7 @@ document.addEventListener("DOMContentLoaded", function() {
     self.toggleExtension = function(e) {
       e.toggle();
       self.unsetProfile();
-    }
-
-    // Private helper functions
-    var openTab = function (url) {
-      chrome.tabs.create({url: url});
-      close();
     };
-
-    var close = function() {
-      window.close();
-    };
-
-    // View helpers
-    var visitedProfiles = ko.computed(function() {
-      return (self.dismissals.dismissed("profile_page_viewed") || self.profiles.any());
-    });
-
   };
 
   _.defer(function() {

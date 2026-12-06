@@ -114,7 +114,7 @@ export async function waitForPageReady(page: Page): Promise<void> {
   await page.waitForFunction(() => !!window.vm); // set right after the view model issued its reads
   await waitForStorageLoaded(page);
   await page.waitForFunction((n) => {
-    const exts = window.vm.exts || window.vm.ext; // popup / profiles page; options page has none
+    const exts = window.vm.exts; // popup and profiles page; options page has none
     return !exts || exts.extensions().length >= n;
   }, ALL_NAMES.length);
 }

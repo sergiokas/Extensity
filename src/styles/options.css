@@ -238,6 +238,10 @@ fieldset#options .field {
 	padding-left: 0px;
 }
 
+#profiles .sidebar form {
+	margin-top: 1em;
+}
+
 #profiles .sidebar ul.items li {
 	cursor: pointer;
 	padding: 7px;

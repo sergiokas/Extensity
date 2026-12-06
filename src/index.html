@@ -1,42 +1,42 @@
 <!DOCTYPE html>
 <html>
 <head>
-<!-- Includes -->
+<meta charset="utf-8" />
 <title>Extensity</title>
-<link rel="stylesheet" type="text/css" href="styles/normalize.css" />
-<link rel="stylesheet" type="text/css" href="styles/font-awesome.min.css" />
-<link rel="stylesheet" type="text/css" href="styles/index.css" />
-<script type="text/javascript" src="js/libs/underscore-min.js"></script>
-<script type="text/javascript" src="js/libs/underscore.string.min.js"></script>
-<script type="text/javascript" src="js/libs/knockout-3.5.3.js"></script>
-<script type="text/javascript" src="js/libs/knockout-secure-binding.min.js"></script>
-<script type="text/javascript" src="js/engine.js"></script>
-<script type="text/javascript" src="js/index.js"></script>
+<link rel="stylesheet" href="styles/normalize.css" />
+<link rel="stylesheet" href="styles/font-awesome.min.css" />
+<link rel="stylesheet" href="styles/index.css" />
+<script src="js/libs/underscore-min.js"></script>
+<script src="js/libs/underscore.string.min.js"></script>
+<script src="js/libs/knockout-3.5.3.js"></script>
+<script src="js/libs/knockout-secure-binding.min.js"></script>
+<script src="js/engine.js"></script>
+<script src="js/index.js"></script>
 </head>
 <body>
 <section id="header" class="main" data-sbind="if: opts.showHeader">
 	<h1>
-		<a id="title" href="https://chromewebstore.google.com/detail/extensity/jjmflmamggggndanpgfnpelongoepncg" target="_blank"><img src="images/icon48.png" width="16px" height="16px" />&nbsp;Extensity</a>
+		<a id="title" href="https://chromewebstore.google.com/detail/extensity/jjmflmamggggndanpgfnpelongoepncg" target="_blank"><img src="images/icon48.png" width="16" height="16" />&nbsp;Extensity</a>
 
 		<!-- Actions -->
-		<a href="https://chromewebstore.google.com/detail/extensity/jjmflmamggggndanpgfnpelongoepncg/reviews" class="page" target="_blank"><i class="fa fa-star" alt="Rate Extensity. Thanks!" title="Rate Extensity. Thanks!"></i></a>
+		<a href="https://chromewebstore.google.com/detail/extensity/jjmflmamggggndanpgfnpelongoepncg/reviews" class="page" target="_blank"><i class="fa fa-star" title="Rate Extensity. Thanks!"></i></a>
 
-		<a href="https://www.facebook.com/sharer/sharer.php?u=https%3A%2F%2Fchromewebstore.google.com%2Fdetail%2Fextensity%2Fjjmflmamggggndanpgfnpelongoepncg" class="page" target="_blank"><i class="fa fa-facebook-official" alt="Share Extensity. Thanks!" title="Share Extensity on Facebook. Thanks!"/></i></a>
+		<a href="https://www.facebook.com/sharer/sharer.php?u=https%3A%2F%2Fchromewebstore.google.com%2Fdetail%2Fextensity%2Fjjmflmamggggndanpgfnpelongoepncg" class="page" target="_blank"><i class="fa fa-facebook-official" title="Share Extensity on Facebook. Thanks!"></i></a>
 
-		<a href="https://x.com/intent/tweet?url=https%3A%2F%2Fchromewebstore.google.com%2Fdetail%2Fextensity%2Fjjmflmamggggndanpgfnpelongoepncg&text=Keep control of your Chrome extensions with Extensity. Quickly enable/disable any extension!" class="page" target="_blank"><i class="fa fa-twitter" alt="Share Extensity. Thanks!" title="Share Extensity on X (Twitter). Thanks!"/></i></a>
+		<a href="https://x.com/intent/tweet?url=https%3A%2F%2Fchromewebstore.google.com%2Fdetail%2Fextensity%2Fjjmflmamggggndanpgfnpelongoepncg&amp;text=Keep%20control%20of%20your%20Chrome%20extensions%20with%20Extensity.%20Quickly%20enable/disable%20any%20extension!" class="page" target="_blank"><i class="fa fa-twitter" title="Share Extensity on X (Twitter). Thanks!"></i></a>
 
-		<a href="options.html" class="page" target="_blank"><i class="fa fa-cog" alt="Extensity options" title="Extensity options"></i></a>
+		<a href="options.html" class="page" target="_blank"><i class="fa fa-cog" title="Extensity options"></i></a>
 
-		<a href="profiles.html" class="page" target="_blank"><i class="fa fa-user-circle-o" alt="Profiles" title="Profiles"></i></a>
+		<a href="profiles.html" class="page" target="_blank"><i class="fa fa-user-circle-o" title="Profiles"></i></a>
 
-		<a href="chrome://extensions" class="page" id="chrome-extensions" target="_blank" data-sbind="click: openChromeExtensions"><i class="fa fa-puzzle-piece" alt="Chrome Extensions" title="Chrome Extensions"></i></a>
+		<a href="chrome://extensions" class="page" id="chrome-extensions" target="_blank" data-sbind="click: openChromeExtensions"><i class="fa fa-puzzle-piece" title="Chrome Extensions"></i></a>
 
-		<a href="#" class="switch" data-sbind="click: switch.flip"><i class="fa" data-sbind="css: switch.toggleStyle" alt="Switch enabled extensions off. Click again to switch back on." title="Switch enabled extensions off. Click again to switch back on."></i></a>
+		<a href="#" class="switch" data-sbind="click: switch.flip"><i class="fa" data-sbind="css: switch.toggleStyle" title="Switch enabled extensions off. Click again to switch back on."></i></a>
 	</h1>
 </section>
 
 <section id="search" class="main" data-sbind="if: opts.searchBox">
-	<p><i class="fa fa-search"></i> <input type="text" data-sbind="value: search.q, valueUpdate: 'keyup'" tabindex=1 autofocus /></p>
+	<p><i class="fa fa-search"></i> <input type="text" data-sbind="value: search.q, valueUpdate: 'keyup'" tabindex="1" autofocus /></p>
 </section>
 
 <section id="content" class="main">
@@ -46,18 +46,18 @@
 		<h1>Profiles</h1>
 		<ul data-sbind="foreach: listedProfiles">
 			<li class="app" data-sbind="click: $parent.setProfile">
-				<i class="fa fa-check" alt="active" data-sbind="visible: name() == $parent.activeProfile()"></i>
-				<i class="fa fa-lightbulb-o" alt="profile" data-sbind="visible: name()!=$parent.activeProfile() && name()=='__always_on'"></i>
-				<i class="fa fa-star" alt="profile" data-sbind="visible: name()!=$parent.activeProfile() && name()=='__favorites'"></i>
-				<i class="fa fa-user-circle-o" alt="profile" data-sbind="visible: name()!=$parent.activeProfile() && !reserved()"></i>
-				<span data-sbind="text: short_name"></span>
+				<i class="fa fa-check" data-sbind="visible: name() == $parent.activeProfile()"></i>
+				<i class="fa fa-lightbulb-o" data-sbind="visible: name() != $parent.activeProfile() && name() == '__always_on'"></i>
+				<i class="fa fa-star" data-sbind="visible: name() != $parent.activeProfile() && name() == '__favorites'"></i>
+				<i class="fa fa-user-circle-o" data-sbind="visible: name() != $parent.activeProfile() && !reserved()"></i>
+				<span data-sbind="text: shortName"></span>
 			</li>
 		</ul>
 	</section>
 
 	<!-- Favorites -->
 	<section data-sbind="if: listedFavorites.any">
-		<h1 data-sbind="visible: listedFavorites.any">Favorites</h1>
+		<h1>Favorites</h1>
 		<ul data-sbind="template: {name: 'item-template', foreach: listedFavorites}"></ul>
 	</section>
 
@@ -94,18 +94,17 @@
 
 <script type="text/html" id="item-template">
 	<!-- ko if: !isApp() -->
-	<li class="extension" data-sbind="click: $parent.toggleExtension, css:{disabled: disabled}"><img width="16px" height="16px" data-sbind="attr:{src:icon}" />
-		<span data-sbind="text: short_name"></span>
-		<i class="fa fa-flask" title="Development" alt="Development" data-sbind="visible: is_development"></i>
-		<i class="fa fa-gear" title="Options" alt="Options" data-sbind="visible: $parent.opts.showOptions() && optionsUrl() && !disabled(), click: $parent.launchOptions, clickBubble: false"></i>
-
+	<li class="extension" data-sbind="click: $parent.toggleExtension, css: {disabled: disabled}"><img width="16" height="16" data-sbind="attr: {src: icon}" />
+		<span data-sbind="text: shortName"></span>
+		<i class="fa fa-flask" title="Development" data-sbind="visible: isDevelopment"></i>
+		<i class="fa fa-gear" title="Options" data-sbind="visible: $parent.opts.showOptions() && optionsUrl() && !disabled(), click: $parent.launchOptions, clickBubble: false"></i>
 	</li>
 	<!-- /ko -->
 	<!-- ko if: isApp() -->
 	<li class="app" data-sbind="click: $parent.launchApp">
-		<img width="16px" height="16px" data-sbind="attr:{src:icon}"/> <span data-sbind="text: short_name"></span>
-		<i class="fa fa-flask" title="Development" alt="Development" data-sbind="visible: is_development"></i>
-		<i class="fa fa-gear" title="Options" alt="Options" data-sbind="visible: $parent.opts.showOptions() && optionsUrl() && !disabled(), click: $parent.launchOptions, clickBubble: false"></i>
+		<img width="16" height="16" data-sbind="attr: {src: icon}" /> <span data-sbind="text: shortName"></span>
+		<i class="fa fa-flask" title="Development" data-sbind="visible: isDevelopment"></i>
+		<i class="fa fa-gear" title="Options" data-sbind="visible: $parent.opts.showOptions() && optionsUrl() && !disabled(), click: $parent.launchOptions, clickBubble: false"></i>
 	</li>
 	<!-- /ko -->
 </script>

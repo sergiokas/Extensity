@@ -88,9 +88,11 @@ To try changes by hand: `chrome://extensions` → Developer mode → *Load unpac
 - **MV3 CSP:** no inline `<script>` code, no `on*=` attributes, no `eval`/`new Function`. Knockout templates use
   `<script type="text/html">`.
 - Each page's view model is the global `vm` (useful in DevTools; tests use it to wait for loading).
-- Scripts run in sloppy mode and rely on implicit globals: `vm` is assigned without `var` (and must stay a global),
-  and `engine.js` leaks `el` and `res`. Don't add `"use strict"` to a file without declaring those first.
-- 2-space indentation in JS; HTML mixes tabs and spaces, so follow the surrounding lines.
+- Scripts run in sloppy mode: `vm` is assigned without `var` (and must stay a global). Don't add `"use strict"`
+  to a page script without declaring it first.
+- Naming is camelCase for properties, methods and locals (`shortName`, `currentProfile`, `findOrCreate`); storage
+  keys and reserved profile names (`__always_on`) are data and keep their spelling.
+- 2-space indentation in JS; tabs in HTML and CSS.
 - Extension files go in the existing folders under `src/`. `npm run check` fails if something referenced isn't
   shipped by the `Makefile` (`FILES`/`DIRS`), or a new `src/js/*.js` / `src/styles/*.css` file isn't in its
   `JS`/`CSS` minify list.
@@ -104,7 +106,7 @@ timeout to work around an old Chrome popup sizing bug; keep both.
 
 Models in `engine.js` start their `chrome.management` / `chrome.storage` reads in the constructor and fill
 observables from the callbacks, so everything renders empty first and updates when the data arrives. Code that
-runs right after construction (such as `selectByIndex(0)` on the profiles page) sees no data yet.
+runs right after construction sees no data yet.
 
 ### Knockout patterns
 
@@ -115,7 +117,7 @@ runs right after construction (such as `selectByIndex(0)` on the profiles page) 
 - `ExtensionModel.status` is the write path: setting it calls `chrome.management.setEnabled` right away, with no
   confirmation or error handling. Pages read extension state once when they load and don't listen for changes
   made elsewhere; the popup is rebuilt on every open, so that is enough there.
-- `ExtensionModel.short_name` is an eager `ko.computed` that uses `_.str`, so `ExtensionCollectionModel` can't be
+- `ExtensionModel.shortName` is an eager `ko.computed` that uses `_.str`, so `ExtensionCollectionModel` can't be
   used in `options.html` unless underscore.string is added to that page.
 - Extensity leaves itself (matched by the name `"Extensity"`) and themes out of the list.
 
@@ -243,7 +245,7 @@ Treat stored data as irreplaceable:
 - **New page:** add `src/<page>.html` with the same `<script>` order and the page structure above, list it in
   `FILES` in the `Makefile`, link it from the options/profiles menu if it belongs there, and add it to
   `ExtensionPage` in `fixtures.ts`. `waitForPageReady` expects the view model to expose its extension collection
-  as `vm.exts` or `vm.ext`, or neither.
+  as `vm.exts`, or not at all.
 - **New JS or CSS file:** put it in `src/js/` or `src/styles/`, add it to `JS`/`CSS` in the `Makefile`, and
   include it in each page that needs it. Shared models go in `engine.js` rather than a new file.
 - **Upgrading a vendored library:** replace the whole file in `src/js/libs/`, update the version in *Layout*, and
@@ -268,8 +270,6 @@ Treat stored data as irreplaceable:
 - The `persistable` extender only starts saving once its initial storage read returns. A change made before
   then (e.g. flipping the master switch the instant the popup opens) is applied but never saved. A person
   can't click that fast, but automation can.
-- `DismissalsCollection` stores the whole `storage.get` result object instead of the array, so dismissals never
-  persist. Only an unused computed in `index.js` reads it.
 - `src/js/migration.js` compares versions as strings (`"1.13.0" < "1.4.0"` is true) and reads `localStorage`,
   which doesn't exist in MV3 service workers. On update from 1.10+ without a `migration` flag it throws inside
   the worker. No data is written, so it is harmless but noisy.

@@ -9,7 +9,7 @@ document.addEventListener("DOMContentLoaded", function() {
       });
     };
 
-    self.close = function() { window.close(); }
+    self.close = function() { window.close(); };
   };
 
   vm = new OptionsViewModel();
