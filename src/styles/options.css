@@ -1,17 +1,14 @@
-/* Options */
+/* Options and profiles pages */
 body {
 	margin: 50px;
-	overflow-x:hidden;
-	overflow-y:auto;
+	overflow-x: hidden;
+	overflow-y: auto;
 	font-family: Lucida Sans Unicode, Lucida Grande, sans-serif;
 }
 
 @media (prefers-color-scheme: dark) {
 	body {
 		background-color: #333;
-		color: #ccc;
-	}
-	.blue {
 		color: #ccc;
 	}
 	h1 {
@@ -27,8 +24,8 @@ body {
 		color: #ccc;
 	}
 	#header .help {
-		background-color: #516C97;
-	}	
+		background-color: #516c97;
+	}
 	#profiles .sidebar ul.items li.active {
 		background-color: #777;
 	}
@@ -42,7 +39,7 @@ body {
 	}
 	.info {
 		background-color: #777;
-	}	
+	}
 }
 
 @media (prefers-color-scheme: light) {
@@ -50,17 +47,14 @@ body {
 		background-color: #fff;
 		color: black;
 	}
-	.blue {
-		color: #516C97;
-	}
 	h1 {
-		color: #516C97;
+		color: #516c97;
 	}
 	fieldset legend {
-		color: #516C97;
+		color: #516c97;
 	}
 	a {
-		color: #516C97;
+		color: #516c97;
 	}
 	span#save-result {
 		color: #304669;
@@ -69,7 +63,7 @@ body {
 		color: black;
 	}
 	#header .help {
-		background-color: #FFD478;
+		background-color: #ffd478;
 	}
 	#profiles .sidebar ul.items li.active {
 		background-color: #ddd;
@@ -84,7 +78,7 @@ body {
 	}
 	.info {
 		background-color: #aaa;
-	}	
+	}
 }
 
 hr {
@@ -124,19 +118,14 @@ fieldset .field {
 	clear: left;
 }
 
-fieldset .field.right {
-	float: right;
-	clear: right;
-}
-
 button {
 	cursor: pointer;
 	font-weight: bold;
 	font-size: 1em;
 	font-family: Lucida Sans Unicode, Lucida Grande, sans-serif;
-	color: #ffffff;
-	background-color: #516C97;
-	border-color: #516C97;
+	color: #fff;
+	background-color: #516c97;
+	border-color: #516c97;
 	border-width: 1px;
 	border-style: solid;
 	border-radius: 5px;
@@ -155,6 +144,7 @@ a:hover {
 	text-decoration: underline;
 }
 
+/* Header */
 #header h1 {
 	margin: 0px;
 }
@@ -184,17 +174,19 @@ a:hover {
 	cursor: pointer;
 	font-weight: bold;
 	font-size: 1em;
-	color: #516C97;
+	color: #516c97;
 	background-color: #fff;
-	border: 1px solid #516C97;
+	border: 1px solid #516c97;
 	border-radius: 5px;
 	padding: 5px 10px;
 }
+
 #header #menu a:hover {
 	text-decoration: none;
 }
+
 #header #menu a.selected {
-	background-color: #516C97;
+	background-color: #516c97;
 	color: white;
 }
 
@@ -208,20 +200,10 @@ fieldset#options .field {
 	float: right;
 }
 
-#profiles fieldset {
-	float: left;
-	min-width: 600px;
-	max-width: 70%;
-}
-
 #profiles .fa {
 	cursor: pointer;
 	min-width: 15px;
 	text-align: center;
-}
-
-#profiles .fa-trash {
-	zoom: 110%;
 }
 
 #profiles .sidebar {
@@ -232,10 +214,14 @@ fieldset#options .field {
 
 #profiles .extensions {
 	float: left;
+	border-left: 1px solid #ddd;
+	padding-left: 10px;
+	padding-right: 10px;
 }
 
 #profiles ul {
 	padding-left: 0px;
+	list-style-type: none;
 }
 
 #profiles .sidebar form {
@@ -249,7 +235,7 @@ fieldset#options .field {
 }
 
 #profiles .sidebar .quota-error {
-	background-color: #FFEEEE;
+	background-color: #fee;
 	border: 1px solid red;
 	border-radius: 5px;
 	padding: 8px;
@@ -258,20 +244,6 @@ fieldset#options .field {
 
 #profiles label {
 	line-height: 200%;
-}
-
-#profiles label.disabled {
-	opacity: 0.5;
-}
-
-#profiles ul {
-	list-style-type: none;
-}
-
-#profiles .extensions {
-	border-left: 1px solid #ddd;
-	padding-left: 10px;
-	padding-right: 10px;
 }
 
 #profiles .extensions p.toggle {
@@ -302,20 +274,16 @@ fieldset#options .field {
 	max-width: 320px;
 }
 
-.fa.right {
-	float: right;
-	cursor: pointer;
-}
-
+/* "Saved!" message */
 .fadeout {
-  visibility: hidden;
-  opacity: 0;
-  transition: visibility 0s .5s, opacity .5s linear;
+	visibility: hidden;
+	opacity: 0;
+	transition: visibility 0s .5s, opacity .5s linear;
 }
 
 .visible {
-  visibility: visible;
-  opacity: 1;
+	visibility: visible;
+	opacity: 1;
 }
 
 .hidden {
