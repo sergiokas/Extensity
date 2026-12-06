@@ -1,14 +1,16 @@
 /* Extensity website
  *
  * Palette (from the original site and the extension itself):
- *   navy   #304669  page background, popup title
- *   steel  #516C97  \ popup section headers (gradient)
+ *   navy   #304669  page background
+ *   steel  #516C97  \ accents and gradients
  *   mist   #7F97B9  /
  *   amber  #FFAA00  \
  *   orange #FF9300   | calls to action, "rate" star
  *   gold   #FCB935   |
  *   cream  #FFF6E9  /
  *   black  #000000  code blocks
+ *
+ * The popup replica (.px) has its own --px-* colors, copied from the extension's styles/index.css.
  */
 
 :root {
@@ -598,7 +600,7 @@ p {
 
 .demo-window {
   position: relative;
-  min-height: 452px;
+  min-height: 510px;
   border: 1px solid rgb(255 255 255 / 0.16);
   border-radius: 14px;
   background: var(--navy-900);
@@ -795,30 +797,32 @@ p {
 /* The popup */
 
 .px {
+  /* Same values as the light block of the extension's styles/index.css */
   --px-bg: #fff;
-  --px-text: #000;
-  --px-title: #304669;
-  --px-icon: #000;
-  --px-hover: #e0e0e0;
-  --px-hover-shadow: rgb(0 0 0 / 0.2);
-  --px-disabled-bg: #eee;
-  --px-disabled-text: #555;
-  --px-search: linear-gradient(to bottom, rgb(0 0 0 / 0.1), rgb(0 0 0 / 0));
-  --px-search-text: #555;
+  --px-text: #111;
+  --px-muted: #555;
+  --px-title: #24385a;
+  --px-accent: #3f5a87;
+  --px-head-bg: #3f5a87;
   --px-head-text: #fff;
+  --px-hover: rgb(0 0 0 / 0.1);
+  --px-field: #fff;
+  --px-border: #7c8799;
+  --px-ok: #1e7e34;
+  --px-star: #d97400;
 
   position: absolute;
   top: 92px;
   right: 14px;
   z-index: 2;
   width: 292px;
-  padding: 8px 8px 10px;
+  padding: 8px 8px 4px;
   border-radius: 10px;
   background: var(--px-bg);
   color: var(--px-text);
-  font-family: "Lucida Grande", Arial, sans-serif;
-  font-size: 13px;
-  line-height: 1.35;
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  font-size: 12px;
+  line-height: 16px;
   text-align: left;
   box-shadow:
     0 0 0 1px rgb(0 0 0 / 0.08),
@@ -860,16 +864,17 @@ p {
 
 .px.dark {
   --px-bg: #333;
-  --px-text: #ccc;
-  --px-title: #ccc;
-  --px-icon: #eee;
-  --px-hover: #777;
-  --px-hover-shadow: rgb(0 0 0 / 0.2);
-  --px-disabled-bg: transparent;
-  --px-disabled-text: #ccc;
-  --px-search: linear-gradient(to bottom, rgb(255 255 255 / 0.1), rgb(255 255 255 / 0.2));
-  --px-search-text: #ccc;
-  --px-head-text: #ccc;
+  --px-text: #f2f2f2;
+  --px-muted: #bdbdbd;
+  --px-title: #f2f2f2;
+  --px-accent: #a3bdea;
+  --px-head-bg: #4a6696;
+  --px-head-text: #fff;
+  --px-hover: rgb(255 255 255 / 0.16);
+  --px-field: #262626;
+  --px-border: #8c8c8c;
+  --px-ok: #6fd08c;
+  --px-star: #ffa726;
 }
 
 .px button {
@@ -886,18 +891,17 @@ p {
 .px-header {
   display: flex;
   align-items: center;
-  gap: 1px;
-  margin: -3px -3px 3px 0;
+  margin-bottom: 6px;
 }
 
 .px-title {
   display: flex;
   align-items: center;
-  gap: 5px;
+  gap: 6px;
   margin-right: auto;
   color: var(--px-title);
   font-size: 14px;
-  font-weight: bold;
+  font-weight: 600;
   text-decoration: none;
 }
 
@@ -909,117 +913,146 @@ p {
 .px-action {
   display: grid;
   place-items: center;
-  padding: 4px 3.5px;
+  width: 24px;
+  height: 24px;
   border-radius: 4px;
-  color: var(--px-icon);
-  opacity: 0.6;
-  transition: opacity 0.15s;
+  color: var(--px-muted);
+  transition: background-color 0.15s, color 0.15s;
 }
 
 .px-action:hover {
-  opacity: 1;
+  background-color: var(--px-hover);
+  color: var(--px-text);
 }
 
 .px-action .icon {
-  width: 17px;
-  height: 17px;
+  width: 15px;
+  height: 15px;
 }
 
-.px-action.star {
-  color: #ff9300;
+.px-action .icon.x-logo {
+  width: 12px;
+  height: 12px;
+}
+
+.px-action.star,
+.px-action.star:hover {
+  color: var(--px-star);
+}
+
+/* Gap between the rate/share links and the extension tools */
+.px-action.tools {
+  margin-left: 10px;
+}
+
+.px .px-switch {
+  width: auto;
+  margin-left: 6px;
+  color: var(--px-accent);
+}
+
+.px .px-switch:hover {
+  background: none;
+  color: var(--px-accent);
+  opacity: 0.8;
 }
 
 .px-switch .icon {
-  width: 24px;
-  height: 18px;
-  stroke-width: 1.8;
+  width: 26px;
+  height: 16px;
+}
+
+.px-switch rect {
+  fill: currentColor;
+  stroke: none;
 }
 
 .px-switch .knob {
-  fill: currentColor;
+  fill: var(--px-bg);
   stroke: none;
-  transition: transform 0.25s var(--ease-out);
+  transition: transform 0.25s var(--ease-out), fill 0.3s;
 }
 
 .px-switch[aria-pressed="true"] .knob {
-  transform: translateX(-8px);
+  transform: translateX(-10px);
 }
 
-.px-switch[aria-pressed="true"] {
-  color: #444;
-}
-
-.px.dark .px-switch[aria-pressed="true"] {
-  color: #aaa;
+.px .px-switch[aria-pressed="true"] {
+  color: var(--px-muted);
 }
 
 .px-search {
   display: flex;
   align-items: center;
-  gap: 6px;
-  padding: 2px 2px 2px 6px;
-  border-radius: 3px 3px 0 0;
-  background-image: var(--px-search);
-  color: #777;
+  margin-bottom: 6px;
+  padding: 0 8px;
+  border: 1px solid var(--px-border);
+  border-radius: 6px;
+  background-color: var(--px-field);
+  color: var(--px-muted);
+  transition: background-color 0.3s, border-color 0.3s;
 }
 
 .px-search .icon {
-  width: 13px;
-  height: 13px;
+  width: 12px;
+  height: 12px;
   stroke-width: 2.5;
 }
 
 .px-search input {
   flex: 1;
   min-width: 0;
-  padding: 4px 3px;
+  padding: 4px 6px;
   border: 0;
   outline: none;
   background: transparent;
-  color: var(--px-search-text);
+  color: var(--px-text);
   font: inherit;
 }
 
 .px-search input::placeholder {
-  color: #999;
+  color: var(--px-muted);
 }
 
 .px-search:focus-within {
-  box-shadow: 0 0 0 2px rgb(81 108 151 / 0.45);
+  border-color: var(--px-accent);
+  box-shadow: 0 0 0 1px var(--px-accent);
 }
 
 .px h2 {
-  margin: 0;
-  padding: 3px 5px;
-  border-radius: 2px;
-  background: linear-gradient(to bottom, var(--mist), var(--steel));
+  margin: 0 0 2px;
+  padding: 3px 6px;
+  border-radius: 4px;
+  background: var(--px-head-bg);
   color: var(--px-head-text);
   font-family: inherit;
-  font-size: 13px;
-  font-weight: bold;
-  line-height: 1.35;
-  text-shadow: 0 1px 1px rgb(0 0 0 / 0.7);
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 16px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  transition: background-color 0.3s;
 }
 
 .px ul {
-  margin: 0;
+  margin: 0 0 6px;
   padding: 0;
   list-style: none;
 }
 
-.px-row {
+/* .px prefix: the padding has to win over the ".px button" reset */
+.px .px-row {
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: 7px;
   width: 100%;
-  padding: 3.5px 4px;
-  border-radius: 2px;
-  transition: background-color 0.2s, opacity 0.2s, color 0.2s;
+  padding: 3px 6px;
+  border-radius: 4px;
+  transition: background-color 0.2s, color 0.2s;
 }
 
 .px-row:hover {
   background-color: var(--px-hover);
-  box-shadow: 0 0 15px var(--px-hover-shadow) inset;
 }
 
 /* Set by the demo's opening animation when it clicks a row by itself */
@@ -1029,7 +1062,7 @@ p {
 }
 
 .px-row:focus-visible {
-  outline: 2px solid var(--steel);
+  outline: 2px solid var(--px-accent);
   outline-offset: -2px;
 }
 
@@ -1038,22 +1071,15 @@ p {
 }
 
 .px-ext[aria-pressed="false"] {
-  background-color: var(--px-disabled-bg);
-  color: var(--px-disabled-text);
-  opacity: 0.7;
-}
-
-.px-ext[aria-pressed="false"]:hover {
-  background-color: var(--px-hover);
+  color: var(--px-muted);
 }
 
 .px-ext[aria-pressed="false"] .ext-ico {
-  opacity: 0.3;
+  opacity: 0.55;
   filter: grayscale(1);
 }
 
 .px-row .name {
-  flex: 1;
   min-width: 0;
   white-space: nowrap;
   overflow: hidden;
@@ -1062,22 +1088,25 @@ p {
 
 .px-row .flask,
 .px-row .gear {
-  width: 14px;
-  height: 14px;
-  color: #777;
+  flex: none;
+  color: var(--px-muted);
+}
+
+.px-row .flask {
+  width: 12px;
+  height: 12px;
 }
 
 .px-row .gear {
+  width: 14px;
+  height: 14px;
+  margin-left: auto;
   transition: color 0.15s, transform 0.3s var(--ease-out);
 }
 
 .px-row .gear:hover {
-  color: #333;
+  color: var(--px-text);
   transform: rotate(60deg);
-}
-
-.px.dark .px-row .gear:hover {
-  color: #ccc;
 }
 
 .px-ext[aria-pressed="false"] .gear {
@@ -1088,6 +1117,7 @@ p {
   display: grid;
   place-items: center;
   width: 16px;
+  color: var(--px-accent);
 }
 
 .px-profile .mark .icon {
@@ -1097,7 +1127,7 @@ p {
 
 .px-profile .check {
   display: none;
-  color: green;
+  color: var(--px-ok);
   stroke-width: 3;
 }
 
@@ -1111,7 +1141,7 @@ p {
 
 .px-empty {
   padding: 14px 0 6px;
-  color: #777;
+  color: var(--px-muted);
   text-align: center;
 }
 
@@ -1336,7 +1366,7 @@ p {
 /* Narrow screens: drop the browser chrome we don't need */
 @container (max-width: 520px) {
   .demo-window {
-    min-height: 452px;
+    min-height: 510px;
   }
 
   .demo-nav,
