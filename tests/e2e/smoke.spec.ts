@@ -2,6 +2,8 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { test, expect, popup, ALL_NAMES, EXTENSITY_PATH } from './fixtures';
 
+declare const chrome: any;
+
 test.describe('smoke', () => {
   test('loads Extensity from EXTENSITY_PATH', async ({ extensity }) => {
     test.info().annotations.push({ type: 'extension path', description: EXTENSITY_PATH });
@@ -10,9 +12,11 @@ test.describe('smoke', () => {
     expect(served).toBe(fs.readFileSync(path.join(EXTENSITY_PATH, 'js', 'engine.js'), 'utf8'));
   });
 
-  test('background service worker is running', async ({ extensity }) => {
+  test('has no background service worker', async ({ extensity }) => {
     expect(extensity.id).toMatch(/^[a-p]{32}$/);
-    expect(extensity.worker.url()).toBe(`chrome-extension://${extensity.id}/js/migration.js`);
+    const manifest = await extensity.helper.evaluate(() => chrome.runtime.getManifest());
+    expect(manifest.background).toBeUndefined();
+    expect(extensity.context.serviceWorkers().map((w) => w.url())).not.toContainEqual(expect.stringContaining(extensity.id));
   });
 
   test('fixture extensions are installed and enabled', async ({ extensity }) => {

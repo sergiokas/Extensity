@@ -48,7 +48,6 @@ To try changes by hand: `chrome://extensions` → Developer mode → *Load unpac
 | `src/options.html` + `src/js/options.js` | Options page. |
 | `src/profiles.html` + `src/js/profiles.js` | Profile editor. |
 | `src/js/engine.js` | Shared Knockout models and extenders used by every page (`OptionsCollection`, `ProfileCollectionModel`, `ExtensionCollectionModel`, `persistable`, ...). |
-| `src/js/migration.js` | Background service worker; only migrates pre-1.4.0 `localStorage` settings. |
 | `src/js/libs/` | Vendored Knockout 3.5.3, knockout-secure-binding 0.5.5, Underscore 1.13.8, underscore.string 2.4.0. **Do not edit**; replace whole files to upgrade. |
 | `src/styles/` | Plain CSS. `index.css` = popup, `options.css` = options + profiles. `normalize.css` (v8) and `font-awesome.min.css` (4.7) are vendored: don't edit. |
 | `src/images/`, `src/fonts/` | Icons, Font Awesome 4 webfont. |
@@ -162,7 +161,7 @@ Changing or renaming keys affects every user's synced data and needs a migration
 | sync `localProfiles` | `true` when `profiles` exceeded the sync quota (8 KB per item) and lives in **local** `profiles` instead. |
 | sync `toggled` | Ids switched off by the master switch, restored on the next flip. |
 | sync `activeProfile` | Name of the last activated profile (check mark in the popup). |
-| sync `dismissals`, `migration` | Legacy. |
+| sync `dismissals`, `migration` | Legacy, no longer read or written. May still exist in users' synced data. |
 
 `toggled`, `activeProfile` and `localProfiles` use the `persistable` extender, which writes on every change.
 It only loads stored values that are truthy (`if(v[key])`), so a stored `false`, `0` or `""` is ignored and the
@@ -204,14 +203,17 @@ Treat stored data as irreplaceable:
 - It must be Playwright's bundled Chromium with `channel: 'chromium'`: branded Google Chrome ignores
   `--load-extension`, and the default headless shell can't run extensions.
 - Playwright can't click the toolbar button, so the popup is tested by opening `chrome-extension://<id>/index.html` in a tab.
+- Extensity has no background service worker, so the fixture computes its id from the loaded folder's path (the
+  way Chromium names unpacked extensions) and runs privileged `chrome.*` calls in a hidden `options.html` tab
+  (`extensity.helper`). Opening that page only reads storage.
 - Use the `extensity` fixture (`tests/e2e/fixtures.ts`):
   - `openPopup()` / `openOptions()` / `openProfiles()` open a page and wait until it is ready: the extension
     list is loaded and the initial `chrome.storage` reads have been answered
   - `seed({ sync, local })` presets storage **before** opening a page
   - `storage(area)` reads storage
-  - `ids()` maps fixture keys to extension ids
+  - `ids()` maps fixture keys to extension ids; `installed()` lists everything `chrome.management` reports
   - `isEnabled(key)`, `enabledState()` and `setEnabled(key, bool)` read and change real enabled state through
-    `chrome.management` in Extensity's service worker
+    `chrome.management`
 - Specs are split by page (`popup`, `options`, `profiles`, plus `smoke`) and grouped with
   `test.describe('<page>: <area>')`. Test titles describe behavior in plain sentences. Locator helpers shared
   across files go in `fixtures.ts` (like `popup.*`); helpers for one page go at the top of its spec.
@@ -227,7 +229,7 @@ Treat stored data as irreplaceable:
 - On failure, traces and screenshots are in `tests/output/results/`; open one with
   `npx playwright show-trace <trace.zip>`.
 - Not covered by e2e: Chrome Apps (deprecated, can't be loaded as fixtures), the `chrome://extensions` shortcut,
-  real popup sizing, cross-machine sync, and the pre-1.4.0 migration (needs an update event).
+  real popup sizing and cross-machine sync.
 
 ## Build and release
 
@@ -271,6 +273,3 @@ Treat stored data as irreplaceable:
 - The `persistable` extender only starts saving once its initial storage read returns. A change made before
   then (e.g. flipping the master switch the instant the popup opens) is applied but never saved. A person
   can't click that fast, but automation can.
-- `src/js/migration.js` compares versions as strings (`"1.13.0" < "1.4.0"` is true) and reads `localStorage`,
-  which doesn't exist in MV3 service workers. On update from 1.10+ without a `migration` flag it throws inside
-  the worker. No data is written, so it is harmless but noisy.

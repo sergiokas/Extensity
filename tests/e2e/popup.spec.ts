@@ -56,8 +56,8 @@ test.describe('popup: extension list', () => {
   });
 
   test('leaves installed themes out of the list', async ({ extensity }) => {
-    const installed = await extensity.worker.evaluate(() => chrome.management.getAll());
-    expect(installed.map((e: { name: string }) => e.name)).toContain(THEME_NAME);
+    const installed = await extensity.installed();
+    expect(installed.map((e) => e.name)).toContain(THEME_NAME);
 
     const page = await extensity.openPopup();
     await expect(popup.rowNames(page)).toHaveText(ALL_NAMES);
