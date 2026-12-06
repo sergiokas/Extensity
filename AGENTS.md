@@ -49,7 +49,7 @@ To try changes by hand: `chrome://extensions` → Developer mode → *Load unpac
 | `src/profiles.html` + `src/js/profiles.js` | Profile editor. |
 | `src/js/engine.js` | Shared Knockout models and extenders used by every page (`OptionsCollection`, `ProfileCollectionModel`, `ExtensionCollectionModel`, `persistable`, ...). |
 | `src/js/migration.js` | Background service worker; only migrates pre-1.4.0 `localStorage` settings. |
-| `src/js/libs/` | Vendored Knockout 3.5.1, knockout-secure-binding 0.5.5, Underscore 1.13.7, underscore.string 2.4.0. **Do not edit**; replace whole files to upgrade. |
+| `src/js/libs/` | Vendored Knockout 3.5.3, knockout-secure-binding 0.5.5, Underscore 1.13.8, underscore.string 2.4.0. **Do not edit**; replace whole files to upgrade. |
 | `src/styles/` | Plain CSS. `index.css` = popup, `options.css` = options + profiles. `normalize.css` (v8) and `font-awesome.min.css` (4.7) are vendored: don't edit. |
 | `src/images/`, `src/fonts/` | Icons, Font Awesome 4 webfont. |
 | `graphics/` | Store artwork (not shipped). |
