@@ -221,6 +221,7 @@ var ExtensionModel = function(item) {
   self.icon = smallestIcon(item.icons);
   self.status = ko.observable(item.enabled);
   self.optionsUrl = ko.observable(item.optionsUrl);
+  self.appLaunchUrl = item.appLaunchUrl; // hosted apps only
   self.installType = ko.observable(item.installType);
 
   self.disabled = ko.pureComputed(function() {

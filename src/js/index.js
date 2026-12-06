@@ -55,6 +55,12 @@ document.addEventListener("DOMContentLoaded", function() {
     self.search = new SearchViewModel();
     self.activeProfile = ko.observable().extend({persistable: "activeProfile"});
 
+    // Stays false until the platform is known, so apps that can't run are never shown.
+    self.chromeOS = ko.observable(false);
+    chrome.runtime.getPlatformInfo(function(info) {
+      self.chromeOS(info.os === 'cros');
+    });
+
     // Private helpers
     var closePopup = function() {
       window.close();
@@ -70,6 +76,14 @@ document.addEventListener("DOMContentLoaded", function() {
       if (!self.opts.searchBox()) return true;
       if (!self.search.q()) return true;
       return i.name().toUpperCase().indexOf(self.search.q().toUpperCase()) !== -1;
+    };
+
+    var launchableFn = function(i) {
+      // Chrome apps only run on ChromeOS. Elsewhere chrome.management.launchApp refuses them as
+      // deprecated, so only hosted apps are kept, and those are opened in a tab.
+      if (!i.isApp()) return true;
+      if (self.chromeOS()) return true;
+      return i.type === 'hosted_app' && !!i.appLaunchUrl;
     };
 
     var filterProfileFn = function(i) {
@@ -94,7 +108,15 @@ document.addEventListener("DOMContentLoaded", function() {
     };
 
     self.launchApp = function(app) {
-      chrome.management.launchApp(app.id());
+      if (!self.chromeOS()) {
+        // Only hosted apps are listed here (see launchableFn); they are plain web pages.
+        openTab(app.appLaunchUrl);
+        return;
+      }
+      chrome.management.launchApp(app.id(), function() {
+        // Without a callback, a refused launch is reported as an uncaught error.
+        if (!chrome.runtime.lastError) closePopup();
+      });
     };
 
     self.launchOptions = function(ext) {
@@ -112,12 +134,12 @@ document.addEventListener("DOMContentLoaded", function() {
 
     self.listedApps = ko.computed(function() {
       // Filtered list of apps, already sorted by name
-      return _(self.exts.apps()).filter(filterFn);
+      return _(self.exts.apps()).chain().filter(launchableFn).filter(filterFn).value();
     }).extend({countable: null});
 
     self.listedItems = ko.computed(function() {
       // Filtered list of all items, already sorted by name
-      return _(self.exts.items()).filter(filterFn);
+      return _(self.exts.items()).chain().filter(launchableFn).filter(filterFn).value();
     }).extend({countable: null});
 
     self.listedProfiles = ko.computed(function() {
