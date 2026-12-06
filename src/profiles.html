@@ -13,57 +13,42 @@
 <script src="js/profiles.js"></script>
 </head>
 <body>
-<section id="header">
-	<div class="tabs">
-		<h1><img src="images/icon48.png" /> Extensity Options</h1>
-		<div id="menu">
-			<a href="/options.html">Options</a>
-			<a href="/profiles.html" class="selected">Profiles</a>
-		</div>
-	</div>
-	<div class="help">
-		<i class="fa fa-warning"></i> <strong><a href="https://sergiokas.github.io/Extensity/help.html" target="_blank">Support Extensity!</a></strong><br /><br />If you like Extensity and its new Profiles feature, <a href="https://sergiokas.github.io/Extensity/help.html" target="_blank">please consider helping out with its development <i class="fa fa-arrow-circle-right"></i></a>
-	</div>
-</section>
-<div id="content" class="clear">
-	<div class="instructions">
-		<p class="info">
-			<i class="fa fa-info-circle"></i><strong> How Profiles Work:</strong>
-			<br /><br />When activating a profile, <strong>selected extensions will be enabled, and all the rest will be disabled.</strong>
-			<br /><br />You can create as many profiles as you want. Try to put descriptive names such as "Browsing", "Shopping", "Work", etc.
-			<br /><br /><i class="fa fa-lightbulb-o"></i> <strong>Always On</strong>: Extensions that should be always enabled when switching to different profiles. You can still manually disable each extension when needed.
-			<br /><br /><i class="fa fa-star"></i> <strong>Favorites</strong>: Frequently used Extensions that will show up at the top of the list.
-		</p>
-		<div class="clear"></div>
-	</div>
-
-	<fieldset id="profiles">
-
+<header id="header">
+	<h1><img src="images/icon48.png" width="28" height="28" alt="" />Extensity</h1>
+	<nav id="menu">
+		<a href="/options.html">Options</a>
+		<a href="/profiles.html" class="selected">Profiles</a>
+	</nav>
+</header>
+<div id="content">
+	<main id="profiles" class="card">
 		<div class="sidebar">
 			<form data-sbind="submit: add">
-				<input type="text" id="name" placeholder="New Profile Name" data-sbind="value: addName" /><button class="add" data-sbind="click: add"><i class="fa fa-plus-circle"></i></button>
+				<input type="text" id="name" placeholder="New Profile Name" data-sbind="value: addName" /><button class="add" title="Add profile" data-sbind="click: add"><i class="fa fa-plus"></i></button>
 			</form>
 			<ul class="items">
 				<li data-sbind="click: selectAlwaysOn, css: {active: '__always_on' == currentName()}">
-					<i class="fa fa-lightbulb-o"></i>&nbsp;
+					<i class="fa fa-lightbulb-o"></i>
 					<a href="#">Always On</a>
 				</li>
 				<li data-sbind="click: selectFavorites, css: {active: '__favorites' == currentName()}">
-					<i class="fa fa-star"></i>&nbsp;
+					<i class="fa fa-star"></i>
 					<a href="#">Favorites</a>
 				</li>
 			</ul>
 			<ul class="items" data-sbind="foreach: profiles.items">
 				<li data-sbind="visible: !reserved(), click: $parent.select, css: {active: name() == $parent.currentName()}">
-					<i class="fa fa-trash-o" data-sbind="click: $parent.remove"></i>&nbsp;
+					<i class="fa fa-user-circle-o"></i>
 					<a data-sbind="text: shortName"></a>
+					<i class="fa fa-trash-o" title="Remove profile" data-sbind="click: $parent.remove"></i>
 				</li>
 			</ul>
-			<hr />
-			<p><small><em>Note: no changes will be applied until you click on the "Save" button.</em></small></p>
-			<button id="save" data-sbind="click: save">Save</button>&nbsp;
-			<a href="#" id="close" data-sbind="click: close">Close</a>
-			<span id="save-result" class="hidden">| Saved!</span>
+			<p class="note">No changes will be applied until you click on the "Save" button.</p>
+			<div class="actions">
+				<button id="save" data-sbind="click: save">Save</button>
+				<a href="#" id="close" data-sbind="click: close">Close</a>
+				<span id="save-result" class="hidden"><i class="fa fa-check"></i> Saved!</span>
+			</div>
 			<p class="quota-error" data-sbind="visible: profiles.localProfiles">
 				<i class="fa fa-warning"></i> You have too many Extensions or Profiles to sync with Google. <b>Your Profiles are still saved, but only for this browser</b>.
 			</p>
@@ -71,6 +56,7 @@
 
 		<div class="extensions" data-sbind="if: editable">
 			<p class="toggle">
+				Select:
 				<a href="#" data-sbind="click: toggleAll">All</a> |
 				<a href="#" data-sbind="click: toggleNone">None</a>
 			</p>
@@ -78,15 +64,27 @@
 				<li>
 					<label data-sbind="attr: {for: id}">
 						<input type="checkbox" data-sbind="value: id, attr: {id: id, name: id}, checked: $parent.currentProfile().items" />
-						<img data-sbind="attr: {src: icon}" width="16" height="16" />
+						<img data-sbind="attr: {src: icon}" width="16" height="16" alt="" />
 						<span data-sbind="text: shortName"></span>
 						<i class="fa fa-flask" title="Development" data-sbind="visible: isDevelopment"></i>
 					</label>
 				</li>
 			</ul>
 		</div>
-
-	</fieldset>
+	</main>
+	<aside>
+		<div class="info">
+			<h2><i class="fa fa-info-circle"></i> How Profiles Work</h2>
+			<p>When activating a profile, <strong>selected extensions will be enabled, and all the rest will be disabled.</strong></p>
+			<p>You can create as many profiles as you want. Try to put descriptive names such as "Browsing", "Shopping", "Work", etc.</p>
+			<p><i class="fa fa-lightbulb-o"></i> <strong>Always On</strong>: Extensions that should be always enabled when switching to different profiles. You can still manually disable each extension when needed.</p>
+			<p><i class="fa fa-star"></i> <strong>Favorites</strong>: Frequently used Extensions that will show up at the top of the list.</p>
+		</div>
+		<p class="help">
+			<strong><i class="fa fa-heart"></i> <a href="https://sergiokas.github.io/Extensity/help.html" target="_blank">Support Extensity!</a></strong>
+			If you like Extensity and its Profiles feature, <a href="https://sergiokas.github.io/Extensity/help.html" target="_blank">please consider helping out with its development <i class="fa fa-arrow-circle-right"></i></a>
+		</p>
+	</aside>
 </div>
 </body>
 </html>

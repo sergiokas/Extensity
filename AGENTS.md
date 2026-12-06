@@ -141,11 +141,16 @@ Knockout catches people out:
 ### HTML and CSS
 
 - Icons are Font Awesome **4.7** classes (`fa fa-toggle-on`, `fa-user-circle-o`). Names from Font Awesome 5+ don't
-  exist in the bundled font and render as nothing.
-- Dark mode is two `@media (prefers-color-scheme: ...)` blocks per stylesheet, one for `dark` and one for
-  `light`, and colors are set inside them. When you add or change a color, update both blocks. The CSS doesn't
-  use custom properties.
-- Selectors are scoped by section id (`section#content ul li`); follow that rather than adding global classes.
+  exist in the bundled font and render as nothing. The X logo in the popup header isn't in that font, so it is an
+  inline `<svg>`.
+- Dark mode is two `@media (prefers-color-scheme: ...)` blocks at the top of each stylesheet, one for `dark` and
+  one for `light`. They only define CSS custom properties (`--bg`, `--text`, ...) on `:root`; the rules below use
+  them with `var()`. When you add or change a themed color, update both blocks. Colors that are the same in both
+  schemes (the brand blue `#516c97`, the orange star) are written directly in the rules.
+- Layout is flexbox. Selectors are scoped by section id (`#content ul li`); follow that rather than adding global
+  classes.
+- The checkboxes on the options page are drawn as switches with `appearance: none`; they are still plain
+  `<input type="checkbox">` elements.
 - Chrome sizes the popup from its content (the CSS only sets minimum widths), and e2e tests don't check sizing.
   After layout changes, load `src/` unpacked and look at the real popup: long names (pruned to 40 characters),
   the empty state, and the header and search box switched on and off.
