@@ -241,6 +241,31 @@ Treat stored data as irreplaceable:
 - Not covered by e2e: launching a real Chrome App, the `chrome://extensions` shortcut,
   real popup sizing and cross-machine sync.
 
+### Testing on ChromeOS
+
+There is no automated ChromeOS testing. The only ChromeOS-specific code is the platform check and the real
+`chrome.management.launchApp` call in the popup; the `popup: apps` tests cover the branching with a faked
+platform. Chrome Apps reach end of life in October 2028, so a ChromeOS rig was judged not worth setting up
+(December 2026).
+
+If it is needed later, these are the options, most to least faithful. They were written down from memory and
+have not been tried or checked against current docs:
+
+- **A real Chromebook over remote debugging.** Put it in developer mode, start Chrome with a remote debugging
+  port and attach Playwright over CDP (`connectOverCDP`). The only way to test real Chrome Apps; a manual rig,
+  not something CI can run.
+- **A ChromiumOS test image in a VM.** Google's test images run under QEMU with SSH and a debugging port open.
+  Needs an x86 Linux host with KVM: GitHub's Linux runners have it, an Apple Silicon Mac can only emulate it
+  slowly. Multi-gigabyte images and slow boots.
+- **ChromeOS Flex in a VM.** Sometimes works in VMware or QEMU but is unsupported there, and is x86 only. It is
+  a consumer build, so the debugging port needs developer-mode workarounds.
+- **Chromium built for ChromeOS, run as a Linux app** (`target_os = "chromeos"`). Reports `os: 'cros'`, but
+  needs a full Chromium build (hours, around 100 GB) unless prebuilt snapshots still exist.
+
+Old Chrome versions on managed Chromebooks are the more likely source of breakage (see *Browser compatibility*).
+Running the e2e suite against an old Chromium build would cover that without a VM; this has not been set up
+either.
+
 ## Build and release
 
 - `make` copies the `FILES`/`DIRS` listed in the `Makefile` from `src/` into `dist/`, minifies JS with uglify-js
