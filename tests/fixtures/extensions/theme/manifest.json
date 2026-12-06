@@ -1,0 +1,11 @@
+{
+  "name": "Fixture Theme",
+  "version": "1.0.0",
+  "manifest_version": 3,
+  "description": "Dummy theme loaded by the Extensity e2e tests; Extensity must leave themes out of its lists.",
+  "theme": {
+    "colors": {
+      "frame": [40, 60, 90]
+    }
+  }
+}

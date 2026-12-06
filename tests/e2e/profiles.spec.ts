@@ -129,6 +129,92 @@ test.describe('profiles page', () => {
     await expect(sidebar.profiles(page)).toHaveCount(1); // read back from local storage
   });
 
+  test('saving without changes leaves stored profiles as they were', async ({ extensity }) => {
+    const ids = await extensity.ids();
+    const profiles = { Work: [ids.alpha, ids.charlie], Play: [ids.bravo], __always_on: [ids.alpha], __favorites: [] };
+    await extensity.seed({ sync: { profiles } });
+    const page = await extensity.openProfiles();
+    await expect(sidebar.profiles(page)).toHaveText(['Play', 'Work']);
+
+    await page.locator('#save').click();
+    await expect(page.locator('#save-result')).toHaveClass('visible');
+    expect((await extensity.storage()).profiles).toEqual(profiles);
+  });
+
+  test('saving without changes keeps profiles that live in local storage', async ({ extensity }) => {
+    const ids = await extensity.ids();
+    const profiles = { Work: [ids.alpha] };
+    await extensity.seed({ sync: { localProfiles: true, profiles: { Old: [ids.bravo] } }, local: { profiles } });
+    const page = await extensity.openProfiles();
+    await expect(page.locator('p.quota-error')).toBeVisible();
+    await expect(sidebar.profiles(page)).toHaveText(['Work']); // the stale sync copy is not read
+
+    await page.locator('#save').click();
+    await expect(page.locator('#save-result')).toHaveClass('visible');
+    // Small enough for sync again: written there, and the warning goes away.
+    const sync = await extensity.storage('sync');
+    expect(sync.profiles).toEqual(profiles);
+    expect(sync.localProfiles).toBe(false);
+    await expect(page.locator('p.quota-error')).toBeHidden();
+    expect((await extensity.storage('local')).profiles).toEqual(profiles); // older local copy is left alone
+  });
+
+  test('Save drops duplicate extension ids', async ({ extensity }) => {
+    const ids = await extensity.ids();
+    await extensity.seed({ sync: { profiles: { Work: [ids.alpha, ids.alpha, ids.bravo] } } });
+    const page = await extensity.openProfiles();
+    await sidebar.profile(page, 'Work').click();
+    await page.locator('#save').click();
+    await expect.poll(async () => (await extensity.storage()).profiles).toEqual({ Work: [ids.alpha, ids.bravo] });
+  });
+
+  test('adding an existing name selects that profile instead of duplicating it', async ({ extensity }) => {
+    const ids = await extensity.ids();
+    await extensity.seed({ sync: { profiles: { Work: [ids.alpha], Play: [ids.bravo] } } });
+    const page = await extensity.openProfiles();
+    await createProfile(page, 'Work');
+
+    await expect(sidebar.profiles(page)).toHaveText(['Play', 'Work']);
+    await expect(sidebar.profile(page, 'Work')).toHaveClass(/active/);
+    await expect(page.locator('#name')).toHaveValue('');
+    await expectChecked(page, { alpha: true, bravo: false, charlie: false });
+  });
+
+  test('an empty name does not create a profile', async ({ extensity }) => {
+    const page = await extensity.openProfiles();
+    await page.locator('button.add').click();
+    await expect(sidebar.profiles(page)).toHaveCount(0);
+    await expect(page.locator('.extensions input[type=checkbox]')).toHaveCount(0); // nothing selected
+  });
+
+  test('removing the selected profile selects the first one', async ({ extensity }) => {
+    const ids = await extensity.ids();
+    await extensity.seed({ sync: { profiles: { Play: [ids.bravo], Work: [ids.alpha] } } });
+    const page = await extensity.openProfiles();
+    await sidebar.profile(page, 'Work').click();
+
+    page.once('dialog', (d) => d.accept());
+    await sidebar.profile(page, 'Work').locator('i.fa-trash-o').click();
+
+    await expect(sidebar.profiles(page)).toHaveText(['Play']);
+    await expect(sidebar.profile(page, 'Play')).toHaveClass(/active/);
+    await expectChecked(page, { alpha: false, bravo: true, charlie: false });
+  });
+
+  test('unsaved edits are discarded on reload', async ({ extensity }) => {
+    const ids = await extensity.ids();
+    await extensity.seed({ sync: { profiles: { Work: [ids.alpha] } } });
+    const page = await extensity.openProfiles();
+    await sidebar.profile(page, 'Work').click();
+    await checkbox(page, 'bravo').check();
+    await createProfile(page, 'Play');
+
+    await page.reload();
+    await waitForPageReady(page);
+    await expect(sidebar.profiles(page)).toHaveText(['Work']);
+    expect((await extensity.storage()).profiles).toEqual({ Work: [ids.alpha] });
+  });
+
   test('a saved profile can be activated from the popup', async ({ extensity }) => {
     const page = await extensity.openProfiles();
     await createProfile(page, 'Work');
