@@ -49,8 +49,8 @@ To try changes by hand: `chrome://extensions` → Developer mode → *Load unpac
 | `src/profiles.html` + `src/js/profiles.js` | Profile editor. |
 | `src/js/engine.js` | Shared Knockout models and extenders used by every page (`OptionsCollection`, `ProfileCollectionModel`, `ExtensionCollectionModel`, `persistable`, ...). |
 | `src/js/migration.js` | Background service worker; only migrates pre-1.4.0 `localStorage` settings. |
-| `src/js/libs/` | Vendored Knockout 3.5.1, knockout-secure-binding, Underscore, underscore.string. **Do not edit**; replace whole files to upgrade. |
-| `src/styles/` | Plain CSS. `index.css` = popup, `options.css` = options + profiles. Dark mode lives in `prefers-color-scheme` blocks. |
+| `src/js/libs/` | Vendored Knockout 3.5.1, knockout-secure-binding 0.5.5, Underscore 1.13.7, underscore.string 2.4.0. **Do not edit**; replace whole files to upgrade. |
+| `src/styles/` | Plain CSS. `index.css` = popup, `options.css` = options + profiles. `normalize.css` (v8) and `font-awesome.min.css` (4.7) are vendored: don't edit. |
 | `src/images/`, `src/fonts/` | Icons, Font Awesome 4 webfont. |
 | `graphics/` | Store artwork (not shipped). |
 | `Makefile` | Release build: copies `src/` (`SRC`, `FILES`, `DIRS`) into `dist/`, minifies, zips. |
@@ -67,6 +67,8 @@ To try changes by hand: `chrome://extensions` → Developer mode → *Load unpac
 - The code can be modernized, but only a little. Before using a newer JS feature, CSS feature, web API or
   `chrome.*` API (or a newer signature of one), check which Chrome version introduced it (MDN, Chrome extension
   API reference). Prefer things that have been in stable Chrome for years.
+- For reference: Manifest V3 itself needs Chrome 88, so nothing runs below that. Treat 88 as the oldest browser to
+  keep working, not as permission to use everything up to 88; the ES5 style below is a convention on top of it.
 - Keep using callbacks for `chrome.*` calls, as the existing code does. Promise support arrived API by API in
   different Chrome versions.
 - Don't add or raise `minimum_chrome_version`, and don't raise the effective minimum Chrome version, without asking.
@@ -81,15 +83,71 @@ To try changes by hand: `chrome://extensions` → Developer mode → *Load unpac
   into the extension itself unless asked.
 - Use Underscore (`_`) for collections. `_.str` (underscore.string) is loaded in the popup and profiles page,
   **not** in `options.html`.
-- Bindings use **knockout-secure-binding**: write `data-sbind="..."`, never `data-bind`. Its expression language
-  is a restricted subset (property access, calls, `!`, `&&`, `||`, comparisons); keep logic in view models.
+- Bindings use **knockout-secure-binding** (KSB): write `data-sbind="..."`, never `data-bind`. See *Bindings*
+  below; keep logic in view models.
 - **MV3 CSP:** no inline `<script>` code, no `on*=` attributes, no `eval`/`new Function`. Knockout templates use
   `<script type="text/html">`.
 - Each page's view model is the global `vm` (useful in DevTools; tests use it to wait for loading).
+- Scripts run in sloppy mode and rely on implicit globals: `vm` is assigned without `var` (and must stay a global),
+  and `engine.js` leaks `el` and `res`. Don't add `"use strict"` to a file without declaring those first.
 - 2-space indentation in JS; HTML mixes tabs and spaces, so follow the surrounding lines.
 - Extension files go in the existing folders under `src/`. `npm run check` fails if something referenced isn't
   shipped by the `Makefile` (`FILES`/`DIRS`), or a new `src/js/*.js` / `src/styles/*.css` file isn't in its
   `JS`/`CSS` minify list.
+
+### Page structure
+
+Every page script follows the same shape: inside a `DOMContentLoaded` listener it defines its view model
+constructor(s), builds `vm`, sets `ko.bindingProvider.instance = new ko.secureBindingsProvider({})` and calls
+`ko.applyBindings(vm, root)`. The popup builds `vm` inside `_.defer` and unhides `#workaround-307912` on a
+timeout to work around an old Chrome popup sizing bug; keep both.
+
+Models in `engine.js` start their `chrome.management` / `chrome.storage` reads in the constructor and fill
+observables from the callbacks, so everything renders empty first and updates when the data arrives. Code that
+runs right after construction (such as `selectByIndex(0)` on the profiles page) sees no data yet.
+
+### Knockout patterns
+
+- State is `ko.observable` / `ko.observableArray`; derived values are `ko.computed` or `ko.pureComputed`.
+- Reuse the extenders in `engine.js` before writing new helpers: `countable` (`.count`, `.any`, `.many`, `.none`),
+  `pluckable` (`.pluck()` returns the ids), `toggleable` (`.enable(fn)`, `.disable(fn)`, `.toggle(fn)` over items
+  that pass `fn`), `persistable` (see *Storage model*).
+- `ExtensionModel.status` is the write path: setting it calls `chrome.management.setEnabled` right away, with no
+  confirmation or error handling. Pages read extension state once when they load and don't listen for changes
+  made elsewhere; the popup is rebuilt on every open, so that is enough there.
+- `ExtensionModel.short_name` is an eager `ko.computed` that uses `_.str`, so `ExtensionCollectionModel` can't be
+  used in `options.html` unless underscore.string is added to that page.
+- Extensity leaves itself (matched by the name `"Extensity"`) and themes out of the list.
+
+### Bindings (knockout-secure-binding 0.5.5)
+
+KSB parses binding values with its own small parser instead of `eval`. What it does differently from regular
+Knockout catches people out:
+
+- **`&&` and `||` don't short-circuit.** Both sides are always evaluated, so `current() && current().items`
+  throws when `current()` is empty. Guard with a parent `if:` binding instead (the profiles page wraps its
+  checkbox list in `if: editable`), or add a computed to the view model.
+- **Calls take no arguments.** `foo()` works, `foo(1)` or `foo(x)` fails to parse. Add a computed or a method that
+  reads what it needs from the view model.
+- `==` and `!=` compare strictly, like `===` and `!==`.
+- No ternary `?:`, no function literals, no assignments. Operators are `!`, `+ - * / %`, comparisons, `&`, `^`,
+  `|`, `&&`, `||`; literals are strings, numbers, `true`, `false`, `null`, `undefined`, `{...}` and `[...]`.
+- Observables used as operands are unwrapped automatically (`visible: !search.q` works), and a bare observable
+  as a binding value works as in regular Knockout. Most existing bindings still write `x()` inside expressions;
+  either is fine, so follow the surrounding code.
+- Click handlers are bound by reference (`click: $parent.setProfile`) and receive the item, as in Knockout.
+
+### HTML and CSS
+
+- Icons are Font Awesome **4.7** classes (`fa fa-toggle-on`, `fa-user-circle-o`). Names from Font Awesome 5+ don't
+  exist in the bundled font and render as nothing.
+- Dark mode is two `@media (prefers-color-scheme: ...)` blocks per stylesheet, one for `dark` and one for
+  `light`, and colors are set inside them. When you add or change a color, update both blocks. The CSS doesn't
+  use custom properties.
+- Selectors are scoped by section id (`section#content ul li`); follow that rather than adding global classes.
+- Chrome sizes the popup from its content (the CSS only sets minimum widths), and e2e tests don't check sizing.
+  After layout changes, load `src/` unpacked and look at the real popup: long names (pruned to 40 characters),
+  the empty state, and the header and search box switched on and off.
 
 ## Storage model (`chrome.storage`)
 
@@ -105,6 +163,16 @@ Changing or renaming keys affects every user's synced data and needs a migration
 | sync `dismissals`, `migration` | Legacy. |
 
 `toggled`, `activeProfile` and `localProfiles` use the `persistable` extender, which writes on every change.
+It only loads stored values that are truthy (`if(v[key])`), so a stored `false`, `0` or `""` is ignored and the
+observable keeps its initial value. Keep that in mind before using it for a new key.
+
+How `ProfileCollectionModel.save` behaves:
+
+- It tries `chrome.storage.sync` first. If that fails (the quota), it sets `localProfiles: true` and writes
+  `profiles` to local storage. The sync copy then keeps its **older** value, since the failed write changed
+  nothing.
+- When a sync write succeeds it sets `localProfiles: false` and leaves any older local copy where it is.
+- On load, `localProfiles` decides which area is read. The other copy is never read or cleaned up.
 
 ### User data loss is real
 
@@ -142,6 +210,12 @@ Treat stored data as irreplaceable:
   - `ids()` maps fixture keys to extension ids
   - `isEnabled(key)`, `enabledState()` and `setEnabled(key, bool)` read and change real enabled state through
     `chrome.management` in Extensity's service worker
+- Specs are split by page (`popup`, `options`, `profiles`, plus `smoke`) and grouped with
+  `test.describe('<page>: <area>')`. Test titles describe behavior in plain sentences. Locator helpers shared
+  across files go in `fixtures.ts` (like `popup.*`); helpers for one page go at the top of its spec.
+- Use fixture names from `FIXTURES` / `ALL_NAMES`, not string literals. Charlie is the only fixture with an
+  options page. If a test needs a new kind of extension, add a fixture under `tests/fixtures/extensions/` and
+  register it in `FIXTURES` and in the `context` fixture's directory list.
 - Assert on real extension state with `expect.poll(() => extensity.enabledState())`, not only on CSS classes.
 - Pages load their data asynchronously, and clicking before it has loaded makes tests flaky (see Known issues).
   After `page.reload()` or other manual navigation, call `waitForPageReady(page)` before interacting.
@@ -156,8 +230,29 @@ Treat stored data as irreplaceable:
 
 - `make` copies the `FILES`/`DIRS` listed in the `Makefile` from `src/` into `dist/`, minifies JS with uglify-js
   and CSS with sass (both local dev dependencies), and zips `dist/dist.zip`. `dist/` is gitignored.
-- To release, bump `version` in `src/manifest.json` and add an entry to the top of *What's new* in `README.md`.
+- To release, bump `version` in `src/manifest.json` and add an entry to the top of *What's new* in `README.md`,
+  in the existing format: `vX.Y.Z (Mon YYYY)` followed by bullets, with features marked `**New Feature**:`.
   Uploading to the Chrome Web Store is manual and done by the maintainer: never publish.
+
+## Common changes
+
+- **New option:** add the key and its default to `defs` in `OptionsCollection` (`engine.js`); add a checkbox to
+  `options.html` (`data-sbind="checked: options.<key>"`, with its own `id`, `name` and `<label for>`); read it in
+  the popup as `opts.<key>()`; add the key to the storage table above; test that *Save* stores it
+  (`options.spec.ts`) and that the popup responds to a seeded value (`popup.spec.ts`).
+- **New page:** add `src/<page>.html` with the same `<script>` order and the page structure above, list it in
+  `FILES` in the `Makefile`, link it from the options/profiles menu if it belongs there, and add it to
+  `ExtensionPage` in `fixtures.ts`. `waitForPageReady` expects the view model to expose its extension collection
+  as `vm.exts` or `vm.ext`, or neither.
+- **New JS or CSS file:** put it in `src/js/` or `src/styles/`, add it to `JS`/`CSS` in the `Makefile`, and
+  include it in each page that needs it. Shared models go in `engine.js` rather than a new file.
+- **Upgrading a vendored library:** replace the whole file in `src/js/libs/`, update the version in *Layout*, and
+  run the full suite including `npm run test:dist`.
+
+## Workflow
+
+- Work on a branch (or a git worktree under `.claude/worktrees/`) and land changes on `master` through a pull
+  request, so CI runs on them.
 
 ## Guardrails
 
