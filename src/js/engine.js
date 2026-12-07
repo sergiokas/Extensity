@@ -23,6 +23,9 @@ ko.extenders.toggleable = function(target, option) {
 ko.extenders.persistable = function(target, key) {
   // Persists a single observable (or observableArray) in cloud browser storage
   chrome.storage.sync.get(key, function(v) {
+    // If the read failed, keep the value in memory only: don't start saving over what is stored.
+    if (chrome.runtime.lastError || !v) return;
+
     // Set initial value from storage if present.
     if (v[key]) {
       target(v[key]);
@@ -163,7 +166,40 @@ var ProfileCollectionModel = function() {
     return !_(self.find(name)).isUndefined();
   };
 
-  self.save = function(callback) {
+  // Where the stored profiles came from:
+  //   "loading"   the storage reads haven't been answered yet. Can't be saved.
+  //   "loaded"    read from the area localProfiles points to (an empty result means none are saved).
+  //   "fallback"  localProfiles says this browser holds the profiles, but it has none (local storage
+  //               wiped, e.g. by a reinstall, or this is another computer). Showing the older copy kept
+  //               in sync storage.
+  //   "failed"    a read failed, or returned something that isn't a profiles object (see loadError).
+  //               items is empty. Saving needs `overwrite`, since it replaces what couldn't be loaded.
+  self.state = ko.observable("loading");
+
+  // When state is "failed": {damaged: true} if the stored value isn't usable, otherwise
+  // {damaged: false, message: <Chrome's error>} for a read that failed. null otherwise.
+  self.loadError = ko.observable(null);
+
+  self.canSave = ko.pureComputed(function() {
+    return self.state() !== "loading";
+  });
+
+  self.save = function(callback, overwrite) {
+    // callback(error): error is null on success. Otherwise nothing was written, and error is
+    // {reason: "loading"}, {reason: "notLoaded"} (failed load, no overwrite) or {reason: "write", message}.
+    callback = callback || function() {};
+
+    // Saving replaces the stored profiles with what is in memory. After an unfinished load that would
+    // erase them, and after a failed one it erases whatever couldn't be loaded: only with `overwrite`.
+    if (self.state() === "loading") {
+      callback({reason: "loading"});
+      return;
+    }
+    if (self.state() === "failed" && !overwrite) {
+      callback({reason: "notLoaded"});
+      return;
+    }
+
     var r = {};
 
     _(self.items()).each(function(i) {
@@ -172,35 +208,111 @@ var ProfileCollectionModel = function() {
       }
     });
 
-    // Try sync storage first. If it fails, store the Profiles locally.
-    chrome.storage.sync.set({profiles: r}, function(val) {
-      if (chrome.runtime.lastError) {
-        self.localProfiles(true);
-        chrome.storage.local.set({profiles: r}, callback);
-      } else {
+    // Try sync storage first. If it fails (usually the quota), store the profiles locally.
+    chrome.storage.sync.set({profiles: r}, function() {
+      if (!chrome.runtime.lastError) {
         self.localProfiles(false);
-        callback(val);
+        self.state("loaded");
+        callback(null);
+        return;
+      }
+      chrome.storage.local.set({profiles: r}, function() {
+        var error = chrome.runtime.lastError;
+        if (error) {
+          // Leave localProfiles alone: it still points to the copy that is stored.
+          callback({reason: "write", message: error.message || "unknown error"});
+          return;
+        }
+        // Point to the local copy only once it has been written.
+        self.localProfiles(true);
+        self.state("loaded");
+        callback(null);
+      });
+    });
+  };
+
+  var sortFn = function(name) {
+    // Add heading space to reserved profiles to sort at top.
+    return (name.startsWith("__") ? " " : "") + name.toUpperCase();
+  };
+
+  // Stored profiles are {name: [extension ids]}; undefined means none were ever saved in that area.
+  var isValid = function(profiles) {
+    return _.isUndefined(profiles) ||
+      (_.isObject(profiles) && !_.isArray(profiles) && !_.isFunction(profiles) && _(profiles).every(_.isArray));
+  };
+
+  // The loadError for a failed read: call it inside the storage callback, while lastError is set.
+  var readError = function() {
+    var error = chrome.runtime.lastError;
+    return {damaged: false, message: (error && error.message) || "no data returned"};
+  };
+
+  // done(error, profiles): error is a loadError when the read failed or returned something unusable.
+  var readProfiles = function(area, done) {
+    chrome.storage[area].get("profiles", function(v) {
+      if (chrome.runtime.lastError || !v) {
+        done(readError());
+      } else if (!isValid(v.profiles)) {
+        done({damaged: true});
+      } else {
+        done(null, v.profiles);
       }
     });
   };
 
-  chrome.storage.sync.get("localProfiles", function(v) {
-    // Pull profiles from sync or local storage as appropriate.
-    var storage = v.localProfiles ? chrome.storage.local : chrome.storage.sync;
+  var fail = function(error) {
+    self.loadError(error);
+    self.state("failed");
+  };
 
-    var sortFn = function(name) {
-      // Add heading space to reserved profiles to sort at top.
-      return (name.startsWith("__") ? " " : "") + name.toUpperCase();
-    };
+  var fill = function(profiles, state) {
+    var names = _(profiles || {}).chain().keys().sortBy(sortFn).value();
+    _(names).each(function(name) {
+      self.items.push(new ProfileModel(name, profiles[name]));
+    });
+    self.state(state);
+  };
 
-    storage.get("profiles", function(p) {
-      p = p.profiles || {};
-      var names = _(p).chain().keys().sortBy(sortFn).value();
-      _(names).each(function(name) {
-        self.items.push(new ProfileModel(name, p[name]));
+  var load = function() {
+    self.state("loading");
+    self.loadError(null);
+
+    chrome.storage.sync.get("localProfiles", function(v) {
+      if (chrome.runtime.lastError || !v) {
+        fail(readError());
+        return;
+      }
+
+      // Pull profiles from sync or local storage as appropriate.
+      var area = v.localProfiles ? "local" : "sync";
+
+      readProfiles(area, function(error, profiles) {
+        if (error) {
+          fail(error);
+        } else if (area === "local" && _.isUndefined(profiles)) {
+          readProfiles("sync", function(syncError, synced) {
+            if (syncError) {
+              fail(syncError);
+            } else {
+              fill(synced, "fallback");
+            }
+          });
+        } else {
+          fill(profiles, "loaded");
+        }
       });
     });
-  });
+  };
+
+  // Read the stored profiles again, dropping what is in memory. Ignored while a load is running.
+  self.reload = function() {
+    if (self.state() === "loading") return;
+    self.items([]);
+    load();
+  };
+
+  load();
 };
 
 var ExtensionModel = function(item) {

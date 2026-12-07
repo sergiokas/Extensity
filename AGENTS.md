@@ -174,15 +174,37 @@ Changing or renaming keys affects every user's synced data and needs a migration
 
 `toggled`, `activeProfile` and `localProfiles` use the `persistable` extender, which writes on every change.
 It only loads stored values that are truthy (`if(v[key])`), so a stored `false`, `0` or `""` is ignored and the
-observable keeps its initial value. Keep that in mind before using it for a new key.
+observable keeps its initial value. Keep that in mind before using it for a new key. If its read fails, the
+value stays in memory only and is never saved.
 
-How `ProfileCollectionModel.save` behaves:
+How `ProfileCollectionModel` loads profiles. `state` records the outcome:
 
-- It tries `chrome.storage.sync` first. If that fails (the quota), it sets `localProfiles: true` and writes
-  `profiles` to local storage. The sync copy then keeps its **older** value, since the failed write changed
-  nothing.
+- `localProfiles` decides which area is read. The other copy is never cleaned up.
+- `loaded`: the read worked. No stored `profiles` means none are saved, and the list is empty.
+- `fallback`: `localProfiles` points to local storage but there is no local copy (another computer, or local
+  storage wiped by a reinstall). The older sync copy is shown instead, with a warning on the profiles page.
+- `failed`: a read failed (`chrome.runtime.lastError`), or `profiles` isn't an object of arrays (`loadError`
+  says which). The list stays empty. The profiles page explains it and offers *Try again* (`reload()`), and
+  warns that saving replaces what couldn't be loaded. No dead ends: never leave the user unable to save.
+- `loading` until one of those. Pages wait for it before they count as ready.
+
+The profiles page shows every load and save problem, and the quota note, in `#messages`: full-width `.alert`
+boxes between the header and the content. Each is one column: icon and bold title, a detail sentence, then any
+action button on its own line. `.alert.error` (red, `fa-times-circle`) is for failures; `.alert.warning`
+(yellow, `fa-warning`) for things that work with a catch, like profiles saved but not synced. Add new ones
+there in the same shape, not inside the sidebar.
+
+How `ProfileCollectionModel.save(callback, overwrite)` behaves:
+
+- Never while `loading` (the *Save* button is disabled then too). After `failed`, only with `overwrite`, which
+  the profiles page passes once the user confirms. Keep these guards: they are what stops a failed or
+  unfinished load from silently erasing profiles.
+- It tries `chrome.storage.sync` first. If that fails (the quota), it writes `profiles` to local storage and
+  then sets `localProfiles: true`. The sync copy keeps its **older** value, since the failed write changed
+  nothing. If the local write fails too, nothing changes.
+- The callback gets `null` on success, otherwise `{reason}`: `"loading"`, `"notLoaded"` (failed load, no
+  `overwrite`) or `"write"` (with Chrome's `message`). Nothing is written in any of those cases.
 - When a sync write succeeds it sets `localProfiles: false` and leaves any older local copy where it is.
-- On load, `localProfiles` decides which area is read. The other copy is never read or cleaned up.
 
 ### User data loss is real
 
@@ -217,7 +239,9 @@ Treat stored data as irreplaceable:
   (`extensity.helper`). Opening that page only reads storage.
 - Use the `extensity` fixture (`tests/e2e/fixtures.ts`):
   - `openPopup()` / `openOptions()` / `openProfiles()` open a page and wait until it is ready: the extension
-    list is loaded and the initial `chrome.storage` reads have been answered
+    list is loaded and the initial `chrome.storage` reads have been answered. Pass a list of
+    `{ area, method, key }` to make those storage calls fail with `lastError` (or never answer, with
+    `hang: true`); `failStorageCalls(page, calls)` does the same for a page you open yourself
   - `seed({ sync, local })` presets storage **before** opening a page
   - `storage(area)` reads storage
   - `ids()` maps fixture keys to extension ids; `installed()` lists everything `chrome.management` reports

@@ -175,6 +175,13 @@ test.describe('popup: profiles', () => {
     await expect(page.locator('section#profiles h1')).toHaveCount(0);
   });
 
+  test('lists the synced profiles when the ones saved in this browser are missing', async ({ extensity }) => {
+    const ids = await extensity.ids();
+    await extensity.seed({ sync: { localProfiles: true, profiles: { Old: [ids.bravo] } } });
+    const page = await extensity.openPopup();
+    await expect(popup.profiles(page)).toHaveText(['Old']);
+  });
+
   test('activating a profile enables its extensions plus Always On, disables the rest', async ({ extensity }) => {
     const ids = await extensity.ids();
     await extensity.seed({

@@ -7,6 +7,49 @@ document.addEventListener("DOMContentLoaded", function() {
     self.profiles = new ProfileCollectionModel();
     self.currentProfile = ko.observable();
     self.addName = ko.observable("");
+    self.saveError = ko.observable(null); // the error from the last save, if it failed
+
+    // Messages at the top of the page share one shape: a bold title, then a detail sentence.
+    var chromeSaid = function(message) {
+      return "Chrome reported: “" + message + "”.";
+    };
+
+    self.loadFailed = ko.pureComputed(function() {
+      return self.profiles.state() === "failed";
+    });
+
+    self.loadErrorTitle = ko.pureComputed(function() {
+      var error = self.profiles.loadError();
+      return error && error.damaged ? "Your saved profiles are damaged." : "Your profiles couldn't be loaded.";
+    });
+
+    self.loadErrorDetail = ko.pureComputed(function() {
+      var error = self.profiles.loadError();
+      if (!error) return "";
+      if (error.damaged) return "They aren't in a format Extensity can read.";
+      return chromeSaid(error.message) + " This is usually temporary.";
+    });
+
+    self.saveErrorDetail = ko.pureComputed(function() {
+      var error = self.saveError();
+      if (!error) return "";
+      if (error.reason === "loading") return "They are still loading. Nothing was changed.";
+      if (error.reason === "notLoaded") return "They couldn't be loaded, and saving would replace them. Nothing was changed.";
+      return chromeSaid(error.message) + " Nothing was changed, so you can try again.";
+    });
+
+    self.showingSyncedCopy = ko.pureComputed(function() {
+      return self.profiles.state() === "fallback";
+    });
+
+    // The quota note says the profiles live in this browser, which isn't so while showing the synced copy.
+    self.showQuotaNote = ko.pureComputed(function() {
+      return !!self.profiles.localProfiles() && !self.showingSyncedCopy();
+    });
+
+    self.anyMessage = ko.pureComputed(function() {
+      return self.loadFailed() || !!self.saveError() || self.showingSyncedCopy() || self.showQuotaNote();
+    });
 
     self.currentName = ko.pureComputed(function() {
       return self.currentProfile() ? self.currentProfile().name() : null;
@@ -60,10 +103,24 @@ document.addEventListener("DOMContentLoaded", function() {
       }
     };
 
+    // Read the stored profiles again after a failed load. Unsaved changes on the page are dropped.
+    self.retry = function() {
+      self.saveError(null);
+      self.currentProfile(undefined);
+      self.profiles.reload();
+    };
+
     self.save = function() {
-      self.profiles.save(function() {
-        fadeOutMessage("save-result");
-      });
+      // After a failed load, saving replaces whatever couldn't be loaded: only if the user says so.
+      var overwrite = self.loadFailed();
+      if (overwrite && !confirm("Your stored profiles couldn't be loaded.\n\n" +
+          "Saving will replace them with the profiles on this page, and they can't be recovered. Save anyway?")) {
+        return;
+      }
+      self.profiles.save(function(error) {
+        self.saveError(error);
+        if (!error) fadeOutMessage("save-result");
+      }, overwrite);
     };
 
     self.close = function() { window.close(); };
@@ -80,5 +137,6 @@ document.addEventListener("DOMContentLoaded", function() {
   vm = new ProfilesViewModel();
 
   ko.bindingProvider.instance = new ko.secureBindingsProvider({});
+  ko.applyBindings(vm, document.getElementById('messages'));
   ko.applyBindings(vm, document.getElementById('profiles'));
 });
