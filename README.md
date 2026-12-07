@@ -9,8 +9,7 @@
 </p>
 
 <p align="center">
-	<a href="https://chromewebstore.google.com/detail/extensity/jjmflmamggggndanpgfnpelongoepncg"><img alt="Chrome Web Store version" src="https://img.shields.io/chrome-web-store/v/jjmflmamggggndanpgfnpelongoepncg"></a>
-	<a href="https://chromewebstore.google.com/detail/extensity/jjmflmamggggndanpgfnpelongoepncg"><img alt="Chrome Web Store users" src="https://img.shields.io/chrome-web-store/users/jjmflmamggggndanpgfnpelongoepncg"></a>
+	<a href="https://chromewebstore.google.com/detail/extensity/jjmflmamggggndanpgfnpelongoepncg"><img alt="Available in the Chrome Web Store" src="https://img.shields.io/badge/Chrome_Web_Store-Extensity-4285F4?logo=googlechrome&logoColor=white"></a>
 	<a href="https://github.com/sergiokas/Extensity/actions/workflows/test.yml"><img alt="Tests" src="https://github.com/sergiokas/Extensity/actions/workflows/test.yml/badge.svg"></a>
 	<a href="LICENSE.md"><img alt="License: BSD-2-Clause" src="https://img.shields.io/badge/license-BSD--2--Clause-blue"></a>
 </p>
