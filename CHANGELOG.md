@@ -1,0 +1,309 @@
+# Changelog
+
+All notable changes to Extensity are documented in this file.
+
+The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Each release is tagged in git
+as `vX.Y.Z`. Dates give the month of the release. Older releases have only the month on record.
+
+## [Unreleased]
+
+### Changed
+
+- Redesigned the popup, options and profiles pages: a flatter look with higher-contrast colors in both light and
+  dark mode, and switches instead of checkboxes on the options page.
+- The share button in the popup header now uses the X logo. The Facebook share link was removed.
+- Off ChromeOS, the popup only lists apps that can run there: hosted apps, which open in a new tab. Chrome Apps
+  are still listed and launched on ChromeOS.
+- Updated Knockout to 3.5.3 and Underscore to 1.13.8. The Underscore update includes the fix for
+  CVE-2026-27601.
+- Updated links to the Chrome Web Store, X and the website.
+
+### Removed
+
+- The migration of settings saved by versions older than 1.4.0. It no longer worked under Manifest V3, and
+  Extensity now runs without a background script.
+
+### Fixed
+
+- Launching a Chrome App outside ChromeOS no longer fails with an uncaught error.
+
+### Development
+
+- Added a Playwright end-to-end test suite, static checks and CI on GitHub Actions.
+- Moved the extension source into `src/`.
+
+## [1.14.0] - 2024-08
+
+### Added
+
+- Dark mode. The popup, options and profiles pages follow the system's light or dark setting.
+
+### Changed
+
+- Stylesheets are minified with Sass instead of CSSO.
+
+## [1.13.0] - 2024-08
+
+### Added
+
+- Favorites: a list of the extensions you use most, shown at the top of the popup.
+
+### Changed
+
+- Updated the bundled libraries, including Knockout.
+
+## [1.12.0] - 2024-07
+
+### Changed
+
+- Migrated to Manifest V3.
+
+## [1.11.0] - 2020-09
+
+### Added
+
+- Always On: extensions in this list stay enabled whichever profile you switch to.
+- Option to show the Always On list in the popup's profiles.
+- Option to keep Always On extensions enabled when turning everything off.
+
+## [1.10.0] - 2019-01
+
+### Changed
+
+- Profiles are saved in local storage when they exceed Chrome's sync storage quota.
+
+## [1.9.0] - 2018-09
+
+### Removed
+
+- The dependency on the `chrome.tabs` API.
+
+## [1.8.0] - 2018-08
+
+### Changed
+
+- Updated the build system.
+
+### Removed
+
+- The dependency on jQuery.
+
+## [1.7.0] - 2018-08
+
+### Added
+
+- An icon that marks extensions installed in developer mode.
+
+## [1.6.0] - 2018-07
+
+### Added
+
+- Option to show an icon next to each extension or app that opens its options page.
+
+## [1.5.0] - 2018-06
+
+### Added
+
+- A check mark on the active profile.
+
+## [1.4.0] - 2018-01
+
+### Added
+
+- Sync between computers: options and profiles are saved with Chrome sync.
+
+## [1.3.1] - 2017-11
+
+### Changed
+
+- New profiles icon and minor visual changes.
+
+## [1.3.0] - 2017-02
+
+### Added
+
+- Search box to filter extensions and apps.
+
+### Fixed
+
+- Worked around a [Chromium bug](https://bugs.chromium.org/p/chromium/issues/detail?id=307912) that drew the
+  popup at the wrong size.
+
+## [1.2.4] - 2016-09
+
+### Added
+
+- Option to show enabled extensions first.
+
+## [1.2.3] - 2016-05
+
+### Fixed
+
+- Compatibility with ChromeOS.
+
+## [1.2.2] - 2016-04
+
+### Changed
+
+- New style for the toggle switch.
+
+## [1.2.1] - 2016-04
+
+### Fixed
+
+- Backwards compatibility for the toggle switch.
+- Small text fixes.
+
+## [1.2.0] - 2016-04
+
+### Added
+
+- Profiles: switch between groups of extensions with a single click. This was the most requested feature.
+- Retina icons.
+
+### Changed
+
+- Major overhaul of the engine.
+- Minor style changes.
+
+## [1.1.11] - 2015-06
+
+### Added
+
+- Master switch: turn all enabled extensions off, then turn the same ones back on.
+- New icons.
+
+### Changed
+
+- Style changes.
+
+## [1.1.10] - 2015-02
+
+### Changed
+
+- More performance improvements.
+
+### Fixed
+
+- The link to Chrome's extensions page.
+
+## [1.1.9] - 2015-01
+
+### Changed
+
+- Version number jumped from 0.1.9 to 1.1.9.
+- Style changes.
+
+## [0.1.9] - 2015-01
+
+### Added
+
+- Option to show apps first.
+
+## [0.1.8] - 2014-12
+
+### Changed
+
+- Flat icons.
+- Updated libraries.
+- Code cleanup.
+- Updated license.
+
+### Fixed
+
+- Cosmetic issues, such as extensions with very long names.
+
+## [0.1.7] - 2013-07
+
+### Removed
+
+- Chrome themes are no longer listed.
+
+## [0.1.6] - 2012-07
+
+### Added
+
+- Support for Manifest V2.
+- Underscore.js and underscore.string.
+
+### Changed
+
+- Separate initializer scripts for each page.
+- Performance improvements.
+
+### Removed
+
+- The deprecated jQuery templates dependency.
+
+## [0.1.5] - 2012-03
+
+### Changed
+
+- Updated font styles.
+
+## [0.1.4] - 2012-03
+
+### Added
+
+- Makefile to build the extension for distribution.
+
+### Changed
+
+- Updated styles.
+
+### Fixed
+
+- The Twitter share link.
+
+## [0.1.3] - 2011-06
+
+### Added
+
+- Share and rate icons.
+
+## [0.1.2] - 2011-05
+
+### Added
+
+- Header with links to `chrome://extensions` and the Extensity options.
+- Section headers that group apps and extensions.
+- Launching apps, since disabling them didn't make sense.
+- Options page to configure grouping and the header.
+
+## [0.1.1] - 2011-05
+
+### Fixed
+
+- Scrollbar for very long extension lists.
+
+[Unreleased]: https://github.com/sergiokas/Extensity/compare/v1.14.0...HEAD
+[1.14.0]: https://github.com/sergiokas/Extensity/compare/v1.13.0...v1.14.0
+[1.13.0]: https://github.com/sergiokas/Extensity/compare/v1.12.0...v1.13.0
+[1.12.0]: https://github.com/sergiokas/Extensity/compare/v1.11.0...v1.12.0
+[1.11.0]: https://github.com/sergiokas/Extensity/compare/v1.10.0...v1.11.0
+[1.10.0]: https://github.com/sergiokas/Extensity/compare/v1.9.0...v1.10.0
+[1.9.0]: https://github.com/sergiokas/Extensity/compare/v1.8.0...v1.9.0
+[1.8.0]: https://github.com/sergiokas/Extensity/compare/v1.7.0...v1.8.0
+[1.7.0]: https://github.com/sergiokas/Extensity/compare/v1.6.0...v1.7.0
+[1.6.0]: https://github.com/sergiokas/Extensity/compare/v1.5.0...v1.6.0
+[1.5.0]: https://github.com/sergiokas/Extensity/compare/v1.4.0...v1.5.0
+[1.4.0]: https://github.com/sergiokas/Extensity/compare/v1.3.1...v1.4.0
+[1.3.1]: https://github.com/sergiokas/Extensity/compare/v1.3.0...v1.3.1
+[1.3.0]: https://github.com/sergiokas/Extensity/compare/v1.2.4...v1.3.0
+[1.2.4]: https://github.com/sergiokas/Extensity/compare/v1.2.3...v1.2.4
+[1.2.3]: https://github.com/sergiokas/Extensity/compare/v1.2.2...v1.2.3
+[1.2.2]: https://github.com/sergiokas/Extensity/compare/v1.2.1...v1.2.2
+[1.2.1]: https://github.com/sergiokas/Extensity/compare/v1.2.0...v1.2.1
+[1.2.0]: https://github.com/sergiokas/Extensity/compare/v1.1.11...v1.2.0
+[1.1.11]: https://github.com/sergiokas/Extensity/compare/v1.1.10...v1.1.11
+[1.1.10]: https://github.com/sergiokas/Extensity/compare/v1.1.9...v1.1.10
+[1.1.9]: https://github.com/sergiokas/Extensity/compare/v0.1.9...v1.1.9
+[0.1.9]: https://github.com/sergiokas/Extensity/compare/v0.1.8...v0.1.9
+[0.1.8]: https://github.com/sergiokas/Extensity/compare/v0.1.7...v0.1.8
+[0.1.7]: https://github.com/sergiokas/Extensity/compare/v0.1.6...v0.1.7
+[0.1.6]: https://github.com/sergiokas/Extensity/compare/v0.1.5...v0.1.6
+[0.1.5]: https://github.com/sergiokas/Extensity/compare/v0.1.4...v0.1.5
+[0.1.4]: https://github.com/sergiokas/Extensity/compare/v0.1.3...v0.1.4
+[0.1.3]: https://github.com/sergiokas/Extensity/compare/v0.1.2...v0.1.3
+[0.1.2]: https://github.com/sergiokas/Extensity/compare/v0.1.1...v0.1.2
+[0.1.1]: https://github.com/sergiokas/Extensity/releases/tag/v0.1.1

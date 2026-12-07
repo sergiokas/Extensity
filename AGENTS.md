@@ -52,6 +52,7 @@ To try changes by hand: `chrome://extensions` → Developer mode → *Load unpac
 | `src/styles/` | Plain CSS. `index.css` = popup, `options.css` = options + profiles. `normalize.css` (v8) and `font-awesome.min.css` (4.7) are vendored: don't edit. |
 | `src/images/`, `src/fonts/` | Icons, Font Awesome 4 webfont. |
 | `graphics/` | Store artwork (not shipped). |
+| `CHANGELOG.md` | Release history (see *Build and release*). |
 | `Makefile` | Release build: copies `src/` (`SRC`, `FILES`, `DIRS`) into `dist/`, minifies, zips. |
 | `scripts/check.mjs` | Static checks (see below). |
 | `tests/playwright.config.ts` | Playwright config. |
@@ -270,8 +271,13 @@ either.
 
 - `make` copies the `FILES`/`DIRS` listed in the `Makefile` from `src/` into `dist/`, minifies JS with uglify-js
   and CSS with sass (both local dev dependencies), and zips `dist/dist.zip`. `dist/` is gitignored.
-- To release, bump `version` in `src/manifest.json` and add an entry to the top of *What's new* in `README.md`,
-  in the existing format: `vX.Y.Z (Mon YYYY)` followed by bullets, with features marked `**New Feature**:`.
+- `CHANGELOG.md` follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Add user-visible changes to
+  `## [Unreleased]` as you make them, under `Added`, `Changed`, `Deprecated`, `Removed`, `Fixed` or `Security`;
+  tooling and test changes go under `Development`.
+- To release, bump `version` in `src/manifest.json`, rename `## [Unreleased]` in `CHANGELOG.md` to
+  `## [X.Y.Z] - YYYY-MM`, add a new empty `## [Unreleased]` above it, and update the compare links at the bottom.
+  Update the one-paragraph summary under *What's new* in `README.md` (the website links to that heading). Once
+  the release commit is on `master`, the maintainer tags it `vX.Y.Z` (lightweight tag, like the existing ones).
   Uploading to the Chrome Web Store is manual and done by the maintainer: never publish.
 
 ## Common changes

@@ -1,134 +1,132 @@
-## Extensity
+<p align="center">
+	<img src="src/images/icon128.png" width="96" height="96" alt="Extensity icon">
+</p>
 
-### Quickly enable/disable Google Chrome extensions
+<h1 align="center">Extensity</h1>
 
-Tired of having too many extensions in your toolbar? Try Extensity, the ultimate tool
-for lightning fast enabling and disabling all your extensions for Google Chrome.
-Just enable the extension when you want to use it, and disable when you want to
-get rid of it for a little while.
+<p align="center">
+	Quickly enable and disable Chrome extensions. Free and open source since 2011.
+</p>
 
-* Keep your browser lean and fast - disable extensions that you won't use right away.
-* Keep your toolbar clean.
-* Turn all extensions off (and back on) with a single click.
-* Quick switch between several extensions groups using the Profiles feature.
-* Allow your most important extensions to be always enabled.
-* Keep computers in sync with Chrome Cloud Storage support.
-* Ideal companion for extensions collectors.
+<p align="center">
+	<a href="https://chromewebstore.google.com/detail/extensity/jjmflmamggggndanpgfnpelongoepncg"><img alt="Chrome Web Store version" src="https://img.shields.io/chrome-web-store/v/jjmflmamggggndanpgfnpelongoepncg"></a>
+	<a href="https://chromewebstore.google.com/detail/extensity/jjmflmamggggndanpgfnpelongoepncg"><img alt="Chrome Web Store users" src="https://img.shields.io/chrome-web-store/users/jjmflmamggggndanpgfnpelongoepncg"></a>
+	<a href="https://github.com/sergiokas/Extensity/actions/workflows/test.yml"><img alt="Tests" src="https://github.com/sergiokas/Extensity/actions/workflows/test.yml/badge.svg"></a>
+	<a href="LICENSE.md"><img alt="License: BSD-2-Clause" src="https://img.shields.io/badge/license-BSD--2--Clause-blue"></a>
+</p>
 
-Extensity is open source software. Full source code at GitHub https://github.com/sergiokas/Extensity
+<p align="center">
+	<a href="https://chromewebstore.google.com/detail/extensity/jjmflmamggggndanpgfnpelongoepncg"><strong>Install from the Chrome Web Store</strong></a>
+	·
+	<a href="https://sergiokas.github.io/Extensity/">Website</a>
+	·
+	<a href="CHANGELOG.md">Changelog</a>
+	·
+	<a href="https://github.com/sergiokas/Extensity/issues">Report an issue</a>
+</p>
 
-Install it from the [Chrome Web Store](https://chromewebstore.google.com/detail/extensity/jjmflmamggggndanpgfnpelongoepncg).
+---
 
-Website: [https://sergiokas.github.io/Extensity/](https://sergiokas.github.io/Extensity/)
+Every extension you leave on uses memory, and many of them load into every page you open, even when you
+haven't used them in weeks. Extensity puts all your extensions in one list in the toolbar, so you can turn off
+the ones you don't need right now and turn them back on with a click when you do. Nothing gets uninstalled:
+an extension you turn back on keeps all its settings.
 
-### What's new:
+## Features
 
-v1.14.0 (Sep 2024)
-- **New Feature**: Dark Mode (based on system settings)
-- Migrated from CSSO to SASS
+- **One-click toggles.** Click any extension or app in the popup to turn it on or off.
+- **Master switch.** Turn every extension off at once. Flip it again and the ones that were on come back, and
+  only those.
+- **Profiles.** Save named groups of extensions, like *Work* or *Web dev*, and switch between them with a click.
+- **Always On.** Extensions you never want off, like a password manager, stay on whichever profile you pick.
+- **Favorites.** Keep the extensions you use most at the top of the list.
+- **Search.** Filter long lists as you type.
+- **Sync.** Options and profiles sync through your Chrome account to every computer you sign in to.
+- **Dark mode.** Follows your system's light or dark setting.
+- **Apps.** Launch apps from the same popup.
 
-v1.13.0 (Aug 2024)
-- **New Feature**: Added "Favorite Extensions" list.
+## Installation
 
-v1.12.0 (July 2024)
-- Migrated to Chrome Manifest v3
+Install Extensity from the
+[Chrome Web Store](https://chromewebstore.google.com/detail/extensity/jjmflmamggggndanpgfnpelongoepncg). It also
+works in other Chromium-based browsers that can install from the Chrome Web Store, such as Microsoft Edge and
+Brave.
 
-v1.11.0 (Sep 2020)
-- **New Feature**: Added "Always On" profile
+> [!WARNING]
+> The Chrome Web Store is the only place Extensity is published. Listings called Extensity in the Firefox and
+> Microsoft Edge stores, and editions such as "Extensity Plus", were not made by this project. Some of them ask
+> for permissions Extensity doesn't need. See the [known unofficial copies](https://sergiokas.github.io/Extensity/unofficial.html).
 
-v1.10.0 (Jan 2019)
-- Save Profiles locally when the amount of data exceeds Google's quota.
+## Usage
 
-v1.9.0 (Sep 2018)
-- Removed `chrome.tabs` API dependency
+1. Chrome puts new extensions in the puzzle piece menu. Open it and pin Extensity so it stays in the toolbar.
+2. Click the Extensity icon and click any extension to turn it off or on.
+3. Use the switch at the top of the popup to turn everything off, and again to bring it back.
+4. Create profiles from the person icon in the popup, and choose what the popup shows from the gear icon.
 
-v1.8.0 (Ago 2018)
-- Removed jQuery dependency
-- Updated build system
+Extensions installed by an administrator, which is common on school and work Chromebooks, can't be turned off
+by other extensions, Extensity included.
 
-v1.7.0 (Ago 2018)
-- Added icon for developer extensions
+## Privacy and permissions
 
-v1.6.0 (Jul 2018)
-- **New Feature**: Added extension/app icon to access the options page
+Extensity has no servers, no analytics, no ads and no accounts. Nothing leaves your browser apart from your
+settings, which sync through your own Chrome account. It asks for two permissions:
 
-v1.5.0 (Jun 2018)
-- Added visual indication of the currently active profile
+| Permission | Used to |
+| --- | --- |
+| `management` | List your extensions and apps, turn them on and off, and launch apps |
+| `storage` | Save your options and profiles |
 
-v1.4.0 (Jan 2018)
-- **New Feature**: Sync between computers through Chrome Storage
+## What's new
 
-v1.3.1 (Nov 2017)
-- Changed profiles icon, minor visual changes
+The latest release, 1.14.0, added dark mode. The next release, still in progress, brings redesigned popup,
+options and profiles pages, updated libraries and more reliable app launching outside ChromeOS. See the [changelog](CHANGELOG.md) for the full release history.
 
-v1.3.0 (Feb 2017)
-- **New Feature**: Search box for extensions and apps
-- Temporary workaround for [Chromium bug](https://bugs.chromium.org/p/chromium/issues/detail?id=307912)
+## Development
 
-v1.2.4 (Sept 2016)
-- Added option to show enabled Extensions first
+Extensity is a Manifest V3 extension written in plain ES5 JavaScript with
+[Knockout](https://knockoutjs.com/). There is no bundler: [`src/`](src/) is the unpacked extension. Node.js
+(20.11 or later) is only needed for tests and release builds.
 
-v1.2.3 (May 2016)
-- Updated compatibility for ChromeOS
+```sh
+git clone https://github.com/sergiokas/Extensity.git
+cd Extensity
+npm run setup   # install dependencies and Playwright's Chromium
+npm run check   # static checks
+npm test        # end-to-end tests in headless Chromium
+npm run build   # minified build in dist/ and dist/dist.zip
+```
 
-v1.2.2 (Apr 2016)
-- Updated toggle switch style
+To try your changes, open `chrome://extensions`, turn on *Developer mode*, click *Load unpacked* and select the
+`src/` folder.
 
-v1.2.1 (Apr 2016)
-- Backwards compatibility for toggle switch
-- Small text fixes
+- [BUILD.md](BUILD.md) covers building and testing.
+- [AGENTS.md](AGENTS.md) describes the code layout, conventions, the storage model and the test setup. Read it
+  before making changes.
 
-v1.2.0 (Apr 2016)
-- **New Feature**: Profiles! Our top-most requested feature is here. Quick switch between groups of extensions with a single click.
-- Major overhaul of the engine
-- New retina icons
-- Minor style changes
+## Contributing
 
-v1.1.11 (Jun 2015)
-- **New Feature**: turn all enabled extensions off, then turn them back on
-- Style changes
-- New icons
+Bug reports, ideas and pull requests are welcome in the
+[issue tracker](https://github.com/sergiokas/Extensity/issues).
 
-v1.1.10 (Feb 2015)
-- More performance improvements
-- Fixed Chrome's extensions page link
+When you send a pull request:
 
-v0.1.9 (Jan 2015)
-- Added option to show apps first
+- Keep it focused on one change, and follow the conventions in [AGENTS.md](AGENTS.md). Many users run older
+  Chrome versions on managed Chromebooks, so new browser features need care.
+- Make sure `npm run check` and `npm test` pass, and add tests for new behavior.
+- Add a line to the *Unreleased* section of [CHANGELOG.md](CHANGELOG.md) for anything users will notice.
 
-v0.1.8 (Dec 2014)
-- Updated to flat icons
-- Updated library versions
-- Code cleanup
-- Cosmetic fixes (e.g. extensions with very long names)
-- Updated license
+Extensity stores people's profiles and settings, so changes to how it reads or writes `chrome.storage` get extra
+review.
 
-v0.1.7 (Jul 2013)
-- Excluding Chrome themes from the list
+## Support
 
-v0.1.6 (Jul 2012)
-- Added separate page initializer files
-- Added underscore.js and underscore.string
-- Removed deprecated jQuery templates dependency
-- Added some performance improvements
-- Added support for Chrome Extensions v2 manifest
+Extensity is free, with no paid version. If you find it useful, you can help by
+[leaving a review](https://chromewebstore.google.com/detail/extensity/jjmflmamggggndanpgfnpelongoepncg/reviews),
+reporting bugs, or [donating](https://sergiokas.github.io/Extensity/#support).
 
-v0.1.5 (Mar 2012)
-- Updated font styles
+## License
 
-v0.1.4 (Mar 2012)
-- Updated styles
-- Added makefile for extension distribution
-- Fixed Twitter share link
+Extensity is released under the [BSD 2-Clause License](LICENSE.md).
 
-v0.1.3 (Jun 2011)
-- Added share and rate icons
-
-v0.1.2 (Jun 2011)
-- Added header with link to chrome://extensions/ and Extensity options
-- Added section headers for grouping Apps and Extensions
-- Added ability to launch apps (as disabling them didn't make any real sense)
-- Added options page to configure grouping and header display
-
-v0.1.1 (May 2011)
-- Fixed scrollbar for really long extension lists
+Not affiliated with Google. Chrome is a trademark of Google LLC.
