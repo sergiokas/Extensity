@@ -7,6 +7,11 @@ as `vX.Y.Z`. Dates give the month of the release. Older releases have only the m
 
 ## [Unreleased]
 
+### Development
+
+- Added `.github/FUNDING.yml`, so the repository shows a *Sponsor* button that links to Ko-fi and the support
+  page.
+
 ## [1.15.0] - 2026-12
 
 ### Added
