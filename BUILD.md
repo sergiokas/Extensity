@@ -31,4 +31,5 @@ npm run test:headed  # same, with visible browser windows
 npm run test:dist    # build, then run the tests against dist/
 ```
 
-See [AGENTS.md](AGENTS.md) for details on the test setup and project conventions.
+See [AGENTS.md](AGENTS.md) for details on the test setup and project conventions, and its *Releasing* section
+for the release checklist.
