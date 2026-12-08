@@ -20,6 +20,23 @@
 		<a href="/profiles.html" class="selected">Profiles</a>
 	</nav>
 </header>
+<div id="messages" style="display: none" data-sbind="visible: anyMessage">
+	<!-- Errors (red, fa-times-circle): something failed. Warnings (yellow, fa-warning): it works, with a catch. -->
+	<div class="alert error" id="load-error" role="alert" data-sbind="visible: loadFailed">
+		<p><i class="fa fa-times-circle"></i> <strong data-sbind="text: loadErrorTitle"></strong> <span data-sbind="text: loadErrorDetail"></span></p>
+		<p><strong>Saving now replaces your stored profiles</strong> with the ones on this page. Whatever couldn't be loaded will be lost.</p>
+		<p class="action"><button id="retry" data-sbind="click: retry"><i class="fa fa-refresh"></i> Try again</button></p>
+	</div>
+	<div class="alert error" id="save-error" role="alert" data-sbind="visible: saveError">
+		<p><i class="fa fa-times-circle"></i> <strong>Your profiles couldn't be saved.</strong> <span data-sbind="text: saveErrorDetail"></span></p>
+	</div>
+	<div class="alert warning" id="synced-copy" data-sbind="visible: showingSyncedCopy">
+		<p><i class="fa fa-warning"></i> <strong>The profiles saved in this browser are missing.</strong> These are the ones last synced with your Google account, which may be older.</p>
+	</div>
+	<div class="alert warning" id="quota-note" data-sbind="visible: showQuotaNote">
+		<p><i class="fa fa-warning"></i> <strong>Your profiles are saved only in this browser.</strong> You have too many extensions or profiles to sync with your Google account.</p>
+	</div>
+</div>
 <div id="content">
 	<main id="profiles" class="card">
 		<div class="sidebar">
@@ -45,13 +62,10 @@
 			</ul>
 			<p class="note">No changes will be applied until you click on the "Save" button.</p>
 			<div class="actions">
-				<button id="save" data-sbind="click: save">Save</button>
+				<button id="save" data-sbind="click: save, enable: profiles.canSave">Save</button>
 				<a href="#" id="close" data-sbind="click: close">Close</a>
 				<span id="save-result" class="hidden"><i class="fa fa-check"></i> Saved!</span>
 			</div>
-			<p class="quota-error" data-sbind="visible: profiles.localProfiles">
-				<i class="fa fa-warning"></i> You have too many Extensions or Profiles to sync with Google. <b>Your Profiles are still saved, but only for this browser</b>.
-			</p>
 		</div>
 
 		<div class="extensions" data-sbind="if: editable">

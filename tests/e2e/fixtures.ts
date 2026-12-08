@@ -38,6 +38,61 @@ export const THEME_NAME = 'Fixture Theme';
 type ExtensionPage = 'index.html' | 'options.html' | 'profiles.html';
 type StorageArea = 'sync' | 'local';
 
+/**
+ * A chrome.storage call to make fail: `get` of `key`, or a `set` that writes `key`. With `hang`, the call is
+ * never answered instead. With `times`, only the first `times` matching calls fail; later ones work.
+ */
+export type FailingStorageCall = {
+  area: StorageArea;
+  method: 'get' | 'set';
+  key: string;
+  hang?: boolean;
+  times?: number;
+};
+
+/**
+ * Make the page's callback-style chrome.storage calls listed in `calls` fail the way Chrome reports it:
+ * `chrome.runtime.lastError` is set during the callback, which gets no result. Nothing is read or written.
+ * Promise-style calls (the helpers' own) are left alone. Must run before the page loads.
+ */
+export async function failStorageCalls(page: Page, calls: FailingStorageCall[]): Promise<void> {
+  await page.addInitScript((failing) => {
+    const remaining = failing.map((c) => c.times ?? Infinity);
+    const find = (area: string, method: string, keys: unknown) => {
+      const i = failing.findIndex((c, j) => remaining[j] > 0 && c.area === area && c.method === method &&
+        (method === 'get' ? keys === c.key : !!keys && typeof keys === 'object' && c.key in keys));
+      if (i === -1) return undefined;
+      remaining[i]--;
+      return failing[i];
+    };
+
+    for (const area of ['sync', 'local']) {
+      const storage = chrome.storage[area];
+      for (const method of ['get', 'set']) {
+        const original = storage[method].bind(storage);
+        storage[method] = (keys: unknown, callback?: (result?: unknown) => void) => {
+          const call = typeof callback === 'function' && find(area, method, keys);
+          if (!call) return original(keys, callback);
+          if (call.hang) return;
+          setTimeout(() => {
+            const descriptor = Object.getOwnPropertyDescriptor(chrome.runtime, 'lastError');
+            Object.defineProperty(chrome.runtime, 'lastError', {
+              configurable: true,
+              get: () => ({ message: `simulated ${area}.${method} failure` }),
+            });
+            try {
+              callback();
+            } finally {
+              if (descriptor) Object.defineProperty(chrome.runtime, 'lastError', descriptor);
+              else delete chrome.runtime.lastError;
+            }
+          });
+        };
+      }
+    }
+  }, calls);
+}
+
 /** Helpers bound to one test's browser context. */
 export class Extensity {
   constructor(
@@ -54,17 +109,21 @@ export class Extensity {
     return `chrome-extension://${this.id}/${file}`;
   }
 
-  /** Open an Extensity page in a new tab and wait until it is ready for interaction (see waitForPageReady). */
-  async open(file: ExtensionPage): Promise<Page> {
+  /**
+   * Open an Extensity page in a new tab and wait until it is ready for interaction (see waitForPageReady).
+   * `failing` makes some of the page's chrome.storage calls fail (see failStorageCalls).
+   */
+  async open(file: ExtensionPage, failing: FailingStorageCall[] = []): Promise<Page> {
     const page = await this.context.newPage();
+    if (failing.length) await failStorageCalls(page, failing);
     await page.goto(this.url(file));
     await waitForPageReady(page);
     return page;
   }
 
-  openPopup() { return this.open('index.html'); }
-  openOptions() { return this.open('options.html'); }
-  openProfiles() { return this.open('profiles.html'); }
+  openPopup(failing?: FailingStorageCall[]) { return this.open('index.html', failing); }
+  openOptions(failing?: FailingStorageCall[]) { return this.open('options.html', failing); }
+  openProfiles(failing?: FailingStorageCall[]) { return this.open('profiles.html', failing); }
 
   /** Write chrome.storage values before opening a page (e.g. options, profiles). */
   async seed(values: Partial<Record<StorageArea, Record<string, unknown>>>): Promise<void> {
@@ -125,6 +184,8 @@ export class Extensity {
 export async function waitForPageReady(page: Page): Promise<void> {
   await page.waitForFunction(() => !!window.vm); // set right after the view model issued its reads
   await waitForStorageLoaded(page);
+  // Profiles can take a third round of reads (the synced copy, when this browser's is missing).
+  await page.waitForFunction(() => !window.vm.profiles || window.vm.profiles.state() !== 'loading');
   await page.waitForFunction((n) => {
     const exts = window.vm.exts; // popup and profiles page; options page has none
     return !exts || exts.extensions().length >= n;

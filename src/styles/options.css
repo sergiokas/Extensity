@@ -17,6 +17,8 @@
 		--help-text: #fff;
 		--error-bg: #5a2424;
 		--error-border: #ff8a8a;
+		--warning-bg: #4a3d14;
+		--warning-border: #e0b84a;
 		--star: #ffa726;
 	}
 }
@@ -39,6 +41,8 @@
 		--help-text: #2b2000;
 		--error-bg: #fee;
 		--error-border: #c00;
+		--warning-bg: #fff6d9;
+		--warning-border: #a86a00;
 		--star: #d97400;
 	}
 }
@@ -91,6 +95,15 @@ button:hover {
 	background-color: var(--accent-hover);
 }
 
+button:disabled {
+	cursor: default;
+	opacity: .5;
+}
+
+button:disabled:hover {
+	background-color: var(--accent);
+}
+
 /* Header */
 #header {
 	display: flex;
@@ -130,6 +143,57 @@ button:hover {
 #header #menu a.selected {
 	background-color: var(--accent);
 	color: #fff;
+}
+
+/*
+ * Messages: full-width alerts between the header and the content, one column each: icon and bold title
+ * leading the first line, then the detail, then any action button. Red .error: something failed.
+ * Yellow .warning: it works, with a catch.
+ */
+#messages .alert {
+	margin-bottom: 12px;
+	border: 1px solid;
+	border-radius: 10px;
+	padding: 12px 16px;
+}
+
+#messages .alert.error {
+	border-color: var(--error-border);
+	background-color: var(--error-bg);
+}
+
+#messages .alert.warning {
+	border-color: var(--warning-border);
+	background-color: var(--warning-bg);
+}
+
+#messages .alert p {
+	margin: 0;
+}
+
+#messages .alert p + p {
+	margin-top: 6px;
+}
+
+#messages .alert p.action {
+	margin-top: 12px;
+}
+
+#messages .alert .fa-times-circle, #messages .alert .fa-warning {
+	margin-right: 4px;
+	font-size: 15px;
+}
+
+#messages .alert.error .fa-times-circle {
+	color: var(--error-border);
+}
+
+#messages .alert.warning .fa-warning {
+	color: var(--warning-border);
+}
+
+#messages {
+	padding-bottom: 8px; /* with the last alert's margin, the same 20px gap as below the header */
 }
 
 /* Layout: main card, with help boxes at the side (below on narrow windows) */
@@ -383,15 +447,6 @@ button:hover {
 	padding-top: 12px;
 	font-size: 12px;
 	color: var(--muted);
-}
-
-#profiles .sidebar .quota-error {
-	margin: 12px 0 0;
-	border: 1px solid var(--error-border);
-	border-radius: 6px;
-	padding: 8px;
-	font-size: 12px;
-	background-color: var(--error-bg);
 }
 
 #profiles .extensions {

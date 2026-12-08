@@ -1,5 +1,5 @@
 import type { Page } from '@playwright/test';
-import { test, expect, popup, waitForPageReady, FIXTURES, type FixtureKey } from './fixtures';
+import { test, expect, popup, failStorageCalls, waitForPageReady, FIXTURES, type FixtureKey } from './fixtures';
 
 const sidebar = {
   reserved: (page: Page, name: 'Always On' | 'Favorites') => page.locator('ul.items').first().locator('li', { hasText: name }),
@@ -112,13 +112,14 @@ test.describe('profiles page', () => {
 
   test('falls back to local storage when profiles exceed the sync quota', async ({ extensity }) => {
     const page = await extensity.openProfiles();
-    await expect(page.locator('p.quota-error')).toBeHidden();
+    await expect(page.locator('#quota-note')).toBeHidden();
 
     const hugeName = 'Huge ' + 'x'.repeat(9000); // > chrome.storage.sync QUOTA_BYTES_PER_ITEM (8192)
     await createProfile(page, hugeName);
     await page.locator('#save').click();
 
-    await expect(page.locator('p.quota-error')).toBeVisible();
+    await expect(page.locator('#quota-note')).toBeVisible();
+    await expect(page.locator('#quota-note')).toHaveClass(/\bwarning\b/); // saved, just not synced
     expect(Object.keys((await extensity.storage('local')).profiles)).toEqual([hugeName]);
     const sync = await extensity.storage('sync');
     expect(sync.localProfiles).toBe(true);
@@ -146,7 +147,7 @@ test.describe('profiles page', () => {
     const profiles = { Work: [ids.alpha] };
     await extensity.seed({ sync: { localProfiles: true, profiles: { Old: [ids.bravo] } }, local: { profiles } });
     const page = await extensity.openProfiles();
-    await expect(page.locator('p.quota-error')).toBeVisible();
+    await expect(page.locator('#quota-note')).toBeVisible();
     await expect(sidebar.profiles(page)).toHaveText(['Work']); // the stale sync copy is not read
 
     await page.locator('#save').click();
@@ -155,7 +156,7 @@ test.describe('profiles page', () => {
     const sync = await extensity.storage('sync');
     expect(sync.profiles).toEqual(profiles);
     expect(sync.localProfiles).toBe(false);
-    await expect(page.locator('p.quota-error')).toBeHidden();
+    await expect(page.locator('#quota-note')).toBeHidden();
     expect((await extensity.storage('local')).profiles).toEqual(profiles); // older local copy is left alone
   });
 
@@ -226,5 +227,196 @@ test.describe('profiles page', () => {
     const pop = await extensity.openPopup();
     await popup.profiles(pop).filter({ hasText: 'Work' }).click();
     await expect.poll(() => extensity.enabledState()).toEqual({ alpha: false, bravo: true, charlie: false });
+  });
+});
+
+test.describe('profiles page: storage safety', () => {
+  const loadError = (page: Page) => page.locator('#load-error');
+  const syncedCopyWarning = (page: Page) => page.locator('#synced-copy');
+
+  /** Click Save and answer the "replace stored profiles?" confirmation. */
+  async function saveAnswering(page: Page, accept: boolean) {
+    let message = '';
+    page.once('dialog', (d) => {
+      message = d.message();
+      void (accept ? d.accept() : d.dismiss());
+    });
+    await page.locator('#save').click();
+    expect(message).toContain('Saving will replace them');
+  }
+
+  /** Call the model's save() directly, without the page's confirmation; resolves to its error, if any. */
+  const modelSave = (page: Page) =>
+    page.evaluate(() => new Promise<{ reason: string } | null>((resolve) => window.vm.profiles.save(resolve)));
+
+  for (const key of ['localProfiles', 'profiles']) {
+    test(`a failed read of "${key}" is explained, and Save asks before replacing anything`, async ({ extensity }) => {
+      const ids = await extensity.ids();
+      await extensity.seed({ sync: { profiles: { Work: [ids.alpha] } } });
+      const before = await extensity.storage('sync');
+      const page = await extensity.openProfiles([{ area: 'sync', method: 'get', key }]);
+
+      await expect(loadError(page)).toContainText("Your profiles couldn't be loaded.");
+      await expect(loadError(page)).toHaveClass(/\berror\b/); // red: a failure
+      await expect(loadError(page)).toContainText('simulated sync.get failure');
+      await expect(loadError(page)).toContainText('Saving now replaces your stored profiles');
+      await expect(sidebar.profiles(page)).toHaveCount(0);
+
+      // Full width of the content, right below the header and above the profiles card.
+      const alert = (await loadError(page).boundingBox())!;
+      const card = (await page.locator('#profiles').boundingBox())!;
+      const aside = (await page.locator('#content aside').boundingBox())!;
+      expect(alert.x).toBeCloseTo(card.x, 0);
+      expect(alert.x + alert.width).toBeCloseTo(aside.x + aside.width, 0);
+      expect(alert.y + alert.height).toBeLessThan(card.y);
+      // One column: Try again sits below the text, not beside it.
+      const text = (await loadError(page).locator('p').nth(1).boundingBox())!;
+      const retry = (await page.locator('#retry').boundingBox())!;
+      expect(retry.y).toBeGreaterThan(text.y + text.height);
+
+      await createProfile(page, 'New');
+      await saveAnswering(page, false);
+      expect(await modelSave(page)).toEqual({ reason: 'notLoaded' }); // the model needs an explicit overwrite
+      expect(await extensity.storage('sync')).toEqual(before);
+    });
+  }
+
+  test('Try again reloads the profiles after a failed read', async ({ extensity }) => {
+    const ids = await extensity.ids();
+    await extensity.seed({ sync: { profiles: { Work: [ids.alpha] } } });
+    const page = await extensity.openProfiles([{ area: 'sync', method: 'get', key: 'profiles', times: 1 }]);
+    await expect(loadError(page)).toBeVisible();
+    await createProfile(page, 'Unsaved');
+
+    await page.locator('#retry').click();
+
+    await expect(page.locator('#messages')).toBeHidden(); // no empty gap left above the content
+    await expect(sidebar.profiles(page)).toHaveText(['Work']); // what is stored; the unsaved profile is dropped
+    await expect(page.locator('.extensions input[type=checkbox]')).toHaveCount(0); // nothing selected
+    expect((await extensity.storage('sync')).profiles).toEqual({ Work: [ids.alpha] });
+  });
+
+  test('Try again shows the error again if the read still fails', async ({ extensity }) => {
+    const page = await extensity.openProfiles([{ area: 'sync', method: 'get', key: 'profiles' }]);
+    await expect(loadError(page)).toBeVisible();
+    await page.locator('#retry').click();
+    await expect.poll(() => page.evaluate(() => window.vm.profiles.state())).toBe('failed');
+    await expect(loadError(page)).toBeVisible();
+  });
+
+  test('confirming Save after a failed read replaces the stored profiles', async ({ extensity }) => {
+    const ids = await extensity.ids();
+    await extensity.seed({ sync: { profiles: { Work: [ids.alpha] } } });
+    const page = await extensity.openProfiles([{ area: 'sync', method: 'get', key: 'profiles' }]);
+    await createProfile(page, 'New');
+
+    await saveAnswering(page, true);
+
+    await expect(page.locator('#save-result')).toHaveClass('visible');
+    await expect(loadError(page)).toBeHidden();
+    expect(Object.keys((await extensity.storage('sync')).profiles)).toEqual(['New']);
+  });
+
+  test('a failed read of the local copy is a load error, not a missing copy', async ({ extensity }) => {
+    const ids = await extensity.ids();
+    await extensity.seed({
+      sync: { localProfiles: true, profiles: { Old: [ids.bravo] } },
+      local: { profiles: { Work: [ids.alpha] } },
+    });
+    const page = await extensity.openProfiles([{ area: 'local', method: 'get', key: 'profiles' }]);
+
+    await expect(loadError(page)).toContainText('simulated local.get failure');
+    await expect(syncedCopyWarning(page)).toBeHidden();
+    await saveAnswering(page, false);
+    expect((await extensity.storage('local')).profiles).toEqual({ Work: [ids.alpha] });
+    expect((await extensity.storage('sync')).profiles).toEqual({ Old: [ids.bravo] });
+  });
+
+  for (const [what, stored] of [
+    ['a string', 'garbage'],
+    ['an array', ['Work']],
+    ['a profile that is not a list', { Work: 'abc' }],
+    ['null', null],
+  ] as const) {
+    test(`stored profiles that are ${what} are reported as damaged and replaced only if confirmed`, async ({ extensity }) => {
+      await extensity.seed({ sync: { profiles: stored } });
+      const page = await extensity.openProfiles();
+      await expect(loadError(page)).toContainText('Your saved profiles are damaged.');
+      await createProfile(page, 'Fresh');
+
+      await saveAnswering(page, false);
+      expect((await extensity.storage('sync')).profiles).toEqual(stored);
+
+      await saveAnswering(page, true);
+      await expect(loadError(page)).toBeHidden();
+      expect(Object.keys((await extensity.storage('sync')).profiles)).toEqual(['Fresh']);
+    });
+  }
+
+  test('Save stays off until the profiles have loaded', async ({ extensity, context }) => {
+    const ids = await extensity.ids();
+    await extensity.seed({ sync: { profiles: { Work: [ids.alpha] } } });
+    const page = await context.newPage();
+    await failStorageCalls(page, [{ area: 'sync', method: 'get', key: 'profiles', hang: true }]);
+    await page.goto(extensity.url('profiles.html'));
+    await page.waitForFunction(() => !!window.vm);
+
+    await expect(page.locator('#save')).toBeDisabled();
+    expect(await page.evaluate(() => window.vm.profiles.state())).toBe('loading');
+    await page.evaluate(() => window.vm.save()); // no confirmation to bypass: still refused
+    await expect(page.locator('#save-error', { hasText: 'still loading' })).toBeVisible();
+    expect((await extensity.storage('sync')).profiles).toEqual({ Work: [ids.alpha] });
+  });
+
+  test('when the profiles saved in this browser are missing, shows the synced copy with a warning', async ({ extensity }) => {
+    const ids = await extensity.ids();
+    // localProfiles synced from another computer, or local storage wiped by a reinstall: no local copy here.
+    await extensity.seed({ sync: { localProfiles: true, profiles: { Old: [ids.bravo] } } });
+    const page = await extensity.openProfiles();
+
+    await expect(syncedCopyWarning(page)).toBeVisible();
+    await expect(syncedCopyWarning(page)).toHaveClass(/\bwarning\b/); // yellow: works, with a catch
+    await expect(page.locator('#quota-note')).toBeHidden(); // "saved only for this browser" isn't true here
+    await expect(sidebar.profiles(page)).toHaveText(['Old']);
+    await expect(page.locator('#save')).toBeEnabled();
+
+    // Saving stores what the page shows (in sync, where it fits) and clears the warning.
+    await createProfile(page, 'New');
+    await page.locator('#save').click();
+    await expect(page.locator('#save-result')).toHaveClass('visible');
+    await expect(syncedCopyWarning(page)).toBeHidden();
+    const sync = await extensity.storage('sync');
+    expect(Object.keys(sync.profiles).sort()).toEqual(['New', 'Old']);
+    expect(sync.localProfiles).toBe(false);
+  });
+
+  test('an empty local copy is an empty list, not a missing one', async ({ extensity }) => {
+    const ids = await extensity.ids();
+    await extensity.seed({ sync: { localProfiles: true, profiles: { Old: [ids.bravo] } }, local: { profiles: {} } });
+    const page = await extensity.openProfiles();
+
+    await expect(syncedCopyWarning(page)).toBeHidden();
+    await expect(page.locator('#quota-note')).toBeVisible();
+    await expect(sidebar.profiles(page)).toHaveCount(0);
+  });
+
+  test('a save that fails in both sync and local storage says so and changes nothing', async ({ extensity }) => {
+    const ids = await extensity.ids();
+    await extensity.seed({ sync: { profiles: { Work: [ids.alpha] } } });
+    const before = { sync: await extensity.storage('sync'), local: await extensity.storage('local') };
+    const page = await extensity.openProfiles([
+      { area: 'sync', method: 'set', key: 'profiles' },
+      { area: 'local', method: 'set', key: 'profiles' },
+    ]);
+
+    await createProfile(page, 'New');
+    await page.locator('#save').click();
+
+    await expect(page.locator('#save-error', { hasText: "Your profiles couldn't be saved." })).toBeVisible();
+    await expect(page.locator('#save-error')).toHaveClass(/\berror\b/);
+    await expect(page.locator('#save-result')).not.toHaveClass('visible');
+    await expect(page.locator('#quota-note')).toBeHidden(); // localProfiles still points to the sync copy
+    expect(await extensity.storage('sync')).toEqual(before.sync);
+    expect(await extensity.storage('local')).toEqual(before.local);
   });
 });
