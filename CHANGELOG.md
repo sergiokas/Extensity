@@ -7,6 +7,8 @@ as `vX.Y.Z`. Dates give the month of the release. Older releases have only the m
 
 ## [Unreleased]
 
+## [1.15.0] - 2026-12
+
 ### Added
 
 - The profiles page says when your profiles couldn't be loaded, or are damaged, instead of showing an empty
@@ -291,7 +293,8 @@ as `vX.Y.Z`. Dates give the month of the release. Older releases have only the m
 
 - Scrollbar for very long extension lists.
 
-[Unreleased]: https://github.com/sergiokas/Extensity/compare/v1.14.0...HEAD
+[Unreleased]: https://github.com/sergiokas/Extensity/compare/v1.15.0...HEAD
+[1.15.0]: https://github.com/sergiokas/Extensity/compare/v1.14.0...v1.15.0
 [1.14.0]: https://github.com/sergiokas/Extensity/compare/v1.13.0...v1.14.0
 [1.13.0]: https://github.com/sergiokas/Extensity/compare/v1.12.0...v1.13.0
 [1.12.0]: https://github.com/sergiokas/Extensity/compare/v1.11.0...v1.12.0
