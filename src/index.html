@@ -17,13 +17,18 @@
 <!-- ko if: opts.showHeader -->
 <header id="header">
 	<a id="title" href="https://chromewebstore.google.com/detail/extensity/jjmflmamggggndanpgfnpelongoepncg" target="_blank"><img src="images/icon48.png" width="16" height="16" alt="" />Extensity</a>
-	<a class="page" href="https://chromewebstore.google.com/detail/extensity/jjmflmamggggndanpgfnpelongoepncg/reviews" target="_blank" title="Rate Extensity. Thanks!"><i class="fa fa-star"></i></a>
-	<a class="page" href="https://x.com/intent/tweet?url=https%3A%2F%2Fchromewebstore.google.com%2Fdetail%2Fextensity%2Fjjmflmamggggndanpgfnpelongoepncg&amp;text=Keep%20control%20of%20your%20Chrome%20extensions%20with%20Extensity.%20Quickly%20enable/disable%20any%20extension!" target="_blank" title="Share Extensity on X. Thanks!"><svg viewBox="0 0 24 24" width="12" height="12"><path d="M18.901 1.153h3.68l-8.04 9.19L24 22.846h-7.406l-5.8-7.584-6.638 7.584H.474l8.6-9.83L0 1.154h7.594l5.243 6.932ZM17.61 20.644h2.039L6.486 3.24H4.298Z" /></svg></a>
+	<a class="page" id="support" href="#" title="Support Extensity" aria-controls="support-bar" data-sbind="click: support.toggle, css: {open: support.open}, attr: {'aria-expanded': support.expanded}"><i class="fa fa-heart"></i></a>
 	<a class="page tools" id="chrome-extensions" href="chrome://extensions" target="_blank" title="Chrome Extensions" data-sbind="click: openChromeExtensions"><i class="fa fa-puzzle-piece"></i></a>
 	<a class="page" href="profiles.html" target="_blank" title="Profiles"><i class="fa fa-user-circle-o"></i></a>
 	<a class="page" href="options.html" target="_blank" title="Extensity options"><i class="fa fa-cog"></i></a>
 	<a class="switch" href="#" title="Switch enabled extensions off. Click again to switch back on." data-sbind="click: switch.flip"><i class="fa" data-sbind="css: switch.toggleStyle"></i></a>
 </header>
+<div id="support-bar" data-sbind="css: {open: support.open}">
+	<a href="https://x.com/intent/tweet?url=https%3A%2F%2Fchromewebstore.google.com%2Fdetail%2Fextensity%2Fjjmflmamggggndanpgfnpelongoepncg&amp;text=Keep%20control%20of%20your%20Chrome%20extensions%20with%20Extensity.%20Quickly%20enable/disable%20any%20extension!" target="_blank" title="Share Extensity on X" data-sbind="click: support.follow"><svg viewBox="0 0 24 24" width="12" height="12" aria-hidden="true"><path d="M18.901 1.153h3.68l-8.04 9.19L24 22.846h-7.406l-5.8-7.584-6.638 7.584H.474l8.6-9.83L0 1.154h7.594l5.243 6.932ZM17.61 20.644h2.039L6.486 3.24H4.298Z" /></svg>Share</a>
+	<a href="https://chromewebstore.google.com/detail/extensity/jjmflmamggggndanpgfnpelongoepncg/reviews" target="_blank" title="Rate Extensity on the Chrome Web Store" data-sbind="click: support.follow"><i class="fa fa-star"></i>Rate</a>
+	<a href="https://ko-fi.com/sergiokas" target="_blank" title="Leave a tip on Ko-fi" data-sbind="click: support.follow"><i class="fa fa-coffee"></i>Leave a tip</a>
+	<a class="close" href="#" title="Close" data-sbind="click: support.toggle"><i class="fa fa-times"></i></a>
+</div>
 <!-- /ko -->
 
 <!-- ko if: opts.searchBox -->

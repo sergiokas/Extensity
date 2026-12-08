@@ -45,6 +45,28 @@ document.addEventListener("DOMContentLoaded", function() {
     };
   };
 
+  // Heart in the header: opens a bar under it to share, rate or tip. Closes on a second click, its
+  // own close button, or once one of its links is followed.
+  var SupportViewModel = function() {
+    var self = this;
+
+    self.open = ko.observable(false);
+
+    self.expanded = ko.pureComputed(function() {
+      return self.open() ? 'true' : 'false';
+    });
+
+    self.toggle = function() {
+      self.open(!self.open());
+    };
+
+    // Lets the link open its page in a new tab.
+    self.follow = function() {
+      self.open(false);
+      return true;
+    };
+  };
+
   var ExtensityViewModel = function() {
     var self = this;
 
@@ -53,6 +75,7 @@ document.addEventListener("DOMContentLoaded", function() {
     self.opts = new OptionsCollection();
     self.switch = new SwitchViewModel(self.exts, self.profiles, self.opts);
     self.search = new SearchViewModel();
+    self.support = new SupportViewModel();
     self.activeProfile = ko.observable().extend({persistable: "activeProfile"});
 
     // Stays false until the platform is known, so apps that can't run are never shown.

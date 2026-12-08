@@ -381,3 +381,46 @@ test.describe('popup: apps', () => {
     expect(await calls(page)).toEqual(['launchApp packaged', 'close']);
   });
 });
+
+test.describe('popup: support bar', () => {
+  const heart = (page: Page) => page.locator('#header a#support');
+  const bar = (page: Page) => page.locator('#support-bar');
+
+  test('the heart opens a bar to share, rate and tip, and closes it again', async ({ extensity }) => {
+    const page = await extensity.openPopup();
+    await expect(bar(page)).toBeHidden();
+    await expect(heart(page)).toHaveAttribute('aria-expanded', 'false');
+
+    await heart(page).click();
+    await expect(bar(page)).toBeVisible();
+    await expect(heart(page)).toHaveAttribute('aria-expanded', 'true');
+    const links = bar(page).locator('a:not(.close)');
+    await expect(links).toHaveText(['Share', 'Rate', 'Leave a tip']);
+    await expect(links.nth(0)).toHaveAttribute('href', /^https:\/\/x\.com\/intent\/tweet\?/);
+    await expect(links.nth(1)).toHaveAttribute('href', /chromewebstore\.google\.com\/.*\/reviews$/);
+    await expect(links.nth(2)).toHaveAttribute('href', 'https://ko-fi.com/sergiokas');
+
+    await heart(page).click();
+    await expect(bar(page)).toBeHidden();
+  });
+
+  test('the close button hides the bar', async ({ extensity }) => {
+    const page = await extensity.openPopup();
+    await heart(page).click();
+    await bar(page).locator('a.close').click();
+    await expect(bar(page)).toBeHidden();
+  });
+
+  test('closes after following a link, which opens in a new tab', async ({ extensity }) => {
+    const page = await extensity.openPopup();
+    // Answered locally, so the test doesn't reach Ko-fi.
+    await extensity.context.route('https://ko-fi.com/**', (route) => route.fulfill({ body: '' }));
+    await heart(page).click();
+    const [tab] = await Promise.all([
+      extensity.context.waitForEvent('page'),
+      bar(page).getByText('Leave a tip').click(),
+    ]);
+    await expect(tab).toHaveURL('https://ko-fi.com/sergiokas');
+    await expect(bar(page)).toBeHidden();
+  });
+});

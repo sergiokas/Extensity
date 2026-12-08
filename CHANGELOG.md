@@ -7,6 +7,11 @@ as `vX.Y.Z`. Dates give the month of the release. Older releases have only the m
 
 ## [Unreleased]
 
+### Changed
+
+- The star and X buttons in the popup header are now a single heart. It opens a bar under the header to share
+  Extensity on X, rate it on the Chrome Web Store or leave a tip on Ko-fi.
+
 ### Development
 
 - Added `.github/FUNDING.yml`, so the repository shows a *Sponsor* button that links to Ko-fi and the support
