@@ -123,7 +123,7 @@ review.
 
 Extensity is free, with no paid version. If you find it useful, you can help by
 [leaving a review](https://chromewebstore.google.com/detail/extensity/jjmflmamggggndanpgfnpelongoepncg/reviews),
-reporting bugs, or [donating](https://sergiokas.github.io/Extensity/#support).
+reporting bugs, or [leaving a tip](https://ko-fi.com/sergiokas).
 
 ## License
 
