@@ -209,12 +209,23 @@ How `ProfileCollectionModel.save(callback, overwrite)` behaves:
 ### User data loss is real
 
 Users have lost all their saved profiles ([#63](https://github.com/sergiokas/Extensity/issues/63); duplicates
-such as #68). Reports came from Chrome, Edge and Brave, and clustered around browser and extension updates.
+such as #68). Reports came from Chrome, Edge and Brave, and clustered around browser and extension updates. There
+were two causes:
 
-- **Likely cause:** a Chromium bug at the time that flagged extensions as corrupted and reinstalled them
-  (crbug.com/995436 was the main suspect). A reinstall wipes the extension's `chrome.storage.local`. This was
-  never proven.
-- **Who is most exposed:** users whose profiles outgrew the sync quota. Their profiles live only in
+- **Extensity's own migration (most of #63; gone now).** Up to 1.11.0, a background script moved settings from
+  before 1.4.0 into `chrome.storage` on update. It compared versions as strings
+  (`details.previousVersion < "1.4.0"`), so every update from 1.10.0 or later counted too (`"1.10.0" < "1.4.0"`).
+  Unless the sync `migration` marker was set, which only users who really came from before 1.4.0 had, it wrote
+  an empty `profiles` and default options to sync. Sync then emptied every machine. It also set the marker, so
+  this happened once per Google account. 1.11.0 (September 2020) was the first update to trigger it, and #63
+  was reported a week later. Profiles kept in local storage (`localProfiles`) survived. From 1.12.0 (Manifest V3)
+  the script threw before writing, because service workers have no `localStorage`; #118 removed it. Lesson:
+  never compare versions as strings, and never write data a migration didn't read.
+- **Reinstalls wiping local storage (possible, and can still happen).** A Chromium bug at the time flagged
+  extensions as corrupted and reinstalled them (crbug.com/995436 was the main suspect; in #63, Edge reported
+  Extensity as corrupted). A reinstall wipes the extension's `chrome.storage.local`. This was never proven, but
+  it fits losses away from Extensity updates, like #68 (November 2021, a year with no release).
+- **Who is most exposed now:** users whose profiles outgrew the sync quota. Their profiles live only in
   `chrome.storage.local`, which isn't synced or backed up anywhere.
 - **No way to recover:** there is still no export/import (#77).
 
