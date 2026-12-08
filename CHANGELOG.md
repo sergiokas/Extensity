@@ -7,6 +7,11 @@ as `vX.Y.Z`. Dates give the month of the release. Older releases have only the m
 
 ## [Unreleased]
 
+### Added
+
+- The profiles page says when your profiles couldn't be loaded, or are damaged, instead of showing an empty
+  list. It offers *Try again*, and asks before saving over the stored profiles.
+
 ### Changed
 
 - Redesigned the popup, options and profiles pages: a flatter look with higher-contrast colors in both light and
@@ -17,6 +22,8 @@ as `vX.Y.Z`. Dates give the month of the release. Older releases have only the m
 - Updated Knockout to 3.5.3 and Underscore to 1.13.8. The Underscore update includes the fix for
   CVE-2026-27601.
 - Updated links to the Chrome Web Store, X and the website.
+- Messages on the profiles page, like the note that profiles are saved only in this browser, now appear at the
+  top of the page: red for errors, yellow for warnings.
 
 ### Removed
 
@@ -26,11 +33,18 @@ as `vX.Y.Z`. Dates give the month of the release. Older releases have only the m
 ### Fixed
 
 - Launching a Chrome App outside ChromeOS no longer fails with an uncaught error.
+- Saving on the profiles page before the profiles finished loading, or after they failed to load, could replace
+  every saved profile with an empty list. *Save* now waits for the load, and after a failure it asks first.
+- When the profiles saved in this browser are missing, for example after a reinstall, the popup and the
+  profiles page show the ones last synced with your Google account instead of none.
+- A save that fails now says so and changes nothing. Before, it could still mark the profiles as saved only in
+  this browser.
 
 ### Development
 
 - Added a Playwright end-to-end test suite, static checks and CI on GitHub Actions.
 - Moved the extension source into `src/`.
+- End-to-end tests for failed, slow and damaged storage reads and writes.
 
 ## [1.14.0] - 2024-08
 
