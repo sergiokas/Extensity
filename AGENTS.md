@@ -24,6 +24,7 @@ Requires Node 20.11+.
 | Release build | `npm run build` (runs `make`, outputs `dist/` and `dist/dist.zip`) |
 | E2E against the minified build | `npm run test:dist` |
 | Last HTML report | `npm run test:report` |
+| Store screenshots | `npm run screenshots` (writes `graphics/screenshots/`) |
 
 Run Playwright through these npm scripts: they pass `-c tests` so `tests/playwright.config.ts` is used. A bare
 `npx playwright test` from the root still finds the specs, but runs them with Playwright's defaults and writes
@@ -51,10 +52,11 @@ To try changes by hand: `chrome://extensions` → Developer mode → *Load unpac
 | `src/js/libs/` | Vendored Knockout 3.5.3, knockout-secure-binding 0.5.5, Underscore 1.13.8, underscore.string 2.4.0. **Do not edit**; replace whole files to upgrade. |
 | `src/styles/` | Plain CSS. `index.css` = popup, `options.css` = options + profiles. `normalize.css` (v8) and `font-awesome.min.css` (4.7) are vendored: don't edit. |
 | `src/images/`, `src/fonts/` | Icons, Font Awesome 4 webfont. |
-| `graphics/` | Store artwork (not shipped). |
+| `graphics/` | Store artwork (not shipped): icon, small tile, `screenshots/`, and the listing text in `store-listing.md`. |
 | `CHANGELOG.md` | Release history (see *Build and release*). |
 | `Makefile` | Release build: copies `src/` (`SRC`, `FILES`, `DIRS`) into `dist/`, minifies, zips. |
 | `scripts/check.mjs` | Static checks (see below). |
+| `scripts/screenshots.mjs` | Chrome Web Store screenshots (`npm run screenshots`). Shows the real pages with made-up extensions. |
 | `tests/playwright.config.ts` | Playwright config. |
 | `tests/e2e/` | Playwright specs; `fixtures.ts` holds the browser setup and helpers. |
 | `tests/fixtures/extensions/` | Dummy extensions (Fixture Alpha/Bravo/Charlie) for Extensity to manage in tests, plus a theme it must ignore. |
@@ -340,8 +342,10 @@ The maintainer decides when `master` is ready to release. From there:
    yourself. What to look at there:
    - **Package:** upload the zip. It must have a higher version than the published one.
    - **Store listing:** store policy requires the description, screenshots and promo images to be accurate and
-     up to date, so replace them when the UI or features changed. The repo only keeps the icon and small tile
-     (`graphics/`); screenshots live only in the dashboard.
+     up to date, so replace them when the UI or features changed. The description is kept in
+     `graphics/store-listing.md`; update it in the release PR. `npm run screenshots` regenerates the
+     screenshots in `graphics/screenshots/`; when the UI changed, regenerate them, look at each one, and commit
+     them with the release.
    - **Privacy practices:** the single purpose, permission justifications (`management`, `storage`) and data use
      certification must match what the extension does. They only need editing when permissions or data
      handling change, and Extensity collects no user data.

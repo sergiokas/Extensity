@@ -15,6 +15,7 @@
     "test:debug": "playwright test -c tests --debug",
     "test:dist": "make && EXTENSITY_PATH=dist playwright test -c tests",
     "test:report": "playwright show-report tests/output/report",
+    "screenshots": "node scripts/screenshots.mjs",
     "setup": "npm ci && playwright install chromium"
   },
   "devDependencies": {
