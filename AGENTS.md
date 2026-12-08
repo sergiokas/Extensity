@@ -309,11 +309,54 @@ either.
 - `CHANGELOG.md` follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Add user-visible changes to
   `## [Unreleased]` as you make them, under `Added`, `Changed`, `Deprecated`, `Removed`, `Fixed` or `Security`;
   tooling and test changes go under `Development`.
-- To release, bump `version` in `src/manifest.json`, rename `## [Unreleased]` in `CHANGELOG.md` to
-  `## [X.Y.Z] - YYYY-MM`, add a new empty `## [Unreleased]` above it, and update the compare links at the bottom.
-  Update the one-paragraph summary under *What's new* in `README.md` (the website links to that heading). Once
-  the release commit is on `master`, the maintainer tags it `vX.Y.Z` (lightweight tag, like the existing ones).
-  Uploading to the Chrome Web Store is manual and done by the maintainer: never publish.
+
+### Releasing
+
+The maintainer decides when `master` is ready to release. From there:
+
+1. **Pick the version.** `version` in `src/manifest.json` is `MAJOR.MINOR.PATCH` ([semver](https://semver.org/)):
+   - **MINOR** (`1.14.0` → `1.15.0`) is the usual bump: any release with new features or changes.
+   - **PATCH** (`1.14.0` → `1.14.1`) when the release only fixes bugs.
+   - **MAJOR** (`1.14.0` → `2.0.0`) only for breaking changes, and only when the maintainer says so.
+
+   The Chrome Web Store rejects an upload whose version isn't higher than the published one.
+2. **Prepare the release on a branch** (or a worktree), in one commit:
+   - Bump `version` in `src/manifest.json`. It is the only place the version lives.
+   - In `CHANGELOG.md`, rename `## [Unreleased]` to `## [X.Y.Z] - YYYY-MM` (the current month) and add a new,
+     empty `## [Unreleased]` above it. At the bottom, point `[Unreleased]` at `compare/vX.Y.Z...HEAD` and add
+     `[X.Y.Z]: https://github.com/sergiokas/Extensity/compare/vPREVIOUS...vX.Y.Z`. Read the entries once more:
+     they are what users see.
+   - Rewrite the one-paragraph summary under *What's new* in `README.md` for the new release. The website links
+     to that heading.
+3. **Check:** `npm run check && npm test && npm run test:dist`.
+4. **Open a pull request** to `master` titled `Release X.Y.Z`. Once CI passes, squash-merge it.
+5. **Build the zip from the merged `master`:** pull it, run `npm run build`, check that `dist/manifest.json` has
+   the new version, and copy `dist/dist.zip` to `~/Downloads/extensity-X.Y.Z.zip` (outside the repo, since every
+   build wipes `dist/`). Give the maintainer that path.
+6. **The maintainer publishes** in the Chrome Web Store developer dashboard. Never upload to the store
+   yourself. What to look at there:
+   - **Package:** upload the zip. It must have a higher version than the published one.
+   - **Store listing:** store policy requires the description, screenshots and promo images to be accurate and
+     up to date, so replace them when the UI or features changed. The repo only keeps the icon and small tile
+     (`graphics/`); screenshots live only in the dashboard.
+   - **Privacy practices:** the single purpose, permission justifications (`management`, `storage`) and data use
+     certification must match what the extension does. They only need editing when permissions or data
+     handling change, and Extensity collects no user data.
+   - **Rollout:** listings with over 10,000 weekly users can publish to a percentage of users first, and raise it
+     later without another review. Consider it for releases that touch storage (see *User data loss is real*).
+     *Rollback* in the dashboard reverts to the previous version if something goes wrong.
+   - **Timing:** untick *publish automatically after review* to publish by hand once approved (within 30 days,
+     after which the submission goes back to draft), for example to line it up with a website update.
+   - The account needs 2-Step Verification to publish.
+
+   Once it is published, tag the release commit on `master` as `vX.Y.Z` (lightweight tag, like the existing
+   ones).
+7. **Update the website if needed.** The site (<https://extensity.sergiokas.com>) is the `gh-pages` branch,
+   served by GitHub Pages; maintainer notes are in its `_docs/README.md`. It doesn't show a version number, so a
+   release only needs it when something it shows has changed: the popup demo (after a UI change), the feature
+   list, FAQ and `help.html` (after a feature change), and the *Around since 2011* timeline (for a notable
+   feature). Pushing to `gh-pages` publishes right away, so push once the release is live in the store (the
+   changes can be prepared earlier).
 
 ## Common changes
 
