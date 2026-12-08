@@ -47,13 +47,6 @@ as `vX.Y.Z`. Dates give the month of the release. Older releases have only the m
 - A save that fails now says so and changes nothing. Before, it could still mark the profiles as saved only in
   this browser.
 
-### Development
-
-- Added a Playwright end-to-end test suite, static checks and CI on GitHub Actions.
-- Moved the extension source into `src/`.
-- End-to-end tests for failed, slow and damaged storage reads and writes.
-- Documented the release process in `AGENTS.md`.
-
 ## [1.14.0] - 2024-08
 
 ### Added
