@@ -4,8 +4,9 @@ The text for the store listing, kept here so changes are reviewed like code. The
 Markdown: paste the description below as plain text. The summary line under the name comes from
 `description` in `src/manifest.json`, so changing it needs a release.
 
-Screenshots: `npm run screenshots` writes them to `graphics/screenshots/` (1280x800 PNG, the size the store
-asks for).
+Images: `npm run screenshots` writes the screenshots to `graphics/screenshots/` (1280x800) and the promo
+tiles to `graphics/promo/` (small 440x280, marquee 1400x560), all as 24-bit PNG without alpha, the sizes and
+format the store asks for.
 
 ## Description
 

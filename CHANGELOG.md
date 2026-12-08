@@ -9,7 +9,7 @@ as `vX.Y.Z`. Dates give the month of the release. Older releases have only the m
 
 ### Development
 
-- `npm run screenshots` generates the Chrome Web Store screenshots. The store description is now kept in
+- `npm run screenshots` generates the Chrome Web Store screenshots and promo tiles. The store description is now kept in
   `graphics/store-listing.md`.
 
 ## [1.15.0] - 2026-12

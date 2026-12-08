@@ -13,6 +13,7 @@ import { fileURLToPath } from 'node:url';
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const EXTENSITY_PATH = path.resolve(ROOT, process.env.EXTENSITY_PATH || 'src');
 const OUT = path.join(ROOT, 'graphics', 'screenshots');
+const PROMO_OUT = path.join(ROOT, 'graphics', 'promo');
 const WIDTH = 1280; // Chrome Web Store screenshot size
 const HEIGHT = 800;
 
@@ -127,6 +128,63 @@ const SHOTS = [
   },
 ];
 
+const BACKGROUND = 'radial-gradient(ellipse at 20% 0%, #3d5784 0%, #304669 45%, #1b2942 100%)';
+// Single quotes inside, since these also go into style="..." attributes.
+const SANS = "system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif";
+const SERIF = "'Iowan Old Style', 'Palatino Linotype', Palatino, Georgia, serif";
+const dataUrl = (png) => `data:image/png;base64,${png.toString('base64')}`;
+const iconUrl = (size) => dataUrl(fs.readFileSync(path.join(EXTENSITY_PATH, 'images', `icon${size}.png`)));
+
+/**
+ * Promo tiles for the store listing (24-bit PNG, no alpha). `popups` are the captures named in `capture`,
+ * keyed by name.
+ */
+const PROMOS = [
+  {
+    file: 'small-tile.png', width: 440, height: 280,
+    html: () => `
+      <div style="height:100%; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:18px">
+        <div style="display:flex; align-items:center; gap:18px">
+          <img src="${iconUrl(128)}" style="width:76px; height:76px">
+          <span style="font-family:${SERIF}; font-weight:600; font-size:54px; letter-spacing:-0.01em">Extensity</span>
+        </div>
+        <p style="font-size:19px; color:#fcb935; font-weight:600">Your extensions, one click away</p>
+      </div>`,
+  },
+  {
+    file: 'marquee.png', width: 1400, height: 560,
+    capture: {
+      light: { page: 'index.html', popup: true, off: ['color', 'local', 'reader', 'video'] },
+    },
+    html: (popups) => `
+      <div style="position:absolute; left:110px; top:0; bottom:0; width:640px; display:flex; flex-direction:column; justify-content:center">
+        <div style="display:flex; align-items:center; gap:14px; margin-bottom:26px">
+          <img src="${iconUrl(128)}" style="width:44px; height:44px">
+          <span style="font-size:26px; font-weight:600; color:#fcb935">Extensity</span>
+        </div>
+        <h1 style="font-family:${SERIF}; font-weight:600; font-size:64px; line-height:1.08; letter-spacing:-0.01em">Every extension, one click away</h1>
+        <p style="margin-top:24px; font-size:24px; line-height:1.5; color:rgb(255 255 255 / 0.78)">Turn extensions on and off, switch between profiles, and keep Chrome tidy.</p>
+      </div>
+      <img src="${dataUrl(popups.light)}" style="position:absolute; left:900px; top:72px; width:${popups.light.cssWidth}px; ${POPUP_STYLE}">`,
+  },
+];
+const POPUP_STYLE = 'border-radius:12px; box-shadow:0 30px 60px rgb(0 0 0 / 0.45), 0 0 0 1px rgb(255 255 255 / 0.08)';
+
+/** Render `body` on the brand background at exactly `width` x `height` (1x) and save it as `file`. */
+async function render(frames, body, width, height, file) {
+  const page = await frames.newPage({ viewport: { width, height }, deviceScaleFactor: 1 });
+  await page.setContent(`<!DOCTYPE html><html><head><meta charset="utf-8"><style>
+    * { box-sizing: border-box; margin: 0; }
+    body { position: relative; width: ${width}px; height: ${height}px; overflow: hidden; background: ${BACKGROUND};
+      color: #fff; font-family: ${SANS}; }
+  </style></head><body>${body}</body></html>`);
+  await page.evaluate(() => document.fonts.ready);
+  const out = path.join(PROMO_OUT, file);
+  await page.screenshot({ path: out });
+  await page.close();
+  console.log(path.relative(ROOT, out));
+}
+
 function unpackedExtensionId(dir) {
   const hex = createHash('sha256').update(fs.realpathSync(dir)).digest('hex').slice(0, 32);
   return [...hex].map((c) => String.fromCharCode(97 + parseInt(c, 16))).join('');
@@ -180,7 +238,7 @@ function frameHtml(def, images) {
       width: ${WIDTH}px; height: ${HEIGHT}px; overflow: hidden; display: flex;
       ${wide ? 'flex-direction: column; align-items: center; padding: 44px 80px 0; gap: 32px;'
              : 'align-items: center; padding: 0 80px; gap: 64px;'}
-      background: radial-gradient(ellipse at 20% 0%, #3d5784 0%, #304669 45%, #1b2942 100%);
+      background: ${BACKGROUND};
       color: #fff; font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
     }
     .copy { ${wide ? 'text-align: center; max-width: 820px;' : 'flex: 1;'} }
@@ -258,6 +316,16 @@ async function main() {
       await frame.screenshot({ path: out });
       await frame.close();
       console.log(path.relative(ROOT, out));
+    }
+
+    fs.mkdirSync(PROMO_OUT, { recursive: true });
+    for (const promo of PROMOS) {
+      const popups = {};
+      for (const [name, shot] of Object.entries(promo.capture || {})) {
+        popups[name] = await capture(context, id, shot);
+        popups[name].cssWidth = Math.round(popups[name].readUInt32BE(16) / 2 * 1.25);
+      }
+      await render(frames, promo.html(popups), promo.width, promo.height, promo.file);
     }
   } finally {
     await frames.close();
