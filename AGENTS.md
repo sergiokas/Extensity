@@ -24,6 +24,7 @@ Requires Node 20.11+.
 | Release build | `npm run build` (runs `make`, outputs `dist/` and `dist/dist.zip`) |
 | E2E against the minified build | `npm run test:dist` |
 | Last HTML report | `npm run test:report` |
+| Store screenshots and promo tiles | `npm run screenshots` (writes `graphics/screenshots/` and `graphics/promo/`) |
 
 Run Playwright through these npm scripts: they pass `-c tests` so `tests/playwright.config.ts` is used. A bare
 `npx playwright test` from the root still finds the specs, but runs them with Playwright's defaults and writes
@@ -51,10 +52,11 @@ To try changes by hand: `chrome://extensions` → Developer mode → *Load unpac
 | `src/js/libs/` | Vendored Knockout 3.5.3, knockout-secure-binding 0.5.5, Underscore 1.13.8, underscore.string 2.4.0. **Do not edit**; replace whole files to upgrade. |
 | `src/styles/` | Plain CSS. `index.css` = popup, `options.css` = options + profiles. `normalize.css` (v8) and `font-awesome.min.css` (4.7) are vendored: don't edit. |
 | `src/images/`, `src/fonts/` | Icons, Font Awesome 4 webfont. |
-| `graphics/` | Store artwork (not shipped). |
+| `graphics/` | Store artwork (not shipped): icon, `screenshots/`, promo tiles in `promo/`, and the listing text in `store-listing.md`. |
 | `CHANGELOG.md` | Release history (see *Build and release*). |
 | `Makefile` | Release build: copies `src/` (`SRC`, `FILES`, `DIRS`) into `dist/`, minifies, zips. |
 | `scripts/check.mjs` | Static checks (see below). |
+| `scripts/screenshots.mjs` | Chrome Web Store screenshots and promo tiles (`npm run screenshots`). Shows the real pages with made-up extensions. |
 | `tests/playwright.config.ts` | Playwright config. |
 | `tests/e2e/` | Playwright specs; `fixtures.ts` holds the browser setup and helpers. |
 | `tests/fixtures/extensions/` | Dummy extensions (Fixture Alpha/Bravo/Charlie) for Extensity to manage in tests, plus a theme it must ignore. |
@@ -306,9 +308,10 @@ either.
 
 - `make` copies the `FILES`/`DIRS` listed in the `Makefile` from `src/` into `dist/`, minifies JS with uglify-js
   and CSS with sass (both local dev dependencies), and zips `dist/dist.zip`. `dist/` is gitignored.
-- `CHANGELOG.md` follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Add user-visible changes to
-  `## [Unreleased]` as you make them, under `Added`, `Changed`, `Deprecated`, `Removed`, `Fixed` or `Security`;
-  tooling and test changes go under `Development`.
+- `CHANGELOG.md` follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). It lists only changes to the
+  extension itself, the code in `src/` that users install. Add them to `## [Unreleased]` as you make them, under
+  `Added`, `Changed`, `Deprecated`, `Removed`, `Fixed` or `Security`. Leave out everything else: the website,
+  the store listing and its images, docs, the release process, tests, CI and tooling.
 
 ### Releasing
 
@@ -340,8 +343,10 @@ The maintainer decides when `master` is ready to release. From there:
    yourself. What to look at there:
    - **Package:** upload the zip. It must have a higher version than the published one.
    - **Store listing:** store policy requires the description, screenshots and promo images to be accurate and
-     up to date, so replace them when the UI or features changed. The repo only keeps the icon and small tile
-     (`graphics/`); screenshots live only in the dashboard.
+     up to date, so replace them when the UI or features changed. The description is kept in
+     `graphics/store-listing.md`; update it in the release PR. `npm run screenshots` regenerates the
+     screenshots (`graphics/screenshots/`) and the small and marquee promo tiles (`graphics/promo/`); when the
+     UI changed, regenerate them, look at each one, and commit them with the release.
    - **Privacy practices:** the single purpose, permission justifications (`management`, `storage`) and data use
      certification must match what the extension does. They only need editing when permissions or data
      handling change, and Extensity collects no user data.
