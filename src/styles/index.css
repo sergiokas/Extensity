@@ -13,6 +13,8 @@
 		--border: #8c8c8c;
 		--ok: #6fd08c;
 		--star: #ffa726;
+		--heart: #ff7a93;
+		--separator: #5c5c5c;
 	}
 }
 
@@ -30,6 +32,8 @@
 		--border: #7c8799;
 		--ok: #1e7e34;
 		--star: #d97400;
+		--heart: #d6336c;
+		--separator: #c4cad3;
 	}
 }
 
@@ -85,9 +89,32 @@ a {
 	color: var(--muted);
 }
 
-/* Gap between the rate/share links and the extension tools */
-#header a.tools {
-	margin-left: 10px;
+/* Groups: support | extension tools | master switch, split by thin separators */
+#header a.tools,
+#header a.switch {
+	position: relative;
+	margin-left: 11px;
+}
+
+#header a.tools::before,
+#header a.switch::before {
+	content: "";
+	position: absolute;
+	top: 50%;
+	left: -6px;
+	width: 1px;
+	height: 14px;
+	margin-top: -7px;
+	background-color: var(--separator);
+}
+
+/* The switch has no hover box around it like the icons do, so it needs more room to look evenly spaced */
+#header a.switch {
+	margin-left: 14px;
+}
+
+#header a.switch::before {
+	left: -9px;
 }
 
 #header a.page:hover {
@@ -99,12 +126,87 @@ a {
 	fill: currentColor;
 }
 
-#header a.page .fa-star {
+#header a#support:hover .fa-heart,
+#header a#support.open .fa-heart {
+	color: var(--heart);
+}
+
+#header a#support.open {
+	background-color: var(--hover);
+}
+
+/* Support bar: share, rate and tip, opened in place by the heart. It slides down by animating its
+   height, padding and margin from zero; visibility keeps the hidden links out of the tab order. */
+#support-bar {
+	display: flex;
+	align-items: center;
+	gap: 4px;
+	overflow: hidden;
+	max-height: 0;
+	margin-bottom: 0;
+	padding: 0 3px;
+	border: 0 solid var(--border);
+	border-radius: 6px;
+	opacity: 0;
+	visibility: hidden;
+	transition: max-height .15s ease-out, margin-bottom .15s ease-out, padding .15s ease-out,
+		border-width .15s ease-out, opacity .15s ease-out, visibility 0s .15s;
+}
+
+#support-bar.open {
+	max-height: 22px;
+	margin-bottom: 6px;
+	padding: 3px;
+	border-width: 1px;
+	opacity: 1;
+	visibility: visible;
+	transition-delay: 0s;
+}
+
+@media (prefers-reduced-motion: reduce) {
+	#support-bar {
+		transition: none;
+	}
+}
+
+#support-bar a {
+	display: flex;
+	flex: auto;
+	align-items: center;
+	justify-content: center;
+	height: 22px;
+	border-radius: 4px;
+	color: var(--text);
+	white-space: nowrap;
+	outline: none;
+}
+
+#support-bar a:hover,
+#support-bar a:focus-visible {
+	background-color: var(--hover);
+}
+
+#support-bar a i,
+#support-bar a svg {
+	margin-right: 6px;
+	color: var(--muted);
+	fill: currentColor;
+}
+
+#support-bar a .fa-star {
 	color: var(--star);
 }
 
+#support-bar a.close {
+	flex: none;
+	width: 22px;
+}
+
+#support-bar a.close i {
+	margin: 0;
+}
+
 #header a.switch {
-	margin-left: 6px;
 	font-size: 20px;
 	color: var(--accent);
 }
