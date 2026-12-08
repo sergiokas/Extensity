@@ -7,11 +7,6 @@ as `vX.Y.Z`. Dates give the month of the release. Older releases have only the m
 
 ## [Unreleased]
 
-### Development
-
-- `npm run screenshots` generates the Chrome Web Store screenshots and promo tiles. The store description is now kept in
-  `graphics/store-listing.md`.
-
 ## [1.15.0] - 2026-12
 
 ### Added
@@ -46,13 +41,6 @@ as `vX.Y.Z`. Dates give the month of the release. Older releases have only the m
   profiles page show the ones last synced with your Google account instead of none.
 - A save that fails now says so and changes nothing. Before, it could still mark the profiles as saved only in
   this browser.
-
-### Development
-
-- Added a Playwright end-to-end test suite, static checks and CI on GitHub Actions.
-- Moved the extension source into `src/`.
-- End-to-end tests for failed, slow and damaged storage reads and writes.
-- Documented the release process in `AGENTS.md`.
 
 ## [1.14.0] - 2024-08
 

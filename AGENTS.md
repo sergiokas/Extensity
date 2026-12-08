@@ -308,9 +308,10 @@ either.
 
 - `make` copies the `FILES`/`DIRS` listed in the `Makefile` from `src/` into `dist/`, minifies JS with uglify-js
   and CSS with sass (both local dev dependencies), and zips `dist/dist.zip`. `dist/` is gitignored.
-- `CHANGELOG.md` follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Add user-visible changes to
-  `## [Unreleased]` as you make them, under `Added`, `Changed`, `Deprecated`, `Removed`, `Fixed` or `Security`;
-  tooling and test changes go under `Development`.
+- `CHANGELOG.md` follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). It lists only changes to the
+  extension itself, the code in `src/` that users install. Add them to `## [Unreleased]` as you make them, under
+  `Added`, `Changed`, `Deprecated`, `Removed`, `Fixed` or `Security`. Leave out everything else: the website,
+  the store listing and its images, docs, the release process, tests, CI and tooling.
 
 ### Releasing
 
