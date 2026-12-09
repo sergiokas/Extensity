@@ -50,7 +50,7 @@
 				<i class="fa fa-lightbulb-o" aria-hidden="true" data-sbind="visible: name() != $parent.activeProfile() && name() == '__always_on'"></i>
 				<i class="fa fa-star" aria-hidden="true" data-sbind="visible: name() != $parent.activeProfile() && name() == '__favorites'"></i>
 				<i class="fa fa-user-circle-o" aria-hidden="true" data-sbind="visible: name() != $parent.activeProfile() && !reserved()"></i>
-				<span data-sbind="text: shortName"></span>
+				<span data-sbind="text: shortName, attr: {title: fullName}"></span>
 			</li>
 		</ul>
 	</section>
@@ -94,7 +94,7 @@
 <script type="text/html" id="item-template">
 	<li tabindex="0" data-sbind="click: $parent.activate, event: {keydown: $parent.activateKey}, attr: {role: role, 'aria-checked': ariaChecked}, css: {extension: !isApp(), app: isApp, disabled: !isApp() && disabled()}">
 		<img width="16" height="16" alt="" data-sbind="attr: {src: icon}" />
-		<span data-sbind="text: shortName"></span>
+		<span data-sbind="text: shortName, attr: {title: name}"></span>
 		<i class="fa fa-flask" title="Development" role="img" aria-label="Development" data-sbind="visible: isDevelopment"></i>
 		<i class="fa fa-gear" title="Options" role="button" aria-label="Options" tabindex="0" data-sbind="visible: $parent.opts.showOptions() && optionsUrl() && !disabled(), click: $parent.launchOptions, clickBubble: false, event: {keydown: $parent.launchOptionsKey}"></i>
 	</li>

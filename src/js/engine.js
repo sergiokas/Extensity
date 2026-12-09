@@ -241,6 +241,11 @@ var ProfileModel = function(name, items) {
     return _.has(reservedNames, self.name()) ? reservedNames[self.name()] : prune(self.name(), 30);
   });
 
+  // The whole name, for a tooltip where shortName was cut.
+  self.fullName = ko.pureComputed(function() {
+    return _.has(reservedNames, self.name()) ? reservedNames[self.name()] : self.name();
+  });
+
   self.contains = function(i) {
     // Check if a given item is present in the profile list.
     return _.contains(self.items(), i.id());

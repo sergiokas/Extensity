@@ -421,6 +421,17 @@ test.describe('popup: loading', () => {
     });
     await page.waitForFunction(() => !document.body.classList.contains('loading'));
     await expect(popup.rowNames(page)).toHaveText(['An extension with a very long name that...', 'Z'.repeat(40) + '...']);
+    // The whole name is a tooltip.
+    await expect(popup.rowNames(page).first()).toHaveAttribute('title', 'An extension with a very long name that goes on and on');
+  });
+
+  test('a shortened profile name has the whole name as a tooltip', async ({ extensity }) => {
+    const name = 'Home browsing and shopping on weekends';
+    await extensity.seed({ sync: { showReserved: true, profiles: { [name]: [], __favorites: ['x'] } } });
+    const page = await extensity.openPopup();
+    await expect(popup.profiles(page).locator('span')).toHaveText(['Favorites', 'Home browsing and shopping on...']);
+    await expect(popup.profiles(page).locator('span').nth(0)).toHaveAttribute('title', 'Favorites');
+    await expect(popup.profiles(page).locator('span').nth(1)).toHaveAttribute('title', name);
   });
 
   test('picks an icon sharp enough for a high-density screen', async ({ extensity }) => {
