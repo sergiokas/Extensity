@@ -37,6 +37,11 @@
 	}
 }
 
+/* Rows scrolled into view (keyboard focus) stop below the header and search box, which stay on top */
+html {
+	scroll-padding-top: 72px;
+}
+
 body {
 	overflow-x: hidden;
 	overflow-y: auto;

@@ -7,8 +7,29 @@ as `vX.Y.Z`. Dates give the month of the release. Older releases have only the m
 
 ## [Unreleased]
 
+### Added
+
+- The popup can be used from the keyboard: Tab or the arrow keys move through profiles and extensions, Enter or
+  Space switches the focused one, and Enter in the search box switches the extension when only one matches.
+- Screen readers are told what each row is and whether the extension is on, and the header buttons and the
+  search box have names.
+- Profiles can be renamed, from a name field above the profile's extensions.
+- The options and profiles pages say when you have unsaved changes, and Chrome asks before you leave the page
+  with them.
+- Shortened extension and profile names show the whole name as a tooltip.
+- A profile with no extensions is marked "empty" in the popup, since switching to it turns everything off.
+
 ### Changed
 
+- The popup's header and search box stay at the top while the list scrolls, and on the profiles page the list
+  of profiles and the Save button stay in view.
+- Rows in the popup are slightly taller and the options icon has more room around it, so they are easier to
+  hit on a touch screen.
+- Always On and Favorites start empty the first time you open them. They used to start with every enabled
+  extension ticked. New profiles still start with what is enabled, and the help box now says so.
+- The options about apps are only shown when you have apps, and "Show Apps first when grouped" is switched
+  off while apps aren't grouped.
+- Extension icons are sharper on high-density screens.
 - The star and X buttons in the popup header are now a single heart. It opens a bar under the header to share
   Extensity on X, rate it on the Chrome Web Store or leave a tip on Ko-fi.
 - The popup opens faster and no longer shows an empty list for a moment or changes size while it loads. It
@@ -21,6 +42,11 @@ as `vX.Y.Z`. Dates give the month of the release. Older releases have only the m
 
 ### Fixed
 
+- "Saved!" on the profiles page was broken over two lines.
+- Extensions without an icon showed an empty box. They now show Chrome's default icon.
+- Text pasted into the search box with the mouse didn't filter the list.
+- Saved profiles couldn't be selected or removed with the keyboard, and the popup's header buttons didn't show
+  which one had the keyboard focus.
 - A long name without spaces was shown as just "..." in the popup and the profiles page.
 - A profile named like a built-in property, such as "constructor", showed code instead of its name.
 - An extension that is also named "Extensity" was hidden from the popup and the profiles page, so it couldn't
