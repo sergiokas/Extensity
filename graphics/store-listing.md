@@ -22,6 +22,7 @@ WHAT YOU CAN DO
 • Create profiles: named sets of extensions, like "Work" or "Web dev". Activating a profile turns on its extensions and turns off the rest.
 • Keep some extensions on in every profile with Always On, and keep the ones you use most at the top with Favorites.
 • Search the list when you have many extensions.
+• Use it from the keyboard: arrow keys move through the list, Enter or Space switches an extension.
 • Open an extension's options from the gear next to it.
 • Launch apps from the same list.
 • Light and dark mode, following your system.
