@@ -51,7 +51,7 @@ To try changes by hand: `chrome://extensions` → Developer mode → *Load unpac
 | `src/profiles.html` + `src/js/profiles.js` | Profile editor. |
 | `src/js/engine.js` | Shared Knockout models and extenders used by every page (`OptionsCollection`, `ProfileCollectionModel`, `ExtensionCollectionModel`, `persistable`, ...). |
 | `src/js/libs/` | Vendored Knockout 3.5.3, knockout-secure-binding 0.5.5, Underscore 1.13.8. **Do not edit**; replace whole files to upgrade. |
-| `src/styles/` | Plain CSS. `index.css` = popup, `options.css` = options + profiles. `normalize.css` (v8) is vendored and `icons.min.css` is generated (`npm run icons`): don't edit either. |
+| `src/styles/` | Plain CSS. `index.css` = popup, `options.css` = options + profiles. `icons.min.css` is generated (`npm run icons`): don't edit it. There is no reset stylesheet: only Chrome runs these pages, so each stylesheet sets what it needs (`body` margin, heading sizes, `font: inherit` on inputs). |
 | `src/images/`, `src/fonts/` | Icons, and `icons.woff2`: the Font Awesome 4.7 glyphs the pages use (generated). |
 | `graphics/` | Store artwork (not shipped): icon, `screenshots/`, promo tiles in `promo/`, and the listing text in `store-listing.md`. |
 | `CHANGELOG.md` | Release history (see *Build and release*). |
