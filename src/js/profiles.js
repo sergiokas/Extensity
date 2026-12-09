@@ -97,21 +97,22 @@ document.addEventListener("DOMContentLoaded", function() {
 
     self.selectReserved = function(name) {
       self.nameRefused(false);
-      self.findOrAdd("__" + name);
+      // Always On and Favorites start empty: pre-ticking every enabled extension would make all of
+      // them favorites, or always on, with one careless Save.
+      self.findOrAdd("__" + name, []);
     };
 
     self.selectByIndex = function(idx) {
       self.currentProfile(self.profiles.items()[idx]);
     };
 
-    // Select the profile with this name, creating it from the enabled extensions if there is none.
-    self.findOrAdd = function(name) {
+    // Select the profile with this name, creating it with `items` (extension ids) if there is none.
+    self.findOrAdd = function(name, items) {
       var p = self.profiles.find(name);
       if (p) {
         self.currentProfile(p);
       } else {
-        // slice() so profiles don't share (and mutate) the computed's array.
-        self.profiles.add(name, self.exts.enabled.pluck().slice());
+        self.profiles.add(name, items);
         self.selectByIndex(self.profiles.items().length - 1);
       }
     };
@@ -126,7 +127,9 @@ document.addEventListener("DOMContentLoaded", function() {
       self.nameRefused(name.startsWith("__"));
       if (self.nameRefused()) return;
 
-      self.findOrAdd(name);
+      // A new profile starts as a copy of what is enabled now. slice() so profiles don't share (and
+      // mutate) the computed's array.
+      self.findOrAdd(name, self.exts.enabled.pluck().slice());
       self.addName("");
     };
 

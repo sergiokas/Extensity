@@ -78,18 +78,21 @@ test.describe('profiles page', () => {
     await expectChecked(page, { alpha: false, bravo: false, charlie: true });
   });
 
-  test('Always On is created from the enabled extensions on first use', async ({ extensity }) => {
-    await extensity.setEnabled('alpha', false);
+  test('Always On and Favorites start empty on first use', async ({ extensity }) => {
     const page = await extensity.openProfiles();
+    for (const name of ['Always On', 'Favorites'] as const) {
+      await sidebar.reserved(page, name).click();
+      await expect(sidebar.reserved(page, name)).toHaveClass(/active/);
+      await expect(sidebar.profiles(page)).toHaveCount(0); // reserved profiles stay out of the custom list
+      await expectChecked(page, { alpha: false, bravo: false, charlie: false });
+    }
+    await expect(page.locator('#unsaved')).toBeHidden(); // opened but left empty: nothing to save
+
     await sidebar.reserved(page, 'Always On').click();
-
-    await expect(sidebar.reserved(page, 'Always On')).toHaveClass(/active/);
-    await expect(sidebar.profiles(page)).toHaveCount(0); // reserved profiles stay out of the custom list
-    await expectChecked(page, { alpha: false, bravo: true, charlie: true });
-
+    await checkbox(page, 'bravo').check();
     await page.locator('#save').click();
     const ids = await extensity.ids();
-    await expect.poll(async () => (await extensity.storage()).profiles).toEqual({ __always_on: [ids.bravo, ids.charlie] });
+    await expect.poll(async () => (await extensity.storage()).profiles).toEqual({ __always_on: [ids.bravo], __favorites: [] });
   });
 
   test('removing a profile asks for confirmation', async ({ extensity }) => {
