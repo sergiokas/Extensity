@@ -525,6 +525,20 @@ button:disabled:hover {
 	padding: 16px;
 }
 
+/* Nothing selected yet */
+#profiles .extensions p.pick {
+	margin: 40px auto;
+	max-width: 260px;
+	text-align: center;
+	color: var(--muted);
+}
+
+#profiles .extensions p.pick i.fa {
+	display: block;
+	margin-bottom: 10px;
+	font-size: 28px;
+}
+
 #profiles .extensions p.toggle {
 	margin: 0 0 8px;
 	border-bottom: 1px solid var(--border);

@@ -25,8 +25,10 @@ test.describe('profiles page', () => {
     await extensity.setEnabled('bravo', false);
     const page = await extensity.openProfiles();
     await expect(page.locator('.extensions input[type=checkbox]')).toHaveCount(0); // nothing selected yet
+    await expect(page.locator('.extensions .pick')).toContainText('Choose a profile on the left');
 
     await createProfile(page, 'Work');
+    await expect(page.locator('.extensions .pick')).toBeHidden();
 
     await expect(sidebar.profile(page, 'Work')).toHaveClass(/active/);
     await expect(page.locator('#name')).toHaveValue('');

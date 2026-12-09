@@ -71,7 +71,9 @@
 			</div>
 		</div>
 
-		<div class="extensions" data-sbind="if: editable">
+		<div class="extensions">
+			<p class="pick" data-sbind="visible: !editable()"><i class="fa fa-user-circle-o" aria-hidden="true"></i>Choose a profile on the left to pick its extensions, or type a name there to create a new one.</p>
+			<!-- ko if: editable -->
 			<!-- ko if: renamable -->
 			<p class="rename">
 				<label for="rename">Name</label>
@@ -93,6 +95,7 @@
 					</label>
 				</li>
 			</ul>
+			<!-- /ko -->
 		</div>
 	</main>
 	<aside>
