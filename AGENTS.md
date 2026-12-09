@@ -135,6 +135,29 @@ re-renders the list.
   `chrome.management.launchApp` rejects them as deprecated. Off ChromeOS the popup lists only hosted apps and
   opens their `appLaunchUrl` in a tab.
 
+### Popup performance: what was tried and dropped
+
+A performance pass in December 2026 (#132) removed the costs that could be measured: six storage reads at
+startup, a render per answer, a render per list item and a 108 KB icon font. With 150 extensions, opening the
+popup went from about 145 ms to about 87 ms (in a headless tab, so only good for comparing). Three further
+ideas were dropped. Don't redo them without a measurement that shows a gain:
+
+- **Making every `ko.computed` a `ko.pureComputed`**, and preparing the search query once per list instead of
+  once per item. Tried and measured: a search keystroke took 1.6 to 2.0 ms before and after, and opening the
+  popup stayed within run-to-run noise. Updating the list in the page is what a keystroke costs, not the
+  computeds. The change was safe (all tests passed) but did nothing, so it was reverted.
+- **Plain values instead of observables for `ExtensionModel` fields that never change** (`id`, `name`,
+  `isApp`, `optionsUrl`, `installType`). Not tried. It changes every `id()` / `name()` / `isApp()` call and
+  several bindings on all three pages, to save creating a few hundred observables, which the result above
+  suggests is well under a millisecond.
+- **Rate-limiting `enabled` / `disabled` and their plucks** so that activating a profile doesn't recompute them
+  for each extension it switches. Not tried or measured. It is the same kind of cost as the first idea, paid
+  once per profile click, and `rateLimit` would make those values update asynchronously, which the master
+  switch and `setProfile` read right after changing them.
+
+To measure the popup, open `index.html` in a tab with an init script that makes `chrome.management.getAll`
+return many fake extensions (as the `popup: loading` tests do), and time from navigation to the full list.
+
 ### Bindings (knockout-secure-binding 0.5.5)
 
 KSB parses binding values with its own small parser instead of `eval`. What it does differently from regular
