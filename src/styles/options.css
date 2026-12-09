@@ -13,8 +13,8 @@
 		--subtle: #565656;
 		--input: #262626;
 		--switch-off: #8c8c8c;
-		--help-bg: #3f5a87;
-		--help-text: #fff;
+		--panel: #3c3c3c;
+		--heart: #ff8fa3;
 		--error-bg: #5a2424;
 		--error-border: #ff8a8a;
 		--warning-bg: #4a3d14;
@@ -37,8 +37,8 @@
 		--subtle: #dfe5ee;
 		--input: #fff;
 		--switch-off: #7c8799;
-		--help-bg: #ffd478;
-		--help-text: #2b2000;
+		--panel: #f3f5f9;
+		--heart: #c2334d;
 		--error-bg: #fee;
 		--error-border: #c00;
 		--warning-bg: #fff6d9;
@@ -230,41 +230,107 @@ button:disabled:hover {
 	max-width: 320px;
 }
 
-.help, .info {
+/* Side panels: how profiles work, and ways to support Extensity */
+aside section {
 	margin: 0 0 16px;
 	border-radius: 10px;
-	padding: 16px;
+	padding: 18px 20px;
+	background-color: var(--panel);
 }
 
-.help {
-	background-color: var(--help-bg);
-	color: var(--help-text);
+aside h2 {
+	margin-bottom: 12px;
 }
 
-.help strong {
-	display: block;
-	margin-bottom: 6px;
+aside p {
+	margin: 0;
 }
 
-.help a {
-	color: inherit;
-	text-decoration: underline;
+.info ul {
+	margin: 0;
+	padding: 0;
+	list-style: none;
 }
 
-.info {
-	background-color: var(--subtle);
+.info li {
+	display: flex;
+	align-items: flex-start;
+	margin-bottom: 12px;
 }
 
-.info p {
-	margin: 0 0 10px;
-}
-
-.info p:last-child {
+.info li:last-child {
 	margin-bottom: 0;
 }
 
-.info .fa-star {
+.info li i {
+	flex: none;
+	width: 16px;
+	margin: 3px 10px 0 0;
+	text-align: center;
+	color: var(--heading);
+}
+
+.info li .fa-star {
 	color: var(--star);
+}
+
+.support {
+	border: 1px solid var(--subtle);
+}
+
+.support h2 .fa-heart {
+	margin-right: 4px;
+	color: var(--heart);
+}
+
+.support .ways {
+	display: flex;
+	flex-wrap: wrap;
+	margin: 10px -4px -4px;
+}
+
+.support .ways a {
+	display: flex;
+	flex: auto;
+	align-items: center;
+	justify-content: center;
+	box-sizing: border-box;
+	min-height: 32px;
+	margin: 4px;
+	border: 1px solid var(--border);
+	border-radius: 6px;
+	padding: 4px 12px;
+	font-weight: 600;
+	white-space: nowrap;
+	background-color: var(--card);
+	color: var(--link);
+}
+
+.support .ways a:hover {
+	border-color: var(--accent);
+	text-decoration: none;
+	background-color: var(--subtle);
+}
+
+.support .ways a.tip {
+	flex-basis: 100%;
+	border-color: var(--accent);
+	background-color: var(--accent);
+	color: #fff;
+}
+
+.support .ways a.tip:hover {
+	border-color: var(--accent-hover);
+	background-color: var(--accent-hover);
+}
+
+.support .ways a i,
+.support .ways a svg {
+	margin-right: 6px;
+}
+
+.support .ways a svg {
+	fill: currentColor;
 }
 
 /* Save, Close and the "Saved!" message */

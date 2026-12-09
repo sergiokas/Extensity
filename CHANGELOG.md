@@ -30,6 +30,8 @@ as `vX.Y.Z`. Dates give the month of the release. Older releases have only the m
 - The options about apps are only shown when you have apps, and "Show Apps first when grouped" is switched
   off while apps aren't grouped.
 - Extension icons are sharper on high-density screens.
+- The side panels on the options and profiles pages have a new look. "How profiles work" is a short list, and
+  the support panel offers the same three ways to help as the popup: leave a tip, rate and share.
 - The star and X buttons in the popup header are now a single heart. It opens a bar under the header to share
   Extensity on X, rate it on the Chrome Web Store or leave a tip on Ko-fi.
 - The popup opens faster and no longer shows an empty list for a moment or changes size while it loads. It
