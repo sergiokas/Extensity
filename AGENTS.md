@@ -25,6 +25,7 @@ Requires Node 20.11+.
 | E2E against the minified build | `npm run test:dist` |
 | Last HTML report | `npm run test:report` |
 | Store screenshots and promo tiles | `npm run screenshots` (writes `graphics/screenshots/` and `graphics/promo/`) |
+| Icon font, after adding or removing an icon | `npm run icons` (writes `src/fonts/icons.woff2` and `src/styles/icons.min.css`) |
 
 Run Playwright through these npm scripts: they pass `-c tests` so `tests/playwright.config.ts` is used. A bare
 `npx playwright test` from the root still finds the specs, but runs them with Playwright's defaults and writes
@@ -49,13 +50,14 @@ To try changes by hand: `chrome://extensions` → Developer mode → *Load unpac
 | `src/options.html` + `src/js/options.js` | Options page. |
 | `src/profiles.html` + `src/js/profiles.js` | Profile editor. |
 | `src/js/engine.js` | Shared Knockout models and extenders used by every page (`OptionsCollection`, `ProfileCollectionModel`, `ExtensionCollectionModel`, `persistable`, ...). |
-| `src/js/libs/` | Vendored Knockout 3.5.3, knockout-secure-binding 0.5.5, Underscore 1.13.8, underscore.string 2.4.0. **Do not edit**; replace whole files to upgrade. |
-| `src/styles/` | Plain CSS. `index.css` = popup, `options.css` = options + profiles. `normalize.css` (v8) and `font-awesome.min.css` (4.7) are vendored: don't edit. |
-| `src/images/`, `src/fonts/` | Icons, Font Awesome 4 webfont. |
+| `src/js/libs/` | Vendored Knockout 3.5.3, knockout-secure-binding 0.5.5, Underscore 1.13.8. **Do not edit**; replace whole files to upgrade. |
+| `src/styles/` | Plain CSS. `index.css` = popup, `options.css` = options + profiles. `normalize.css` (v8) is vendored and `icons.min.css` is generated (`npm run icons`): don't edit either. |
+| `src/images/`, `src/fonts/` | Icons, and `icons.woff2`: the Font Awesome 4.7 glyphs the pages use (generated). |
 | `graphics/` | Store artwork (not shipped): icon, `screenshots/`, promo tiles in `promo/`, and the listing text in `store-listing.md`. |
 | `CHANGELOG.md` | Release history (see *Build and release*). |
 | `Makefile` | Release build: copies `src/` (`SRC`, `FILES`, `DIRS`) into `dist/`, minifies, zips. |
 | `scripts/check.mjs` | Static checks (see below). |
+| `scripts/icons.mjs` | Builds the icon font and its stylesheet from the `fa-*` classes used in `src/` (`npm run icons`). |
 | `scripts/screenshots.mjs` | Chrome Web Store screenshots and promo tiles (`npm run screenshots`). Shows the real pages with made-up extensions. |
 | `tests/playwright.config.ts` | Playwright config. |
 | `tests/e2e/` | Playwright specs; `fixtures.ts` holds the browser setup and helpers. |
@@ -83,8 +85,7 @@ To try changes by hand: `chrome://extensions` → Developer mode → *Load unpac
   `<script>` order matters: libs → `engine.js` → page script. Match the existing style; modest modernization is
   fine within the compatibility limits above. Don't introduce a build step, framework, ES modules or TypeScript
   into the extension itself unless asked.
-- Use Underscore (`_`) for collections. `_.str` (underscore.string) is loaded in the popup and profiles page,
-  **not** in `options.html`.
+- Use Underscore (`_`) for collections. `prune()` in `engine.js` shortens names for display.
 - Bindings use **knockout-secure-binding** (KSB): write `data-sbind="..."`, never `data-bind`. See *Bindings*
   below; keep logic in view models.
 - **MV3 CSP:** no inline `<script>` code, no `on*=` attributes, no `eval`/`new Function`. Knockout templates use
@@ -107,8 +108,17 @@ constructor(s), builds `vm`, sets `ko.bindingProvider.instance = new ko.secureBi
 timeout to work around an old Chrome popup sizing bug; keep both.
 
 Models in `engine.js` start their `chrome.management` / `chrome.storage` reads in the constructor and fill
-observables from the callbacks, so everything renders empty first and updates when the data arrives. Code that
-runs right after construction sees no data yet.
+observables from the callbacks. Code that runs right after construction sees no data yet. The options and
+profiles pages render empty first and update when the data arrives. The popup waits: it applies its bindings
+once `vm.loaded` is true (extensions, options, profiles and platform are in), or after a second if an answer
+never comes, and `#content` stays hidden until then (`body.loading`). That way the popup is drawn once instead
+of changing size as each answer arrives.
+
+Initial reads of `chrome.storage.sync` go through `syncRead(keys, callback)` in `engine.js`. Reads made in the
+same turn are sent as one request, and the callbacks run together when it is answered, each with the whole
+result and with `chrome.runtime.lastError` set if it failed. Use it for any new startup read, so the popup keeps
+to a single round trip. Fill an `observableArray` with one assignment, not a `push` per item: each push
+re-renders the list.
 
 ### Knockout patterns
 
@@ -119,12 +129,34 @@ runs right after construction sees no data yet.
 - `ExtensionModel.status` is the write path: setting it calls `chrome.management.setEnabled` right away, with no
   confirmation or error handling. Pages read extension state once when they load and don't listen for changes
   made elsewhere; the popup is rebuilt on every open, so that is enough there.
-- `ExtensionModel.shortName` is an eager `ko.computed` that uses `_.str`, so `ExtensionCollectionModel` can't be
-  used in `options.html` unless underscore.string is added to that page.
-- Extensity leaves itself (matched by the name `"Extensity"`) and themes out of the list.
+- Extensity leaves itself (matched by id, `chrome.runtime.id`) and themes out of the list. Don't match by
+  name: another extension can call itself "Extensity" and would be hidden.
 - Chrome Apps only run on ChromeOS (`chrome.runtime.getPlatformInfo` reports `os: 'cros'`); elsewhere
   `chrome.management.launchApp` rejects them as deprecated. Off ChromeOS the popup lists only hosted apps and
   opens their `appLaunchUrl` in a tab.
+
+### Popup performance: what was tried and dropped
+
+A performance pass in December 2026 (#132) removed the costs that could be measured: six storage reads at
+startup, a render per answer, a render per list item and a 108 KB icon font. With 150 extensions, opening the
+popup went from about 145 ms to about 87 ms (in a headless tab, so only good for comparing). Three further
+ideas were dropped. Don't redo them without a measurement that shows a gain:
+
+- **Making every `ko.computed` a `ko.pureComputed`**, and preparing the search query once per list instead of
+  once per item. Tried and measured: a search keystroke took 1.6 to 2.0 ms before and after, and opening the
+  popup stayed within run-to-run noise. Updating the list in the page is what a keystroke costs, not the
+  computeds. The change was safe (all tests passed) but did nothing, so it was reverted.
+- **Plain values instead of observables for `ExtensionModel` fields that never change** (`id`, `name`,
+  `isApp`, `optionsUrl`, `installType`). Not tried. It changes every `id()` / `name()` / `isApp()` call and
+  several bindings on all three pages, to save creating a few hundred observables, which the result above
+  suggests is well under a millisecond.
+- **Rate-limiting `enabled` / `disabled` and their plucks** so that activating a profile doesn't recompute them
+  for each extension it switches. Not tried or measured. It is the same kind of cost as the first idea, paid
+  once per profile click, and `rateLimit` would make those values update asynchronously, which the master
+  switch and `setProfile` read right after changing them.
+
+To measure the popup, open `index.html` in a tab with an init script that makes `chrome.management.getAll`
+return many fake extensions (as the `popup: loading` tests do), and time from navigation to the full list.
 
 ### Bindings (knockout-secure-binding 0.5.5)
 
@@ -147,8 +179,11 @@ Knockout catches people out:
 ### HTML and CSS
 
 - Icons are Font Awesome **4.7** classes (`fa fa-toggle-on`, `fa-user-circle-o`). Names from Font Awesome 5+ don't
-  exist in the bundled font and render as nothing. The X logo in the popup header isn't in that font, so it is an
-  inline `<svg>`.
+  exist in that version. Only the icons in use are shipped: `npm run icons` finds the `fa-*` names in `src/` and
+  cuts the font (from the `font-awesome` dev dependency) down to them. Run it after adding or removing an icon;
+  an icon that isn't in the font renders as nothing, and `npm run check` fails until the font matches. Only
+  `.fa` and the icon classes exist: no `fa-fw`, `fa-spin` or `fa-2x`. The X logo in the popup isn't in Font
+  Awesome 4, so it is an inline `<svg>`.
 - Dark mode is two `@media (prefers-color-scheme: ...)` blocks at the top of each stylesheet, one for `dark` and
   one for `light`. They only define CSS custom properties (`--bg`, `--text`, ...) on `:root`; the rules below use
   them with `var()`. When you add or change a color, update both blocks. Keep text at a contrast ratio of at
@@ -167,8 +202,8 @@ Changing or renaming keys affects every user's synced data and needs a migration
 
 | Area / key | Meaning |
 | --- | --- |
-| sync `showHeader`, `groupApps`, `appsFirst`, `enabledFirst`, `searchBox`, `showOptions`, `keepAlwaysOn`, `showReserved` | Options; written only by *Save* on the options page. Defaults in `OptionsCollection`. |
-| sync `profiles` | `{ [profileName]: extensionId[] }`, written by *Save* on the profiles page. Reserved names: `__always_on` (Always On) and `__favorites` (Favorites); any `__` prefix is reserved. |
+| sync `showHeader`, `groupApps`, `appsFirst`, `enabledFirst`, `searchBox`, `showOptions`, `keepAlwaysOn`, `showReserved` | Options; written only by *Save* on the options page, all of them at once. Defaults in `OptionsCollection`. |
+| sync `profiles` | `{ [profileName]: extensionId[] }`, written by *Save* on the profiles page. Reserved names: `__always_on` (Always On) and `__favorites` (Favorites); any `__` prefix is reserved, and the profiles page refuses a typed name that starts with it. Names are object keys chosen by the user (`constructor`, even a stored `__proto__`): look them up with `_.has`, and set them with `Object.defineProperty`. |
 | sync `localProfiles` | `true` when `profiles` exceeded the sync quota (8 KB per item) and lives in **local** `profiles` instead. |
 | sync `toggled` | Ids switched off by the master switch, restored on the next flip. |
 | sync `activeProfile` | Name of the last activated profile (check mark in the popup). |
@@ -181,7 +216,8 @@ value stays in memory only and is never saved.
 
 How `ProfileCollectionModel` loads profiles. `state` records the outcome:
 
-- `localProfiles` decides which area is read. The other copy is never cleaned up.
+- `localProfiles` decides which copy is used. It is read from sync together with the sync copy of `profiles`;
+  the local copy is read only when it is set. The other copy is never cleaned up.
 - `loaded`: the read worked. No stored `profiles` means none are saved, and the list is empty.
 - `fallback`: `localProfiles` points to local storage but there is no local copy (another computer, or local
   storage wiped by a reinstall). The older sync copy is shown instead, with a warning on the profiles page.
@@ -189,6 +225,12 @@ How `ProfileCollectionModel` loads profiles. `state` records the outcome:
   says which). The list stays empty. The profiles page explains it and offers *Try again* (`reload()`), and
   warns that saving replaces what couldn't be loaded. No dead ends: never leave the user unable to save.
 - `loading` until one of those. Pages wait for it before they count as ready.
+
+`OptionsCollection` follows the same rules with less state: `loaded` turns true when its read is answered, and
+`loadError` holds Chrome's message if it failed (the observables then hold the defaults). `save(callback,
+overwrite)` writes nothing while loading, needs `overwrite` after a failed load, and reports errors like the
+profiles one. `reload()` reads again. The options page explains a failed load or save in `#messages`, offers
+*Try again*, and asks before saving the defaults over options it couldn't load.
 
 The profiles page shows every load and save problem, and the quota note, in `#messages`: full-width `.alert`
 boxes between the header and the content. Each is one column: icon and bold title, a detail sentence, then any
@@ -254,7 +296,8 @@ Treat stored data as irreplaceable:
   - `openPopup()` / `openOptions()` / `openProfiles()` open a page and wait until it is ready: the extension
     list is loaded and the initial `chrome.storage` reads have been answered. Pass a list of
     `{ area, method, key }` to make those storage calls fail with `lastError` (or never answer, with
-    `hang: true`); `failStorageCalls(page, calls)` does the same for a page you open yourself
+    `hang: true`); `failStorageCalls(page, calls)` does the same for a page you open yourself.
+    A page's startup reads of sync storage are one request (`syncRead`), so failing one key fails them all
   - `seed({ sync, local })` presets storage **before** opening a page
   - `storage(area)` reads storage
   - `ids()` maps fixture keys to extension ids; `installed()` lists everything `chrome.management` reports

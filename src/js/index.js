@@ -22,12 +22,6 @@ document.addEventListener("DOMContentLoaded", function() {
       return self.any() ? 'fa-toggle-off' : 'fa-toggle-on';
     });
 
-    var disableFilterFn = function(item) {
-      // Filter out Always On extensions when disabling, if option is set.
-      if (!self.opts.keepAlwaysOn()) return true;
-      return !_(self.profiles.alwaysOn().items()).contains(item.id());
-    };
-
     self.flip = function() {
       if (self.any()) {
         // Re-enable
@@ -40,7 +34,11 @@ document.addEventListener("DOMContentLoaded", function() {
       } else {
         // Disable
         self.toggled(self.exts.enabled.pluck());
-        self.exts.enabled.disable(disableFilterFn);
+        // Leave Always On extensions enabled, if the option is set.
+        var kept = self.opts.keepAlwaysOn() ? self.profiles.alwaysOn().items() : [];
+        self.exts.enabled.disable(function(item) {
+          return !_(kept).contains(item.id());
+        });
       }
     };
   };
@@ -80,8 +78,16 @@ document.addEventListener("DOMContentLoaded", function() {
 
     // Stays false until the platform is known, so apps that can't run are never shown.
     self.chromeOS = ko.observable(false);
+    self.platformKnown = ko.observable(false);
     chrome.runtime.getPlatformInfo(function(info) {
-      self.chromeOS(info.os === 'cros');
+      self.chromeOS(!!info && info.os === 'cros');
+      self.platformKnown(true);
+    });
+
+    // True once everything the popup shows has arrived: extensions, options, profiles and the platform.
+    self.loaded = ko.pureComputed(function() {
+      return self.exts.loaded() && self.opts.loaded() && self.platformKnown() &&
+        self.profiles.state() !== "loading";
     });
 
     // Private helpers
@@ -112,10 +118,6 @@ document.addEventListener("DOMContentLoaded", function() {
     var filterProfileFn = function(i) {
       if (!i.reserved()) return true;
       return self.opts.showReserved() && i.hasItems();
-    };
-
-    var filterFavoriteFn = function(i) {
-      return self.profiles.favorites().contains(i);
     };
 
     var nameSortFn = function(i) {
@@ -170,8 +172,10 @@ document.addEventListener("DOMContentLoaded", function() {
     }).extend({countable: null});
 
     self.listedFavorites = ko.computed(function() {
+      // Looked up once, not for every extension.
+      var favorites = self.profiles.favorites();
       return _(self.exts.extensions()).chain()
-        .filter(filterFavoriteFn)
+        .filter(favorites.contains)
         .filter(filterFn)
         .sortBy(nameSortFn)
         .sortBy(statusSortFn)
@@ -214,7 +218,19 @@ document.addEventListener("DOMContentLoaded", function() {
   _.defer(function() {
     vm = new ExtensityViewModel();
     ko.bindingProvider.instance = new ko.secureBindingsProvider({});
-    ko.applyBindings(vm, document.body);
+
+    // Render once, when the data is in, so the popup doesn't show an empty list first and then change
+    // size as each answer arrives. The list stays hidden until then (body.loading in index.css).
+    var bound = false;
+    var bind = function() {
+      if (bound) return;
+      bound = true;
+      ko.applyBindings(vm, document.body);
+      document.body.className = "";
+    };
+    ko.when(vm.loaded, bind);
+    // Don't leave the popup empty if an answer never comes: show what there is.
+    window.setTimeout(bind, 1000);
   });
 
   // Workaround for Chrome bug https://bugs.chromium.org/p/chromium/issues/detail?id=307912

@@ -1,4 +1,5 @@
-import { test, expect, popup, waitForPageReady, ALL_NAMES } from './fixtures';
+import type { Page } from '@playwright/test';
+import { test, expect, popup, failStorageCalls, waitForPageReady, ALL_NAMES } from './fixtures';
 
 const DEFAULTS = {
   showHeader: true,
@@ -96,4 +97,85 @@ test.describe('options page', () => {
       await expect(page.locator('body')).toHaveCSS('background-color', background);
     });
   }
+});
+
+test.describe('options page: storage safety', () => {
+  const STORED = { ...DEFAULTS, showHeader: false, enabledFirst: true };
+  const loadError = (page: Page) => page.locator('#load-error');
+  const saveError = (page: Page) => page.locator('#save-error');
+
+  /** Click Save and answer the confirmation it is expected to ask for. */
+  async function saveAnswering(page: Page, accept: boolean) {
+    const dialog = page.waitForEvent('dialog');
+    const click = page.locator('#save').click();
+    const asked = await dialog;
+    expect(asked.message()).toContain("couldn't be loaded");
+    await (accept ? asked.accept() : asked.dismiss());
+    await click;
+  }
+
+  test('a failed read is explained, and Save asks before replacing the stored options', async ({ extensity }) => {
+    await extensity.seed({ sync: STORED });
+    const page = await extensity.openOptions([{ area: 'sync', method: 'get', key: 'showHeader' }]);
+
+    await expect(loadError(page)).toContainText("Your options couldn't be loaded.");
+    await expect(loadError(page)).toContainText('simulated sync.get failure');
+    await expect(loadError(page)).toContainText('default options, not yours');
+    await expect(page.locator('#showHeader')).toBeChecked(); // the default, not the stored value
+
+    await saveAnswering(page, false);
+    await expect(page.locator('#save-result')).not.toHaveClass('visible');
+    expect(await extensity.storage()).toEqual(STORED);
+
+    await page.locator('#searchBox').uncheck();
+    await saveAnswering(page, true);
+    await expect(page.locator('#save-result')).toHaveClass('visible');
+    await expect(page.locator('#messages')).toBeHidden();
+    await expect.poll(() => extensity.storage()).toEqual({ ...DEFAULTS, searchBox: false });
+  });
+
+  test('Try again loads the stored options after a failed read', async ({ extensity }) => {
+    await extensity.seed({ sync: { showHeader: false } });
+    const page = await extensity.openOptions([{ area: 'sync', method: 'get', key: 'showHeader', times: 1 }]);
+    await expect(loadError(page)).toBeVisible();
+    await page.locator('#appsFirst').check(); // an unsaved change
+
+    await page.locator('#retry').click();
+
+    await expect(page.locator('#messages')).toBeHidden();
+    await expect(page.locator('#showHeader')).not.toBeChecked(); // what is stored
+    await expect(page.locator('#appsFirst')).not.toBeChecked(); // not stored: back to its default
+    await page.locator('#save').click(); // no confirmation now
+    await expect(page.locator('#save-result')).toHaveClass('visible');
+    await expect.poll(() => extensity.storage()).toEqual({ ...DEFAULTS, showHeader: false });
+  });
+
+  test('a failed save says so and does not confirm', async ({ extensity }) => {
+    await extensity.seed({ sync: STORED });
+    const page = await extensity.openOptions([{ area: 'sync', method: 'set', key: 'showHeader', times: 1 }]);
+    await page.locator('#searchBox').uncheck();
+    await page.locator('#save').click();
+
+    await expect(saveError(page)).toContainText("Your options couldn't be saved.");
+    await expect(saveError(page)).toContainText('simulated sync.set failure');
+    await expect(page.locator('#save-result')).not.toHaveClass('visible');
+    expect(await extensity.storage()).toEqual(STORED);
+
+    await page.locator('#save').click(); // works this time
+    await expect(page.locator('#save-result')).toHaveClass('visible');
+    await expect(page.locator('#messages')).toBeHidden();
+    await expect.poll(() => extensity.storage()).toEqual({ ...STORED, searchBox: false });
+  });
+
+  test('Save stays off until the options have loaded', async ({ extensity }) => {
+    await extensity.seed({ sync: STORED });
+    const page = await extensity.context.newPage();
+    await failStorageCalls(page, [{ area: 'sync', method: 'get', key: 'showHeader', hang: true }]);
+    await page.goto(extensity.url('options.html'));
+    await page.waitForFunction(() => !!window.vm);
+
+    await expect(page.locator('#save')).toBeDisabled();
+    expect(await page.evaluate(() => new Promise((resolve) => window.vm.options.save(resolve)))).toEqual({ reason: 'loading' });
+    expect(await extensity.storage()).toEqual(STORED);
+  });
 });

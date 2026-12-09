@@ -6,9 +6,11 @@
 //  - everything referenced is shipped by the Makefile (FILES/DIRS) and source JS/CSS is minified (JS/CSS)
 //  - HTML respects the MV3 CSP: no inline <script> code, no inline on* handlers, data-sbind not data-bind
 //  - first-party JS parses
+//  - the icon font (npm run icons) has exactly the Font Awesome icons the pages use
 import fs from 'node:fs';
 import path from 'node:path';
 import vm from 'node:vm';
+import { ICONS_CSS, usedIcons, definedIcons } from './icons.mjs';
 
 const repo = path.resolve(import.meta.dirname, '..');
 
@@ -85,6 +87,17 @@ const minifiedCss = makeVar('CSS');
 for (const file of list('styles', /^(?!.*\.min\.css$).*\.css$/)) {
   if (!minifiedCss.includes(path.basename(file))) fail(`${at(file)}: add it to CSS in the Makefile so the build minifies it`);
 }
+
+// Icons: one that is used but not in the generated font renders as nothing.
+const usedIconNames = usedIcons();
+const builtIconNames = exists(ICONS_CSS) ? definedIcons(read(ICONS_CSS)) : [];
+const missingIcons = usedIconNames.filter((name) => !builtIconNames.includes(name));
+const unusedIcons = builtIconNames.filter((name) => !usedIconNames.includes(name));
+if (missingIcons.length) fail(`${at(ICONS_CSS)}: missing ${missingIcons.join(', ')}; run \`npm run icons\``);
+if (unusedIcons.length) fail(`${at(ICONS_CSS)}: ${unusedIcons.join(', ')} no longer used; run \`npm run icons\``);
+const iconFont = read(ICONS_CSS).match(/url\('([^']+)'\)/)?.[1];
+if (iconFont) checkRef(ICONS_CSS, path.posix.join(path.posix.dirname(ICONS_CSS), iconFont));
+else fail(`${at(ICONS_CSS)}: no font url; run \`npm run icons\``);
 
 if (errors.length) {
   console.error(`check: ${errors.length} problem(s)\n${errors.map((e) => `  - ${e}`).join('\n')}`);

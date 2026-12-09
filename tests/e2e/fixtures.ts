@@ -39,8 +39,8 @@ type ExtensionPage = 'index.html' | 'options.html' | 'profiles.html';
 type StorageArea = 'sync' | 'local';
 
 /**
- * A chrome.storage call to make fail: `get` of `key`, or a `set` that writes `key`. With `hang`, the call is
- * never answered instead. With `times`, only the first `times` matching calls fail; later ones work.
+ * A chrome.storage call to make fail: a `get` that reads `key` (alone or with other keys, which then fail
+ * with it), or a `set` that writes `key`. With `hang`, the call is never answered instead. With `times`, only the first `times` matching calls fail; later ones work.
  */
 export type FailingStorageCall = {
   area: StorageArea;
@@ -60,7 +60,7 @@ export async function failStorageCalls(page: Page, calls: FailingStorageCall[]):
     const remaining = failing.map((c) => c.times ?? Infinity);
     const find = (area: string, method: string, keys: unknown) => {
       const i = failing.findIndex((c, j) => remaining[j] > 0 && c.area === area && c.method === method &&
-        (method === 'get' ? keys === c.key : !!keys && typeof keys === 'object' && c.key in keys));
+        (method === 'get' ? keys === c.key || (Array.isArray(keys) && keys.includes(c.key)) : !!keys && typeof keys === 'object' && c.key in keys));
       if (i === -1) return undefined;
       remaining[i]--;
       return failing[i];
@@ -190,6 +190,8 @@ export async function waitForPageReady(page: Page): Promise<void> {
     const exts = window.vm.exts; // popup and profiles page; options page has none
     return !exts || exts.extensions().length >= n;
   }, ALL_NAMES.length);
+  // The popup applies its bindings once everything has loaded.
+  await page.waitForFunction(() => !document.body.classList.contains('loading'));
 }
 
 /**

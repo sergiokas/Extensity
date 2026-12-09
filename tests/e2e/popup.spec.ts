@@ -326,6 +326,90 @@ test.describe('popup: display options', () => {
   }
 });
 
+test.describe('popup: loading', () => {
+  /** Open the popup with `init` run before its scripts, to fake or record chrome.* calls. */
+  async function openPopupWith(extensity: Extensity, init: () => void): Promise<Page> {
+    const page = await extensity.context.newPage();
+    await page.addInitScript(init);
+    await page.goto(extensity.url('index.html'));
+    return page;
+  }
+
+  test('lists another extension that is also named Extensity', async ({ extensity }) => {
+    const page = await openPopupWith(extensity, () => {
+      const getAll = chrome.management.getAll.bind(chrome.management);
+      (chrome.management as any).getAll = (cb: (items: unknown[]) => void) => getAll((items) => cb([...items, {
+        id: 'impostor', name: 'Extensity', type: 'extension', isApp: false, enabled: true, mayDisable: true, installType: 'normal',
+      }]));
+    });
+    await waitForPageReady(page);
+    await expect(popup.rowNames(page)).toHaveText(['Extensity', ...ALL_NAMES]);
+  });
+
+  test('shortens long names at a word, or mid-word when there is no earlier one', async ({ extensity }) => {
+    const page = await openPopupWith(extensity, () => {
+      const fake = (id: string, name: string) => ({ id, name, type: 'extension', isApp: false, enabled: true, mayDisable: true, installType: 'normal' });
+      (chrome.management as any).getAll = (cb: (items: unknown[]) => void) => cb([
+        fake('a', 'An extension with a very long name that goes on and on'),
+        fake('b', 'Z'.repeat(50)),
+      ]);
+    });
+    await page.waitForFunction(() => !document.body.classList.contains('loading'));
+    await expect(popup.rowNames(page)).toHaveText(['An extension with a very long name that...', 'Z'.repeat(40) + '...']);
+  });
+
+  test('reads sync storage once, and local storage only when the profiles live there', async ({ extensity }) => {
+    const record = () => {
+      const reads: string[] = [];
+      (window as any).reads = reads;
+      for (const area of ['sync', 'local']) {
+        const storage = chrome.storage[area];
+        const get = storage.get.bind(storage);
+        storage.get = (keys: unknown, callback?: unknown) => {
+          if (typeof callback === 'function') reads.push(area); // the page's reads; the helpers use promises
+          return get(keys, callback);
+        };
+      }
+    };
+    const reads = (page: Page) => page.evaluate(() => (window as any).reads as string[]);
+    const ids = await extensity.ids();
+
+    await extensity.seed({ sync: { profiles: { Work: [ids.alpha] }, showHeader: false, activeProfile: 'Work' } });
+    let page = await openPopupWith(extensity, record);
+    await waitForPageReady(page);
+    await expect(popup.profiles(page)).toHaveText(['Work']);
+    await expect(page.locator('#header')).toHaveCount(0);
+    expect(await reads(page)).toEqual(['sync']);
+
+    await extensity.seed({ sync: { localProfiles: true }, local: { profiles: { Home: [ids.bravo] } } });
+    page = await openPopupWith(extensity, record);
+    await waitForPageReady(page);
+    await expect(popup.profiles(page)).toHaveText(['Home']);
+    expect(await reads(page)).toEqual(['sync', 'local']);
+  });
+
+  test('keeps the list hidden until everything has loaded, instead of showing it empty', async ({ extensity }) => {
+    const page = await openPopupWith(extensity, () => {
+      const getAll = chrome.management.getAll.bind(chrome.management);
+      (chrome.management as any).getAll = (cb: (items: unknown[]) => void) => { (window as any).answer = () => getAll(cb); };
+    });
+    await page.waitForFunction(() => !!window.vm && !!(window as any).answer);
+    await expect(page.locator('#header')).toBeVisible();
+    await expect(page.locator('#content')).toBeHidden();
+
+    await page.evaluate(() => (window as any).answer());
+    await expect(popup.rowNames(page)).toHaveText(ALL_NAMES);
+    await expect(page.locator('#content .empty')).toBeHidden();
+  });
+
+  test('shows what it has when an answer never comes', async ({ extensity }) => {
+    const page = await openPopupWith(extensity, () => {
+      (chrome.runtime as any).getPlatformInfo = () => {};
+    });
+    await expect(popup.rowNames(page)).toHaveText(ALL_NAMES);
+  });
+});
+
 // Chrome Apps can't be loaded as fixtures, so these tests fake what chrome.management reports and
 // record the calls a click makes instead of letting them through.
 test.describe('popup: apps', () => {
