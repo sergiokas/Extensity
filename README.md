@@ -77,10 +77,11 @@ settings, which sync through your own Chrome account. It asks for two permission
 
 ## What's new
 
-The latest release, 1.15.0, redesigns the popup, options and profiles pages, with higher-contrast colors in
-light and dark mode. Saved profiles are better protected: the profiles page says when they couldn't be loaded,
-and never saves over them without asking. It also updates the bundled libraries and makes app launching more
-reliable outside ChromeOS. See the [changelog](CHANGELOG.md) for the full release history.
+The latest release, 1.16.0, makes the popup usable from the keyboard and with screen readers, and opens it
+faster: the list is drawn once, without changing size while it loads. Profiles can be renamed, and the options
+and profiles pages tell you about unsaved changes and about options that couldn't be loaded or saved. A heart
+in the popup header replaces the star and X buttons, with ways to share, rate or leave a tip. See the
+[changelog](CHANGELOG.md) for the full release history.
 
 ## Development
 

@@ -7,6 +7,8 @@ as `vX.Y.Z`. Dates give the month of the release. Older releases have only the m
 
 ## [Unreleased]
 
+## [1.16.0] - 2026-12
+
 ### Added
 
 - The popup can be used from the keyboard: Tab or the arrow keys move through profiles and extensions, Enter or
@@ -66,11 +68,6 @@ as `vX.Y.Z`. Dates give the month of the release. Older releases have only the m
 
 - Extensity's pages now run under a stricter content security policy: styles and fonts only from the extension
   itself, and no connections to any server.
-
-### Development
-
-- Added `.github/FUNDING.yml`, so the repository shows a *Sponsor* button that links to Ko-fi and the support
-  page.
 
 ## [1.15.0] - 2026-12
 
@@ -351,7 +348,8 @@ as `vX.Y.Z`. Dates give the month of the release. Older releases have only the m
 
 - Scrollbar for very long extension lists.
 
-[Unreleased]: https://github.com/sergiokas/Extensity/compare/v1.15.0...HEAD
+[Unreleased]: https://github.com/sergiokas/Extensity/compare/v1.16.0...HEAD
+[1.16.0]: https://github.com/sergiokas/Extensity/compare/v1.15.0...v1.16.0
 [1.15.0]: https://github.com/sergiokas/Extensity/compare/v1.14.0...v1.15.0
 [1.14.0]: https://github.com/sergiokas/Extensity/compare/v1.13.0...v1.14.0
 [1.13.0]: https://github.com/sergiokas/Extensity/compare/v1.12.0...v1.13.0
