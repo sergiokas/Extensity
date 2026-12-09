@@ -127,8 +127,9 @@ re-renders the list.
   `pluckable` (`.pluck()` returns the ids), `toggleable` (`.enable(fn)`, `.disable(fn)`, `.toggle(fn)` over items
   that pass `fn`), `persistable` (see *Storage model*).
 - `ExtensionModel.status` is the write path: setting it calls `chrome.management.setEnabled` right away, with no
-  confirmation or error handling. Pages read extension state once when they load and don't listen for changes
-  made elsewhere; the popup is rebuilt on every open, so that is enough there.
+  confirmation. If Chrome refuses, `status` is set back to what `chrome.management.get` reports. Pages read
+  extension state once when they load and don't listen for changes made elsewhere; the popup is rebuilt on
+  every open, so that is enough there.
 - Extensity leaves itself (matched by id, `chrome.runtime.id`) and themes out of the list. Don't match by
   name: another extension can call itself "Extensity" and would be hidden.
 - Chrome Apps only run on ChromeOS (`chrome.runtime.getPlatformInfo` reports `os: 'cros'`); elsewhere
@@ -209,10 +210,12 @@ Changing or renaming keys affects every user's synced data and needs a migration
 | sync `activeProfile` | Name of the last activated profile (check mark in the popup). |
 | sync `dismissals`, `migration` | Legacy, no longer read or written. May still exist in users' synced data. |
 
-`toggled`, `activeProfile` and `localProfiles` use the `persistable` extender, which writes on every change.
-It only loads stored values that are truthy (`if(v[key])`), so a stored `false`, `0` or `""` is ignored and the
-observable keeps its initial value. Keep that in mind before using it for a new key. If its read fails, the
-value stays in memory only and is never saved.
+`toggled` and `activeProfile` use the `persistable` extender, which writes on every change. Setting the value
+to `undefined` removes the key, since `chrome.storage` ignores a write of `undefined`. It only loads stored
+values that are truthy (`if(v[key])`), so a stored `false`, `0` or `""` is ignored and the observable keeps its
+initial value. Keep that in mind before using it for a new key. If its read fails, the value stays in memory
+only and is never saved. If a write fails, `.saveError` on the observable holds Chrome's message until a later
+write works; the popup uses it to warn when the master switch couldn't save what it switched off (`#unsaved`).
 
 How `ProfileCollectionModel` loads profiles. `state` records the outcome:
 
@@ -243,12 +246,15 @@ How `ProfileCollectionModel.save(callback, overwrite)` behaves:
 - Never while `loading` (the *Save* button is disabled then too). After `failed`, only with `overwrite`, which
   the profiles page passes once the user confirms. Keep these guards: they are what stops a failed or
   unfinished load from silently erasing profiles.
-- It tries `chrome.storage.sync` first. If that fails (the quota), it writes `profiles` to local storage and
-  then sets `localProfiles: true`. The sync copy keeps its **older** value, since the failed write changed
-  nothing. If the local write fails too, nothing changes.
+- It tries `chrome.storage.sync` first, writing `profiles` and `localProfiles: false` in one call so the two
+  can't disagree. If that fails (the quota), it writes `profiles` to local storage and then sets
+  `localProfiles: true`, unless sync is already known to hold `true`. The sync copy keeps its **older** value,
+  since the failed write changed nothing. If the local write fails too, nothing changes.
+- `localProfiles` is written only here, and only after the copy it points to. If that pointer write fails, the
+  save is reported as failed: the local copy was written, but it isn't the one that gets loaded.
 - The callback gets `null` on success, otherwise `{reason}`: `"loading"`, `"notLoaded"` (failed load, no
-  `overwrite`) or `"write"` (with Chrome's `message`). Nothing is written in any of those cases.
-- When a sync write succeeds it sets `localProfiles: false` and leaves any older local copy where it is.
+  `overwrite`) or `"write"` (with Chrome's `message`). What gets loaded next time is unchanged in all of those.
+- A sync write that succeeds leaves any older local copy where it is.
 
 ### User data loss is real
 
@@ -435,8 +441,6 @@ The maintainer decides when `master` is ready to release. From there:
 
 ## Known issues
 
-- Clearing the active profile isn't persisted: `unsetProfile()` writes `activeProfile: undefined`, which
-  `chrome.storage` ignores (covered by a `test.fail()` in `popup.spec.ts`).
 - The `persistable` extender only starts saving once its initial storage read returns. A change made before
   then (e.g. flipping the master switch the instant the popup opens) is applied but never saved. A person
   can't click that fast, but automation can.
