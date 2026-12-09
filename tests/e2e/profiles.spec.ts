@@ -230,6 +230,57 @@ test.describe('profiles page', () => {
   });
 });
 
+test.describe('profiles page: names', () => {
+  test('a name starting with two underscores is refused', async ({ extensity }) => {
+    const page = await extensity.openProfiles();
+    await createProfile(page, '__hidden');
+
+    await expect(page.locator('#name-error')).toContainText("can't start with two underscores");
+    await expect(page.locator('#name')).toHaveValue('__hidden'); // left there to be corrected
+    expect(await page.evaluate(() => window.vm.profiles.items().length)).toBe(0);
+
+    await createProfile(page, 'Work');
+    await expect(page.locator('#messages')).toBeHidden();
+    await expect(sidebar.profiles(page)).toHaveText(['Work']);
+  });
+
+  test('Always On and Favorites still open, and leave a typed name alone', async ({ extensity }) => {
+    const page = await extensity.openProfiles();
+    await page.locator('#name').fill('Half typed');
+    await sidebar.reserved(page, 'Favorites').click();
+    await expect(sidebar.reserved(page, 'Favorites')).toHaveClass(/active/);
+    await expect(page.locator('#name')).toHaveValue('Half typed');
+  });
+
+  test('names of built-in object properties work like any other', async ({ extensity }) => {
+    const ids = await extensity.ids();
+    const page = await extensity.openProfiles();
+    for (const name of ['constructor', 'toString']) await createProfile(page, name);
+    await expect(sidebar.profiles(page)).toHaveText(['constructor', 'toString']);
+
+    await page.locator('#save').click();
+    await expect(page.locator('#save-result')).toHaveClass('visible');
+    const all = [ids.alpha, ids.bravo, ids.charlie];
+    expect(Object.entries((await extensity.storage()).profiles)).toEqual([['constructor', all], ['toString', all]]);
+
+    const list = await extensity.openPopup();
+    await expect(popup.profiles(list)).toHaveText(['constructor', 'toString']);
+  });
+
+  test('a stored profile named __proto__ survives a save', async ({ extensity }) => {
+    // Can't be created on the page; it could only come from older versions. Seeded and read as JSON,
+    // since passing such an object through Playwright would drop the key.
+    const stored = () => extensity.helper.evaluate(async () => JSON.stringify((await chrome.storage.sync.get('profiles')).profiles));
+    await extensity.helper.evaluate((json) => chrome.storage.sync.set({ profiles: JSON.parse(json) }), '{"Work":[],"__proto__":["x"]}');
+    expect(await stored()).toBe('{"Work":[],"__proto__":["x"]}');
+
+    const page = await extensity.openProfiles();
+    await page.locator('#save').click();
+    await expect(page.locator('#save-result')).toHaveClass('visible');
+    expect(await stored()).toBe('{"Work":[],"__proto__":["x"]}');
+  });
+});
+
 test.describe('profiles page: storage safety', () => {
   const loadError = (page: Page) => page.locator('#load-error');
   const syncedCopyWarning = (page: Page) => page.locator('#synced-copy');

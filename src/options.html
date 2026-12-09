@@ -4,7 +4,7 @@
 <meta charset="utf-8" />
 <title>Extensity Options</title>
 <link rel="stylesheet" href="styles/options.css" />
-<link rel="stylesheet" href="styles/font-awesome.min.css" />
+<link rel="stylesheet" href="styles/icons.min.css" />
 <script src="js/libs/underscore-min.js"></script>
 <script src="js/libs/knockout-3.5.3.js"></script>
 <script src="js/libs/knockout-secure-binding.min.js"></script>
@@ -19,6 +19,16 @@
 		<a href="/profiles.html">Profiles</a>
 	</nav>
 </header>
+<div id="messages" style="display: none" data-sbind="visible: anyMessage">
+	<div class="alert error" id="load-error" role="alert" data-sbind="visible: loadFailed">
+		<p><i class="fa fa-times-circle"></i> <strong>Your options couldn't be loaded.</strong> <span data-sbind="text: loadErrorDetail"></span></p>
+		<p><strong>This page shows the default options, not yours.</strong> Saving now replaces your stored options with the ones on this page.</p>
+		<p class="action"><button id="retry" data-sbind="click: retry"><i class="fa fa-refresh"></i> Try again</button></p>
+	</div>
+	<div class="alert error" id="save-error" role="alert" data-sbind="visible: saveError">
+		<p><i class="fa fa-times-circle"></i> <strong>Your options couldn't be saved.</strong> <span data-sbind="text: saveErrorDetail"></span></p>
+	</div>
+</div>
 <div id="content">
 	<main id="options" class="card">
 		<h2>Layout</h2>
@@ -60,7 +70,7 @@
 		</div>
 
 		<div class="actions">
-			<button id="save" data-sbind="click: save">Save</button>
+			<button id="save" data-sbind="click: save, enable: options.canSave">Save</button>
 			<a href="#" id="close" data-sbind="click: close">Close</a>
 			<span id="save-result" class="hidden"><i class="fa fa-check"></i> Saved!</span>
 		</div>

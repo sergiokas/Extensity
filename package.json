@@ -16,11 +16,14 @@
     "test:dist": "make && EXTENSITY_PATH=dist playwright test -c tests",
     "test:report": "playwright show-report tests/output/report",
     "screenshots": "node scripts/screenshots.mjs",
+    "icons": "node scripts/icons.mjs",
     "setup": "npm ci && playwright install chromium"
   },
   "devDependencies": {
     "@playwright/test": "^1.65.2",
+    "font-awesome": "4.7.0",
     "sass": "^1.108.2",
+    "subset-font": "2.10.0",
     "uglify-js": "^3.19.3"
   }
 }

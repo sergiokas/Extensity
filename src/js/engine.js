@@ -20,9 +20,40 @@ ko.extenders.toggleable = function(target, option) {
   };
 };
 
+// Read keys from chrome.storage.sync. Reads asked for in the same turn (every model a page builds at
+// startup) go out as one request, and their callbacks run one after the other when it is answered, so
+// the page updates once. Each callback gets the whole result and can check chrome.runtime.lastError,
+// as in a callback given to chrome.storage itself. A failed request fails for all of them.
+var syncRead = (function() {
+  var pending = null;
+
+  var flush = function() {
+    var batch = pending;
+    pending = null;
+    chrome.storage.sync.get(_(batch).chain().pluck("keys").flatten().uniq().value(), function(v) {
+      _(batch).each(function(read) {
+        try {
+          read.callback(v);
+        } catch (e) {
+          // One reader's error mustn't keep the others from getting their answer. Report it later.
+          setTimeout(function() { throw e; }, 0);
+        }
+      });
+    });
+  };
+
+  return function(keys, callback) {
+    if (!pending) {
+      pending = [];
+      Promise.resolve().then(flush);
+    }
+    pending.push({keys: keys, callback: callback});
+  };
+})();
+
 ko.extenders.persistable = function(target, key) {
   // Persists a single observable (or observableArray) in cloud browser storage
-  chrome.storage.sync.get(key, function(v) {
+  syncRead(key, function(v) {
     // If the read failed, keep the value in memory only: don't start saving over what is stored.
     if (chrome.runtime.lastError || !v) return;
 
@@ -58,6 +89,28 @@ ko.extenders.countable = function(target, option) {
   });
 };
 
+// Shorten a string to about `length` characters without cutting a word in half, and end it with "...".
+// Strings that fit are returned as they are. (Same results as prune() in underscore.string 2.4.0, which
+// this replaces, except for a first word longer than `length`: that is cut, where the library left only
+// the "...".)
+var prune = function(str, length) {
+  str = String(str);
+  if (str.length <= length) return str;
+
+  // Letters become "A" and everything else a space, so \w and \s see words in any alphabet.
+  var template = str.slice(0, length + 1).replace(/.(?=\W*\w*$)/g, function(c) {
+    return c.toUpperCase() !== c.toLowerCase() ? "A" : " ";
+  });
+  if (/\w\w$/.test(template)) {
+    // The cut falls inside a word: drop the word.
+    template = template.replace(/\s*\S+$/, "");
+    if (!template) return str.slice(0, length) + "...";
+  } else {
+    template = template.slice(0, template.length - 1).replace(/\s+$/, "");
+  }
+  return template.length + 3 > str.length ? str : str.slice(0, template.length) + "...";
+};
+
 var fadeOutMessage = function(id) {
   var el = document.getElementById(id);
   el.className = "visible";
@@ -84,19 +137,70 @@ var OptionsCollection = function() {
     self[key] = ko.observable(def);
   });
 
+  // True once the stored values were read, or the read failed and the defaults stay.
+  self.loaded = ko.observable(false);
+
+  // Chrome's message when the read failed, otherwise null. The observables then hold the defaults, not
+  // what is stored, and saving needs `overwrite`.
+  self.loadError = ko.observable(null);
+
+  self.canSave = ko.pureComputed(function() {
+    return self.loaded();
+  });
+
   // Save values from all observables.
-  self.save = function(callback) {
-    chrome.storage.sync.set(
-      _(defs).mapObject(function(val, key) { return self[key](); }), callback
-    );
+  self.save = function(callback, overwrite) {
+    // callback(error): error is null on success. Otherwise nothing was written, and error is
+    // {reason: "loading"}, {reason: "notLoaded"} (failed load, no overwrite) or {reason: "write", message}.
+    callback = callback || function() {};
+
+    // Saving writes every option. After an unfinished or failed load those are the defaults, which
+    // would replace the stored options: only with `overwrite`.
+    if (!self.loaded()) {
+      callback({reason: "loading"});
+      return;
+    }
+    if (self.loadError() && !overwrite) {
+      callback({reason: "notLoaded"});
+      return;
+    }
+
+    chrome.storage.sync.set(_(defs).mapObject(function(val, key) { return self[key](); }), function() {
+      var error = chrome.runtime.lastError;
+      if (error) {
+        callback({reason: "write", message: error.message || "unknown error"});
+        return;
+      }
+      self.loadError(null);
+      callback(null);
+    });
   };
 
   // Set observable values from Chrome Storage
-  chrome.storage.sync.get(_(defs).keys(), function(v) {
-    _(v).each(function(val, key) {
-      self[key](val);
+  var load = function() {
+    syncRead(_(defs).keys(), function(v) {
+      var error = chrome.runtime.lastError;
+      if (error || !v) {
+        self.loadError((error && error.message) || "no data returned");
+      } else {
+        self.loadError(null);
+        // An option that isn't stored has its default. (The result may hold keys other models asked for.)
+        _(defs).each(function(def, key) {
+          self[key](_.has(v, key) ? v[key] : def);
+        });
+      }
+      self.loaded(true);
     });
-  });
+  };
+
+  // Read the stored options again, dropping changes that weren't saved. Ignored while a load is running.
+  self.reload = function() {
+    if (!self.loaded()) return;
+    self.loaded(false);
+    load();
+  };
+
+  load();
 };
 
 var ProfileModel = function(name, items) {
@@ -119,7 +223,8 @@ var ProfileModel = function(name, items) {
   });
 
   self.shortName = ko.pureComputed(function() {
-    return reservedNames[self.name()] || _.str.prune(self.name(), 30);
+    // _.has: a profile may be named "constructor" or "toString".
+    return _.has(reservedNames, self.name()) ? reservedNames[self.name()] : prune(self.name(), 30);
   });
 
   self.contains = function(i) {
@@ -204,7 +309,10 @@ var ProfileCollectionModel = function() {
 
     _(self.items()).each(function(i) {
       if (i.name()) {
-        r[i.name()] = _(i.items()).uniq();
+        // Not r[name] = ...: for a profile named "__proto__" that sets r's prototype and stores nothing.
+        Object.defineProperty(r, i.name(), {
+          value: _(i.items()).uniq(), enumerable: true, writable: true, configurable: true
+        });
       }
     });
 
@@ -248,29 +356,23 @@ var ProfileCollectionModel = function() {
     return {damaged: false, message: (error && error.message) || "no data returned"};
   };
 
-  // done(error, profiles): error is a loadError when the read failed or returned something unusable.
-  var readProfiles = function(area, done) {
-    chrome.storage[area].get("profiles", function(v) {
-      if (chrome.runtime.lastError || !v) {
-        done(readError());
-      } else if (!isValid(v.profiles)) {
-        done({damaged: true});
-      } else {
-        done(null, v.profiles);
-      }
-    });
-  };
-
   var fail = function(error) {
     self.loadError(error);
     self.state("failed");
   };
 
+  // Show stored profiles, or fail if they aren't usable.
   var fill = function(profiles, state) {
+    if (!isValid(profiles)) {
+      fail({damaged: true});
+      return;
+    }
     var names = _(profiles || {}).chain().keys().sortBy(sortFn).value();
-    _(names).each(function(name) {
-      self.items.push(new ProfileModel(name, profiles[name]));
+    var models = _(names).map(function(name) {
+      return new ProfileModel(name, profiles[name]);
     });
+    // One update for all of them, after any profile added while they were loading.
+    self.items(self.items().concat(models));
     self.state(state);
   };
 
@@ -278,28 +380,24 @@ var ProfileCollectionModel = function() {
     self.state("loading");
     self.loadError(null);
 
-    chrome.storage.sync.get("localProfiles", function(v) {
+    // localProfiles says which area holds the profiles. The sync copy comes in the same read: it is
+    // the one to show unless localProfiles is set, and the fallback when the local copy is missing.
+    syncRead(["localProfiles", "profiles"], function(v) {
       if (chrome.runtime.lastError || !v) {
         fail(readError());
         return;
       }
-
-      // Pull profiles from sync or local storage as appropriate.
-      var area = v.localProfiles ? "local" : "sync";
-
-      readProfiles(area, function(error, profiles) {
-        if (error) {
-          fail(error);
-        } else if (area === "local" && _.isUndefined(profiles)) {
-          readProfiles("sync", function(syncError, synced) {
-            if (syncError) {
-              fail(syncError);
-            } else {
-              fill(synced, "fallback");
-            }
-          });
+      if (!v.localProfiles) {
+        fill(v.profiles, "loaded");
+        return;
+      }
+      chrome.storage.local.get("profiles", function(local) {
+        if (chrome.runtime.lastError || !local) {
+          fail(readError());
+        } else if (_.isUndefined(local.profiles)) {
+          fill(v.profiles, "fallback");
         } else {
-          fill(profiles, "loaded");
+          fill(local.profiles, "loaded");
         }
       });
     });
@@ -345,7 +443,7 @@ var ExtensionModel = function(item) {
   });
 
   self.shortName = ko.computed(function() {
-    return _.str.prune(self.name(), 40);
+    return prune(self.name(), 40);
   });
 
   self.toggle = function() {
@@ -397,14 +495,19 @@ var ExtensionCollectionModel = function() {
     return _(self.items()).find(function(i) { return i.id() === id; });
   };
 
+  // True once chrome.management has answered.
+  self.loaded = ko.observable(false);
+
   // Initialize
   chrome.management.getAll(function(results) {
-    _(results).chain()
+    // Leave out Extensity itself, by id: another extension may use the same name.
+    var models = _(results).chain()
+      .filter(function(i) { return i.id !== chrome.runtime.id && i.type !== 'theme'; })
       .sortBy(function(i) { return i.name.toUpperCase(); })
-      .each(function(i) {
-        if (i.name !== "Extensity" && i.type !== 'theme') {
-          self.items.push(new ExtensionModel(i));
-        }
-      });
+      .map(function(i) { return new ExtensionModel(i); })
+      .value();
+    // One update for the whole list: adding items one at a time re-renders it for each.
+    self.items(models);
+    self.loaded(true);
   });
 };

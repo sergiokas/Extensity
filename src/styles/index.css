@@ -52,6 +52,11 @@ body {
 	color: var(--text);
 }
 
+/* Until the popup's data has loaded (index.js), so the list is drawn once and never shown empty */
+body.loading #content {
+	display: none;
+}
+
 a {
 	text-decoration: none;
 }

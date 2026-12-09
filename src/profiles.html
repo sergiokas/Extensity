@@ -4,9 +4,8 @@
 <meta charset="utf-8" />
 <title>Extensity Profiles</title>
 <link rel="stylesheet" href="styles/options.css" />
-<link rel="stylesheet" href="styles/font-awesome.min.css" />
+<link rel="stylesheet" href="styles/icons.min.css" />
 <script src="js/libs/underscore-min.js"></script>
-<script src="js/libs/underscore.string.min.js"></script>
 <script src="js/libs/knockout-3.5.3.js"></script>
 <script src="js/libs/knockout-secure-binding.min.js"></script>
 <script src="js/engine.js"></script>
@@ -29,6 +28,9 @@
 	</div>
 	<div class="alert error" id="save-error" role="alert" data-sbind="visible: saveError">
 		<p><i class="fa fa-times-circle"></i> <strong>Your profiles couldn't be saved.</strong> <span data-sbind="text: saveErrorDetail"></span></p>
+	</div>
+	<div class="alert error" id="name-error" role="alert" data-sbind="visible: nameRefused">
+		<p><i class="fa fa-times-circle"></i> <strong>That name can't be used.</strong> Profile names can't start with two underscores.</p>
 	</div>
 	<div class="alert warning" id="synced-copy" data-sbind="visible: showingSyncedCopy">
 		<p><i class="fa fa-warning"></i> <strong>The profiles saved in this browser are missing.</strong> These are the ones last synced with your Google account, which may be older.</p>

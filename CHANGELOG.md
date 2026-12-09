@@ -11,6 +11,20 @@ as `vX.Y.Z`. Dates give the month of the release. Older releases have only the m
 
 - The star and X buttons in the popup header are now a single heart. It opens a bar under the header to share
   Extensity on X, rate it on the Chrome Web Store or leave a tip on Ko-fi.
+- The popup opens faster and no longer shows an empty list for a moment or changes size while it loads. It
+  reads its settings in one request, draws the list once, and ships only the icons it uses, which makes the
+  extension about half the size to download.
+
+- The options page says when your options couldn't be loaded or saved, instead of showing the defaults or
+  "Saved!" regardless. It offers *Try again*, and asks before saving over the stored options.
+- Profile names can no longer start with two underscores. Such a profile was saved but never listed.
+
+### Fixed
+
+- A long name without spaces was shown as just "..." in the popup and the profiles page.
+- A profile named like a built-in property, such as "constructor", showed code instead of its name.
+- An extension that is also named "Extensity" was hidden from the popup and the profiles page, so it couldn't
+  be switched off from there.
 
 ### Development
 

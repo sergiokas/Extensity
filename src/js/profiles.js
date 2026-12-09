@@ -8,6 +8,7 @@ document.addEventListener("DOMContentLoaded", function() {
     self.currentProfile = ko.observable();
     self.addName = ko.observable("");
     self.saveError = ko.observable(null); // the error from the last save, if it failed
+    self.nameRefused = ko.observable(false); // the name just typed starts with the reserved "__"
 
     // Messages at the top of the page share one shape: a bold title, then a detail sentence.
     var chromeSaid = function(message) {
@@ -48,7 +49,8 @@ document.addEventListener("DOMContentLoaded", function() {
     });
 
     self.anyMessage = ko.pureComputed(function() {
-      return self.loadFailed() || !!self.saveError() || self.showingSyncedCopy() || self.showQuotaNote();
+      return self.loadFailed() || !!self.saveError() || self.nameRefused() || self.showingSyncedCopy() ||
+        self.showQuotaNote();
     });
 
     self.currentName = ko.pureComputed(function() {
@@ -72,18 +74,16 @@ document.addEventListener("DOMContentLoaded", function() {
     };
 
     self.selectReserved = function(name) {
-      self.addName("__" + name);
-      self.add();
+      self.nameRefused(false);
+      self.findOrAdd("__" + name);
     };
 
     self.selectByIndex = function(idx) {
       self.currentProfile(self.profiles.items()[idx]);
     };
 
-    self.add = function() {
-      var name = self.addName();
-      if (!name) return;
-
+    // Select the profile with this name, creating it from the enabled extensions if there is none.
+    self.findOrAdd = function(name) {
       var p = self.profiles.find(name);
       if (p) {
         self.currentProfile(p);
@@ -92,6 +92,19 @@ document.addEventListener("DOMContentLoaded", function() {
         self.profiles.add(name, self.exts.enabled.pluck().slice());
         self.selectByIndex(self.profiles.items().length - 1);
       }
+    };
+
+    // The name typed in the form.
+    self.add = function() {
+      var name = self.addName();
+      if (!name) return;
+
+      // "__" marks the built-in profiles (Always On, Favorites). A typed one would be saved but never
+      // listed, so it is refused. The name stays in the field to be corrected.
+      self.nameRefused(name.startsWith("__"));
+      if (self.nameRefused()) return;
+
+      self.findOrAdd(name);
       self.addName("");
     };
 
