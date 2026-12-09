@@ -106,8 +106,13 @@ test.describe('popup: search', () => {
     await expect(popup.rowNames(page)).toHaveText([BRAVO]);
 
     await page.locator('#search input').clear();
-    await page.locator('#search input').press('Backspace'); // value binding updates on keyup
     await expect(popup.rowNames(page)).toHaveText(ALL_NAMES);
+  });
+
+  test('filters on text that arrives without a key press, like a paste with the mouse', async ({ extensity }) => {
+    const page = await extensity.openPopup();
+    await page.locator('#search input').fill('charl'); // sets the value and fires `input`, no key events
+    await expect(popup.rowNames(page)).toHaveText([CHARLIE]);
   });
 
   test('shows an empty state when nothing matches', async ({ extensity }) => {
