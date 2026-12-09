@@ -37,13 +37,18 @@
 	}
 }
 
+/* Rows scrolled into view (keyboard focus) stop below the header and search box, which stay on top */
+html {
+	scroll-padding-top: 72px;
+}
+
 body {
 	overflow-x: hidden;
 	overflow-y: auto;
 	min-width: 290px;
 	min-height: fit-content;
 	margin: 0;
-	padding: 8px 8px 2px;
+	padding: 0 8px 2px;
 	font-family: system-ui, -apple-system, Segoe UI, Roboto, Helvetica Neue, Arial, sans-serif;
 	font-size: 12px;
 	line-height: 16px;
@@ -61,6 +66,15 @@ a {
 	text-decoration: none;
 }
 
+/* Header and search box, kept in view while a long list scrolls under them */
+#top {
+	position: sticky;
+	top: 0;
+	z-index: 1;
+	padding-top: 8px;
+	background-color: var(--bg);
+}
+
 /* Header */
 #header {
 	display: flex;
@@ -73,6 +87,13 @@ a {
 	align-items: center;
 	justify-content: center;
 	outline: none;
+}
+
+/* Keyboard focus: the outline is only removed for mouse clicks */
+#header a:focus-visible {
+	outline: 2px solid var(--accent);
+	outline-offset: 1px;
+	border-radius: 4px;
 }
 
 #header a#title {
@@ -281,13 +302,30 @@ a {
 #content ul li {
 	display: flex;
 	align-items: center;
-	padding: 3px 6px;
+	padding: 4px 6px; /* rows 24px tall: the smallest comfortable target for a finger */
 	border-radius: 4px;
 	cursor: pointer;
 }
 
 #content ul li:hover {
 	background-color: var(--hover);
+}
+
+/* Keyboard focus on a row, or on its options icon */
+#content ul li:focus,
+#content ul li i:focus {
+	outline: none;
+}
+
+#content ul li:focus-visible,
+#content ul li i:focus-visible {
+	outline: 2px solid var(--accent);
+	outline-offset: -2px;
+}
+
+#content ul li i:focus-visible {
+	outline-offset: 1px;
+	border-radius: 3px;
 }
 
 #content ul li img, #content ul li i {
@@ -317,9 +355,12 @@ a {
 	color: var(--muted);
 }
 
+/* The options icon fills the row's height and has room around it, so a tap meant for it doesn't
+   land on the row and toggle the extension. Not `display`: Knockout's `visible` sets that. */
 #content li i.fa-gear {
-	margin-left: auto;
-	padding-left: 8px;
+	align-self: stretch;
+	margin: -4px -6px -4px auto;
+	padding: 5px 8px;
 	font-size: 14px;
 	color: var(--muted);
 }
@@ -336,6 +377,19 @@ a {
 	color: var(--accent);
 }
 
+/* A profile with no extensions: one click on it switches everything off */
+#profiles li em {
+	flex: none;
+	margin-left: 8px;
+	border: 1px solid var(--separator);
+	border-radius: 8px;
+	padding: 0 6px 1px; /* lowercase text sits low in its line box: lift it to the optical centre */
+	font-size: 10px;
+	font-style: normal;
+	line-height: 13px;
+	color: var(--muted);
+}
+
 #profiles li i.fa-check {
 	color: var(--ok);
 }
@@ -344,7 +398,6 @@ a {
 	color: var(--star);
 }
 
-/* Nothing in list */
 /* Warning from the master switch (index.js: unsaved) */
 #content p#unsaved {
 	max-width: 290px;
@@ -360,6 +413,7 @@ a {
 	color: var(--star);
 }
 
+/* Nothing in list */
 #content p.empty {
 	margin: 16px 0;
 	text-align: center;

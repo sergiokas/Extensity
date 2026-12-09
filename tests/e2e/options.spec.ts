@@ -1,20 +1,34 @@
 import type { Page } from '@playwright/test';
-import { test, expect, popup, failStorageCalls, waitForPageReady, ALL_NAMES } from './fixtures';
+import { test, expect, popup, failStorageCalls, waitForPageReady, ALL_NAMES, type Extensity } from './fixtures';
 
 const DEFAULTS = {
   showHeader: true,
   searchBox: true,
+  appsFirst: false, // before groupApps: it can only be changed while grouping is on
   groupApps: true,
-  appsFirst: false,
   enabledFirst: false,
   showOptions: true,
   showReserved: false,
   keepAlwaysOn: false,
 };
 
+/** The options about apps are only shown when there are apps, and Chrome Apps can't be loaded as fixtures. */
+async function openOptionsWithAnApp(extensity: Extensity): Promise<Page> {
+  const page = await extensity.context.newPage();
+  await page.addInitScript(() => {
+    const getAll = chrome.management.getAll.bind(chrome.management);
+    (chrome.management as any).getAll = (cb: (items: unknown[]) => void) => getAll((items) => cb([...items, {
+      id: 'hosted', name: 'Fake Hosted App', type: 'hosted_app', isApp: true, enabled: true, mayDisable: true, installType: 'normal', appLaunchUrl: 'https://example.com/',
+    }]));
+  });
+  await page.goto(extensity.url('options.html'));
+  await waitForPageReady(page);
+  return page;
+}
+
 test.describe('options page', () => {
   test('shows the default values on a fresh install', async ({ extensity }) => {
-    const page = await extensity.openOptions();
+    const page = await openOptionsWithAnApp(extensity);
     for (const [id, checked] of Object.entries(DEFAULTS)) {
       await expect(page.locator(`#${id}`), id).toBeChecked({ checked });
     }
@@ -57,7 +71,7 @@ test.describe('options page', () => {
 
   test('every option round-trips through Save', async ({ extensity }) => {
     const flipped = Object.fromEntries(Object.entries(DEFAULTS).map(([k, v]) => [k, !v]));
-    const page = await extensity.openOptions();
+    const page = await openOptionsWithAnApp(extensity);
     for (const [id, checked] of Object.entries(flipped)) {
       await page.locator(`#${id}`).setChecked(checked);
     }
@@ -73,8 +87,54 @@ test.describe('options page', () => {
 
   test('clicking an option label toggles its checkbox', async ({ extensity }) => {
     const page = await extensity.openOptions();
-    await page.locator('label[for=appsFirst]').click();
-    await expect(page.locator('#appsFirst')).toBeChecked();
+    await page.locator('label[for=enabledFirst]').click();
+    await expect(page.locator('#enabledFirst')).toBeChecked();
+  });
+
+  test('the options about apps are only shown when there are apps', async ({ extensity }) => {
+    const without = await extensity.openOptions();
+    await expect(without.locator('#showOptions')).toBeVisible();
+    await expect(without.locator('#groupApps, #appsFirst')).toHaveCount(0);
+    // Saving still writes them, with the values they had.
+    await without.locator('#save').click();
+    await expect.poll(() => extensity.storage()).toEqual(DEFAULTS);
+
+    const withApp = await openOptionsWithAnApp(extensity);
+    await expect(withApp.locator('#groupApps')).toBeVisible();
+    await expect(withApp.locator('#appsFirst')).toBeVisible();
+  });
+
+  test('"Show Apps first when grouped" is switched off while apps are not grouped', async ({ extensity }) => {
+    const page = await openOptionsWithAnApp(extensity);
+    await expect(page.locator('#appsFirst')).toBeEnabled();
+    await page.locator('#groupApps').uncheck();
+    await expect(page.locator('#appsFirst')).toBeDisabled();
+    await page.locator('#groupApps').check();
+    await expect(page.locator('#appsFirst')).toBeEnabled();
+  });
+
+  test('says when there are unsaved changes, and asks before leaving with them', async ({ extensity }) => {
+    const page = await extensity.openOptions();
+    const asked: string[] = [];
+    page.on('dialog', (dialog) => { asked.push(dialog.type()); dialog.dismiss(); }); // stay on the page
+    await expect(page.locator('#unsaved')).toBeHidden();
+
+    await page.locator('#searchBox').uncheck();
+    await expect(page.locator('#unsaved')).toContainText('You have unsaved changes.');
+    await page.locator('#menu a', { hasText: 'Profiles' }).click();
+    await expect.poll(() => asked).toEqual(['beforeunload']);
+    await expect(page).toHaveURL(extensity.url('options.html'));
+
+    await page.locator('#searchBox').check(); // back to what is stored
+    await expect(page.locator('#unsaved')).toBeHidden();
+
+    await page.locator('#showHeader').uncheck();
+    await page.locator('#save').click();
+    await expect(page.locator('#save-result')).toHaveClass('visible');
+    await expect(page.locator('#unsaved')).toBeHidden();
+    await page.locator('#menu a', { hasText: 'Profiles' }).click();
+    await expect(page).toHaveURL(extensity.url('profiles.html'));
+    expect(asked).toEqual(['beforeunload']); // not asked again
   });
 
   test('the menu links to the profiles page and back', async ({ extensity }) => {
@@ -138,13 +198,13 @@ test.describe('options page: storage safety', () => {
     await extensity.seed({ sync: { showHeader: false } });
     const page = await extensity.openOptions([{ area: 'sync', method: 'get', key: 'showHeader', times: 1 }]);
     await expect(loadError(page)).toBeVisible();
-    await page.locator('#appsFirst').check(); // an unsaved change
+    await page.locator('#enabledFirst').check(); // an unsaved change
 
     await page.locator('#retry').click();
 
     await expect(page.locator('#messages')).toBeHidden();
     await expect(page.locator('#showHeader')).not.toBeChecked(); // what is stored
-    await expect(page.locator('#appsFirst')).not.toBeChecked(); // not stored: back to its default
+    await expect(page.locator('#enabledFirst')).not.toBeChecked(); // not stored: back to its default
     await page.locator('#save').click(); // no confirmation now
     await expect(page.locator('#save-result')).toHaveClass('visible');
     await expect.poll(() => extensity.storage()).toEqual({ ...DEFAULTS, showHeader: false });

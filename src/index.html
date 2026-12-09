@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
 <meta charset="utf-8" />
 <title>Extensity</title>
@@ -12,42 +12,46 @@
 <script src="js/index.js"></script>
 </head>
 <body class="loading">
+<!-- Header and search box: they stay at the top while the list scrolls -->
+<div id="top">
 <!-- ko if: opts.showHeader -->
 <header id="header">
 	<a id="title" href="https://chromewebstore.google.com/detail/extensity/jjmflmamggggndanpgfnpelongoepncg" target="_blank"><img src="images/icon48.png" width="16" height="16" alt="" />Extensity</a>
-	<a class="page" id="support" href="#" title="Support Extensity" aria-controls="support-bar" data-sbind="click: support.toggle, css: {open: support.open}, attr: {'aria-expanded': support.expanded}"><i class="fa fa-heart"></i></a>
-	<a class="page tools" id="chrome-extensions" href="chrome://extensions" target="_blank" title="Chrome Extensions" data-sbind="click: openChromeExtensions"><i class="fa fa-puzzle-piece"></i></a>
-	<a class="page" href="profiles.html" target="_blank" title="Profiles"><i class="fa fa-user-circle-o"></i></a>
-	<a class="page" href="options.html" target="_blank" title="Extensity options"><i class="fa fa-cog"></i></a>
-	<a class="switch" href="#" title="Switch enabled extensions off. Click again to switch back on." data-sbind="click: switch.flip"><i class="fa" data-sbind="css: switch.toggleStyle"></i></a>
+	<a class="page" id="support" href="#" title="Support Extensity" aria-label="Support Extensity" aria-controls="support-bar" data-sbind="click: support.toggle, css: {open: support.open}, attr: {'aria-expanded': support.expanded}"><i class="fa fa-heart" aria-hidden="true"></i></a>
+	<a class="page tools" id="chrome-extensions" href="chrome://extensions" target="_blank" title="Chrome Extensions" aria-label="Chrome Extensions" data-sbind="click: openChromeExtensions"><i class="fa fa-puzzle-piece" aria-hidden="true"></i></a>
+	<a class="page" href="profiles.html" target="_blank" title="Profiles" aria-label="Profiles"><i class="fa fa-user-circle-o" aria-hidden="true"></i></a>
+	<a class="page" href="options.html" target="_blank" title="Extensity options" aria-label="Extensity options"><i class="fa fa-cog" aria-hidden="true"></i></a>
+	<a class="switch" href="#" role="switch" aria-label="Extensions" title="Switch enabled extensions off. Click again to switch back on." data-sbind="click: switch.flip, attr: {'aria-checked': switch.ariaChecked}"><i class="fa" aria-hidden="true" data-sbind="css: switch.toggleStyle"></i></a>
 </header>
 <div id="support-bar" data-sbind="css: {open: support.open}">
 	<a href="https://x.com/intent/tweet?url=https%3A%2F%2Fchromewebstore.google.com%2Fdetail%2Fextensity%2Fjjmflmamggggndanpgfnpelongoepncg&amp;text=Keep%20control%20of%20your%20Chrome%20extensions%20with%20Extensity.%20Quickly%20enable/disable%20any%20extension!" target="_blank" title="Share Extensity on X" data-sbind="click: support.follow"><svg viewBox="0 0 24 24" width="12" height="12" aria-hidden="true"><path d="M18.901 1.153h3.68l-8.04 9.19L24 22.846h-7.406l-5.8-7.584-6.638 7.584H.474l8.6-9.83L0 1.154h7.594l5.243 6.932ZM17.61 20.644h2.039L6.486 3.24H4.298Z" /></svg>Share</a>
-	<a href="https://chromewebstore.google.com/detail/extensity/jjmflmamggggndanpgfnpelongoepncg/reviews" target="_blank" title="Rate Extensity on the Chrome Web Store" data-sbind="click: support.follow"><i class="fa fa-star"></i>Rate</a>
-	<a href="https://ko-fi.com/sergiokas" target="_blank" title="Leave a tip on Ko-fi" data-sbind="click: support.follow"><i class="fa fa-coffee"></i>Leave a tip</a>
-	<a class="close" href="#" title="Close" data-sbind="click: support.toggle"><i class="fa fa-times"></i></a>
+	<a href="https://chromewebstore.google.com/detail/extensity/jjmflmamggggndanpgfnpelongoepncg/reviews" target="_blank" title="Rate Extensity on the Chrome Web Store" data-sbind="click: support.follow"><i class="fa fa-star" aria-hidden="true"></i>Rate</a>
+	<a href="https://ko-fi.com/sergiokas" target="_blank" title="Leave a tip on Ko-fi" data-sbind="click: support.follow"><i class="fa fa-coffee" aria-hidden="true"></i>Leave a tip</a>
+	<a class="close" href="#" title="Close" aria-label="Close" data-sbind="click: support.toggle"><i class="fa fa-times" aria-hidden="true"></i></a>
 </div>
 <!-- /ko -->
 
 <!-- ko if: opts.searchBox -->
-<label id="search"><i class="fa fa-search"></i><input type="text" placeholder="Search" data-sbind="value: search.q, valueUpdate: 'keyup'" tabindex="1" autofocus /></label>
+<label id="search"><i class="fa fa-search" aria-hidden="true"></i><input type="text" placeholder="Search" aria-label="Search extensions" data-sbind="textInput: search.q, event: {keydown: searchKey}" autofocus /></label>
 <!-- /ko -->
+</div>
 
 <main id="content">
 
 	<!-- The master switch couldn't save what it switched off -->
-	<p id="unsaved" role="alert" data-sbind="visible: switch.unsaved"><i class="fa fa-warning"></i><strong>Couldn't save which extensions were switched off.</strong> Switch them back on before closing this popup, or you'll have to enable them one by one.</p>
+	<p id="unsaved" role="alert" data-sbind="visible: switch.unsaved"><i class="fa fa-warning" aria-hidden="true"></i><strong>Couldn't save which extensions were switched off.</strong> Switch them back on before closing this popup, or you'll have to enable them one by one.</p>
 
 	<!-- Profiles -->
 	<section id="profiles" data-sbind="if: listedProfiles.any, visible: !search.q">
 		<h1>Profiles</h1>
 		<ul data-sbind="foreach: listedProfiles">
-			<li data-sbind="click: $parent.setProfile">
-				<i class="fa fa-check" data-sbind="visible: name() == $parent.activeProfile()"></i>
-				<i class="fa fa-lightbulb-o" data-sbind="visible: name() != $parent.activeProfile() && name() == '__always_on'"></i>
-				<i class="fa fa-star" data-sbind="visible: name() != $parent.activeProfile() && name() == '__favorites'"></i>
-				<i class="fa fa-user-circle-o" data-sbind="visible: name() != $parent.activeProfile() && !reserved()"></i>
-				<span data-sbind="text: shortName"></span>
+			<li tabindex="0" role="button" data-sbind="click: $parent.setProfile, event: {keydown: $parent.setProfileKey}, attr: {'aria-pressed': name() == $parent.activeProfile()}">
+				<i class="fa fa-check" aria-hidden="true" data-sbind="visible: name() == $parent.activeProfile()"></i>
+				<i class="fa fa-lightbulb-o" aria-hidden="true" data-sbind="visible: name() != $parent.activeProfile() && name() == '__always_on'"></i>
+				<i class="fa fa-star" aria-hidden="true" data-sbind="visible: name() != $parent.activeProfile() && name() == '__favorites'"></i>
+				<i class="fa fa-user-circle-o" aria-hidden="true" data-sbind="visible: name() != $parent.activeProfile() && !reserved()"></i>
+				<span data-sbind="text: shortName, attr: {title: fullName}"></span>
+				<!-- ko if: !hasItems() --><em title="No extensions in this profile: switching to it turns your extensions off">empty</em><!-- /ko -->
 			</li>
 		</ul>
 	</section>
@@ -81,7 +85,7 @@
 	</section>
 
 	<!-- Nothing in list -->
-	<p class="empty" data-sbind="visible: emptyItems"><i class="fa fa-exclamation-triangle"></i>No Extensions or Apps found.</p>
+	<p class="empty" data-sbind="visible: emptyItems"><i class="fa fa-exclamation-triangle" aria-hidden="true"></i>No Extensions or Apps found.</p>
 </main>
 
 <!-- Workaround for Chrome bug https://bugs.chromium.org/p/chromium/issues/detail?id=307912 -->
@@ -89,11 +93,11 @@
 
 <!-- Extensions toggle on click, apps launch -->
 <script type="text/html" id="item-template">
-	<li data-sbind="click: $parent.activate, css: {extension: !isApp(), app: isApp, disabled: !isApp() && disabled()}">
+	<li tabindex="0" data-sbind="click: $parent.activate, event: {keydown: $parent.activateKey}, attr: {role: role, 'aria-checked': ariaChecked}, css: {extension: !isApp(), app: isApp, disabled: !isApp() && disabled()}">
 		<img width="16" height="16" alt="" data-sbind="attr: {src: icon}" />
-		<span data-sbind="text: shortName"></span>
-		<i class="fa fa-flask" title="Development" data-sbind="visible: isDevelopment"></i>
-		<i class="fa fa-gear" title="Options" data-sbind="visible: $parent.opts.showOptions() && optionsUrl() && !disabled(), click: $parent.launchOptions, clickBubble: false"></i>
+		<span data-sbind="text: shortName, attr: {title: name}"></span>
+		<i class="fa fa-flask" title="Development" role="img" aria-label="Development" data-sbind="visible: isDevelopment"></i>
+		<i class="fa fa-gear" title="Options" role="button" aria-label="Options" tabindex="0" data-sbind="visible: $parent.opts.showOptions() && optionsUrl() && !disabled(), click: $parent.launchOptions, clickBubble: false, event: {keydown: $parent.launchOptionsKey}"></i>
 	</li>
 </script>
 

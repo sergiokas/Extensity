@@ -50,6 +50,14 @@ test.describe('popup: extension list', () => {
     expect(errors).toEqual([]);
   });
 
+  test('an extension without an icon gets the default icon, not an empty box', async ({ extensity }) => {
+    const page = await extensity.openPopup(); // the fixture extensions have no icons
+    const icons = popup.rows(page).locator('img');
+    await expect(icons).toHaveCount(ALL_NAMES.length);
+    await expect.poll(() => icons.evaluateAll((all) => all.map((img) => (img as HTMLImageElement).naturalWidth > 0)))
+      .toEqual(ALL_NAMES.map(() => true));
+  });
+
   test('reflects extensions that were already disabled', async ({ extensity }) => {
     await extensity.setEnabled('alpha', false);
     const page = await extensity.openPopup();
@@ -98,8 +106,27 @@ test.describe('popup: search', () => {
     await expect(popup.rowNames(page)).toHaveText([BRAVO]);
 
     await page.locator('#search input').clear();
-    await page.locator('#search input').press('Backspace'); // value binding updates on keyup
     await expect(popup.rowNames(page)).toHaveText(ALL_NAMES);
+  });
+
+  test('filters on text that arrives without a key press, like a paste with the mouse', async ({ extensity }) => {
+    const page = await extensity.openPopup();
+    await page.locator('#search input').fill('charl'); // sets the value and fires `input`, no key events
+    await expect(popup.rowNames(page)).toHaveText([CHARLIE]);
+  });
+
+  test('Enter toggles the extension when the search leaves a single match', async ({ extensity }) => {
+    const page = await extensity.openPopup();
+    await page.locator('#search input').pressSequentially('fixture'); // all three match
+    await page.keyboard.press('Enter');
+    await page.locator('#search input').fill('brav');
+    await expect(popup.rowNames(page)).toHaveText([BRAVO]);
+    await page.keyboard.press('Enter');
+
+    await expect(popup.row(page, BRAVO)).toHaveClass(/disabled/);
+    await expect.poll(() => extensity.enabledState()).toEqual({ alpha: true, bravo: false, charlie: true });
+    await expect(page.locator('#search input')).toHaveValue('brav'); // still there, and still focused
+    await expect(page.locator('#search input')).toBeFocused();
   });
 
   test('shows an empty state when nothing matches', async ({ extensity }) => {
@@ -274,7 +301,7 @@ test.describe('popup: profiles', () => {
       },
     });
     const page = await extensity.openPopup();
-    await expect(popup.profiles(page)).toHaveText(['Always On', 'Favorites', 'Work']);
+    await expect(popup.profiles(page).locator('span')).toHaveText(['Always On', 'Favorites', 'Work']);
   });
 
   test('lists favorites in their own section', async ({ extensity }) => {
@@ -320,7 +347,7 @@ test.describe('popup: profiles', () => {
     const long = 'A profile name that is much longer than thirty characters';
     await extensity.seed({ sync: { profiles: { [long]: [] } } });
     const page = await extensity.openPopup();
-    const text = await popup.profiles(page).innerText();
+    const text = await popup.profiles(page).locator('span').innerText();
     expect(text.trim()).toMatch(/^A profile name that is much\.\.\.$/);
   });
 });
@@ -394,6 +421,42 @@ test.describe('popup: loading', () => {
     });
     await page.waitForFunction(() => !document.body.classList.contains('loading'));
     await expect(popup.rowNames(page)).toHaveText(['An extension with a very long name that...', 'Z'.repeat(40) + '...']);
+    // The whole name is a tooltip.
+    await expect(popup.rowNames(page).first()).toHaveAttribute('title', 'An extension with a very long name that goes on and on');
+  });
+
+  test('a profile without extensions is marked as empty', async ({ extensity }) => {
+    const ids = await extensity.ids();
+    await extensity.seed({ sync: { profiles: { Nothing: [], Work: [ids.alpha] } } });
+    const page = await extensity.openPopup();
+    await expect(popup.profiles(page).filter({ hasText: 'Nothing' }).locator('em')).toHaveText('empty');
+    await expect(popup.profiles(page).filter({ hasText: 'Work' }).locator('em')).toHaveCount(0);
+  });
+
+  test('a shortened profile name has the whole name as a tooltip', async ({ extensity }) => {
+    const name = 'Home browsing and shopping on weekends';
+    await extensity.seed({ sync: { showReserved: true, profiles: { [name]: [], __favorites: ['x'] } } });
+    const page = await extensity.openPopup();
+    await expect(popup.profiles(page).locator('span')).toHaveText(['Favorites', 'Home browsing and shopping on...']);
+    await expect(popup.profiles(page).locator('span').nth(0)).toHaveAttribute('title', 'Favorites');
+    await expect(popup.profiles(page).locator('span').nth(1)).toHaveAttribute('title', name);
+  });
+
+  test('picks an icon sharp enough for a high-density screen', async ({ extensity }) => {
+    const page = await openPopupWith(extensity, () => {
+      const fake = (id: string, sizes: number[]) => ({
+        id, name: id, type: 'extension', isApp: false, enabled: true, mayDisable: true, installType: 'normal',
+        icons: sizes.map((size) => ({ size, url: `chrome://extension-icon/${id}/${size}/0` })),
+      });
+      (chrome.management as any).getAll = (cb: (items: unknown[]) => void) => cb([
+        fake('a-all-sizes', [128, 16, 48]), // the smallest that is at least 32
+        fake('b-only-small', [16, 24]), // nothing big enough: the largest
+        fake('c-only-large', [128]),
+      ]);
+    });
+    await page.waitForFunction(() => !document.body.classList.contains('loading'));
+    const sources = await popup.rows(page).locator('img').evaluateAll((all) => all.map((img) => img.getAttribute('src')!.split('/')[4]));
+    expect(sources).toEqual(['48', '24', '128']);
   });
 
   test('reads sync storage once, and local storage only when the profiles live there', async ({ extensity }) => {
@@ -460,6 +523,101 @@ test.describe('popup: loading', () => {
     await waitForPageReady(page);
     await expect(popup.rowNames(page)).toHaveText(ALL_NAMES);
     expect(await page.evaluate(() => (window as any).asked)).toBeUndefined();
+  });
+});
+
+test.describe('popup: keyboard', () => {
+  const focusedText = (page: Page) => page.evaluate(() => document.activeElement!.textContent!.trim());
+
+  test('Tab goes from the search box into the list, and Enter or Space toggles the focused row', async ({ extensity }) => {
+    const page = await extensity.openPopup();
+    await expect(page.locator('#search input')).toBeFocused();
+
+    await page.keyboard.press('Tab');
+    await expect(popup.row(page, ALPHA)).toBeFocused();
+    await expect(popup.row(page, ALPHA)).toHaveCSS('outline-style', 'solid'); // visible focus
+
+    await page.keyboard.press('Enter');
+    await expect(popup.row(page, ALPHA)).toHaveClass(/disabled/);
+    await expect.poll(() => extensity.isEnabled('alpha')).toBe(false);
+
+    await page.keyboard.press('Space');
+    await expect(popup.row(page, ALPHA)).not.toHaveClass(/disabled/);
+    await expect.poll(() => extensity.isEnabled('alpha')).toBe(true);
+  });
+
+  test('arrow keys move through profiles and extensions, and back up to the search box', async ({ extensity }) => {
+    const ids = await extensity.ids();
+    await extensity.seed({ sync: { profiles: { Work: [ids.alpha] } } });
+    const page = await extensity.openPopup();
+
+    const seen: string[] = [];
+    for (let i = 0; i < 4; i++) {
+      await page.keyboard.press('ArrowDown');
+      seen.push(await focusedText(page));
+    }
+    expect(seen).toEqual(['Work', ...ALL_NAMES]);
+    await page.keyboard.press('ArrowDown'); // the last row: stays there
+    expect(await focusedText(page)).toBe(CHARLIE);
+
+    for (let i = 0; i < 4; i++) await page.keyboard.press('ArrowUp');
+    await expect(page.locator('#search input')).toBeFocused();
+  });
+
+  test('header links show where the keyboard focus is', async ({ extensity }) => {
+    const page = await extensity.openPopup();
+    await page.keyboard.press('Shift+Tab'); // from the search box back to the master switch
+    const link = page.locator('#header a.switch');
+    await expect(link).toBeFocused();
+    await expect(link).toHaveCSS('outline-style', 'solid');
+  });
+
+  test('Enter on a focused profile activates it', async ({ extensity }) => {
+    const ids = await extensity.ids();
+    await extensity.seed({ sync: { profiles: { Work: [ids.alpha] } } });
+    const page = await extensity.openPopup();
+    await page.keyboard.press('ArrowDown');
+    await page.keyboard.press('Enter');
+    await expect.poll(() => extensity.enabledState()).toEqual({ alpha: true, bravo: false, charlie: false });
+  });
+
+  test('the options icon can be reached and opened without toggling its row', async ({ extensity }) => {
+    const page = await extensity.openPopup();
+    const gear = popup.row(page, CHARLIE).locator('i.fa-gear'); // Charlie is the fixture with an options page
+    await gear.focus();
+    const [options] = await Promise.all([extensity.context.waitForEvent('page'), page.keyboard.press('Enter')]);
+    expect(options.url()).toContain('options.html');
+    expect(await extensity.isEnabled('charlie')).toBe(true);
+  });
+});
+
+test.describe('popup: screen readers', () => {
+  test('rows are switches that say whether the extension is on', async ({ extensity }) => {
+    await extensity.setEnabled('bravo', false);
+    const page = await extensity.openPopup();
+    await expect(page.getByRole('switch', { name: ALPHA })).toHaveAttribute('aria-checked', 'true');
+    await expect(page.getByRole('switch', { name: BRAVO })).toHaveAttribute('aria-checked', 'false');
+
+    await page.getByRole('switch', { name: BRAVO }).click();
+    await expect(page.getByRole('switch', { name: BRAVO })).toHaveAttribute('aria-checked', 'true');
+  });
+
+  test('the header controls, the master switch and the search box have names', async ({ extensity }) => {
+    const ids = await extensity.ids();
+    await extensity.seed({ sync: { activeProfile: 'Work', profiles: { Home: [], Work: [ids.alpha] } } });
+    const page = await extensity.openPopup();
+    expect(await page.evaluate(() => document.documentElement.lang)).toBe('en');
+    for (const name of ['Support Extensity', 'Chrome Extensions', 'Profiles', 'Extensity options']) {
+      await expect(page.getByRole('link', { name, exact: true })).toBeVisible();
+    }
+    await expect(page.getByRole('textbox', { name: 'Search extensions' })).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Work', pressed: true })).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Home', pressed: false })).toBeVisible();
+
+    const master = page.getByRole('switch', { name: 'Extensions', exact: true });
+    await expect(master).toHaveAttribute('aria-checked', 'true');
+    await master.click();
+    await expect(master).toHaveAttribute('aria-checked', 'false');
   });
 });
 

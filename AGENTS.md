@@ -195,6 +195,17 @@ Knockout catches people out:
   one for `light`. They only define CSS custom properties (`--bg`, `--text`, ...) on `:root`; the rules below use
   them with `var()`. When you add or change a color, update both blocks. Keep text at a contrast ratio of at
   least 4.5:1 against its background in both schemes.
+- **Keyboard and screen readers.** Everything that reacts to a click must also be a tab stop with a visible
+  focus ring, and work with Enter or Space. In the popup, rows are `<li tabindex="0">` with a `keydown` handler
+  next to `click` (`activateKey`, `setProfileKey`), a `role` and a state (`aria-checked`, `aria-pressed`);
+  arrow keys move between the search box and the rows (`index.js`). Use real links or buttons where you can.
+  Icons next to text get `aria-hidden="true"`; an icon that is the whole control needs `aria-label` on the
+  control (`title` alone is not read as its name). Never remove an outline without a `:focus-visible` style in
+  its place. Pages declare `lang="en"`.
+- **Touch.** Many Chromebooks have touch screens: keep anything clickable at least 24 px tall and wide (popup
+  rows are exactly that), and give an icon inside a clickable row room around it, like the options gear.
+- The popup's header and search box are in `#top`, which is sticky; `scroll-padding-top` on `html` keeps
+  focused rows from hiding under it. On the profiles page the sidebar is sticky so *Save* stays in view.
 - Layout is flexbox. Selectors are scoped by section id (`#content ul li`); follow that rather than adding global
   classes.
 - The checkboxes on the options page are drawn as switches with `appearance: none`; they are still plain
@@ -234,6 +245,17 @@ How `ProfileCollectionModel` loads profiles. `state` records the outcome:
   says which). The list stays empty. The profiles page explains it and offers *Try again* (`reload()`), and
   warns that saving replaces what couldn't be loaded. No dead ends: never leave the user unable to save.
 - `loading` until one of those. Pages wait for it before they count as ready.
+
+Both the options and the profiles page compare what they hold with what was last loaded or saved (`dirty` on
+the view model). While they differ, the note above *Save* is replaced by "You have unsaved changes", and a
+`beforeunload` handler makes Chrome ask before the page is left. A new option is covered automatically
+(`OptionsCollection.values()`); anything new that *Save* stores on the profiles page must be added to `stored()`
+in `profiles.js`.
+
+Renaming a profile changes `ProfileModel.name`; `storedName` keeps the name it was loaded or last saved under.
+After a successful save, `ProfileCollectionModel` reads sync `activeProfile` and, if it names a profile that
+was renamed, writes the new name, so the popup's check mark follows the rename. That is the only write of
+`activeProfile` outside the popup.
 
 `OptionsCollection` follows the same rules with less state: `loaded` turns true when its read is answered, and
 `loadError` holds Chrome's message if it failed (the observables then hold the defaults). `save(callback,
@@ -304,7 +326,7 @@ Treat stored data as irreplaceable:
 - Playwright can't click the toolbar button, so the popup is tested by opening `chrome-extension://<id>/index.html` in a tab.
 - Extensity has no background service worker, so the fixture computes its id from the loaded folder's path (the
   way Chromium names unpacked extensions) and runs privileged `chrome.*` calls in a hidden `options.html` tab
-  (`extensity.helper`). Opening that page only reads storage.
+  (`extensity.helper`). Opening that page only reads storage and the list of extensions.
 - Use the `extensity` fixture (`tests/e2e/fixtures.ts`):
   - `openPopup()` / `openOptions()` / `openProfiles()` open a page and wait until it is ready: the extension
     list is loaded and the initial `chrome.storage` reads have been answered. Pass a list of
@@ -421,7 +443,8 @@ The maintainer decides when `master` is ready to release. From there:
 
 ## Common changes
 
-- **New option:** add the key and its default to `defs` in `OptionsCollection` (`engine.js`); add a checkbox to
+- **New option:** (the options about apps are only rendered when there are apps, so their tests open the page
+  with a faked app: `openOptionsWithAnApp` in `options.spec.ts`) add the key and its default to `defs` in `OptionsCollection` (`engine.js`); add a checkbox to
   `options.html` (`data-sbind="checked: options.<key>"`, with its own `id`, `name` and `<label for>`); read it in
   the popup as `opts.<key>()`; add the key to the storage table above; test that *Save* stores it
   (`options.spec.ts`) and that the popup responds to a seeded value (`popup.spec.ts`).

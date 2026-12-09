@@ -13,8 +13,8 @@
 		--subtle: #565656;
 		--input: #262626;
 		--switch-off: #8c8c8c;
-		--help-bg: #3f5a87;
-		--help-text: #fff;
+		--panel: #3c3c3c;
+		--heart: #ff8fa3;
 		--error-bg: #5a2424;
 		--error-border: #ff8a8a;
 		--warning-bg: #4a3d14;
@@ -37,8 +37,8 @@
 		--subtle: #dfe5ee;
 		--input: #fff;
 		--switch-off: #7c8799;
-		--help-bg: #ffd478;
-		--help-text: #2b2000;
+		--panel: #f3f5f9;
+		--heart: #c2334d;
 		--error-bg: #fee;
 		--error-border: #c00;
 		--warning-bg: #fff6d9;
@@ -230,41 +230,107 @@ button:disabled:hover {
 	max-width: 320px;
 }
 
-.help, .info {
+/* Side panels: how profiles work, and ways to support Extensity */
+aside section {
 	margin: 0 0 16px;
 	border-radius: 10px;
-	padding: 16px;
+	padding: 18px 20px;
+	background-color: var(--panel);
 }
 
-.help {
-	background-color: var(--help-bg);
-	color: var(--help-text);
+aside h2 {
+	margin-bottom: 12px;
 }
 
-.help strong {
-	display: block;
-	margin-bottom: 6px;
+aside p {
+	margin: 0;
 }
 
-.help a {
-	color: inherit;
-	text-decoration: underline;
+.info ul {
+	margin: 0;
+	padding: 0;
+	list-style: none;
 }
 
-.info {
-	background-color: var(--subtle);
+.info li {
+	display: flex;
+	align-items: flex-start;
+	margin-bottom: 12px;
 }
 
-.info p {
-	margin: 0 0 10px;
-}
-
-.info p:last-child {
+.info li:last-child {
 	margin-bottom: 0;
 }
 
-.info .fa-star {
+.info li i {
+	flex: none;
+	width: 16px;
+	margin: 3px 10px 0 0;
+	text-align: center;
+	color: var(--heading);
+}
+
+.info li .fa-star {
 	color: var(--star);
+}
+
+.support {
+	border: 1px solid var(--subtle);
+}
+
+.support h2 .fa-heart {
+	margin-right: 4px;
+	color: var(--heart);
+}
+
+.support .ways {
+	display: flex;
+	flex-wrap: wrap;
+	margin: 10px -4px -4px;
+}
+
+.support .ways a {
+	display: flex;
+	flex: auto;
+	align-items: center;
+	justify-content: center;
+	box-sizing: border-box;
+	min-height: 32px;
+	margin: 4px;
+	border: 1px solid var(--border);
+	border-radius: 6px;
+	padding: 4px 12px;
+	font-weight: 600;
+	white-space: nowrap;
+	background-color: var(--card);
+	color: var(--link);
+}
+
+.support .ways a:hover {
+	border-color: var(--accent);
+	text-decoration: none;
+	background-color: var(--subtle);
+}
+
+.support .ways a.tip {
+	flex-basis: 100%;
+	border-color: var(--accent);
+	background-color: var(--accent);
+	color: #fff;
+}
+
+.support .ways a.tip:hover {
+	border-color: var(--accent-hover);
+	background-color: var(--accent-hover);
+}
+
+.support .ways a i,
+.support .ways a svg {
+	margin-right: 6px;
+}
+
+.support .ways a svg {
+	fill: currentColor;
 }
 
 /* Save, Close and the "Saved!" message */
@@ -275,6 +341,10 @@ button:disabled:hover {
 
 .actions a#close {
 	margin: 0 14px;
+}
+
+.actions #save-result {
+	white-space: nowrap;
 }
 
 .fadeout {
@@ -292,7 +362,34 @@ button:disabled:hover {
 	visibility: hidden;
 }
 
+/* The reminder above Save, replaced by a warning while there are unsaved changes (the page's `dirty`) */
+.note {
+	margin: 12px 0;
+	border-top: 1px solid var(--border);
+	padding-top: 12px;
+	font-size: 12px;
+	color: var(--muted);
+}
+
+.note.replaced, .note.unsaved {
+	display: none;
+}
+
+.note.unsaved.shown {
+	display: block;
+	font-weight: 600;
+	color: var(--text);
+}
+
+.note.unsaved i.fa {
+	color: var(--warning-border);
+}
+
 /* Options */
+#options .note {
+	margin-top: 22px;
+}
+
 #options h2 {
 	margin-top: 22px;
 	border-bottom: 1px solid var(--border);
@@ -355,8 +452,15 @@ button:disabled:hover {
 	outline-offset: 2px;
 }
 
-#options .actions {
-	margin-top: 22px;
+/* An option that does nothing until another one is switched on */
+#options .field.off label {
+	color: var(--muted);
+	cursor: default;
+}
+
+#options .field.off input {
+	opacity: .5;
+	cursor: default;
 }
 
 /* Profiles */
@@ -374,9 +478,15 @@ button:disabled:hover {
 #profiles .sidebar {
 	flex: none;
 	box-sizing: border-box;
-	width: 220px;
-	border-right: 1px solid var(--border);
+	width: 240px; /* room for Save, Close and "Saved!" on one line */
 	padding: 16px;
+	/* Stays in view while a long list of extensions scrolls, so Save is always at hand. Scrolls by
+	   itself if there are more profiles than fit the window. */
+	position: sticky;
+	top: 0;
+	align-self: flex-start;
+	max-height: 100vh;
+	overflow-y: auto;
 }
 
 #profiles .sidebar form {
@@ -384,7 +494,7 @@ button:disabled:hover {
 	margin-bottom: 12px;
 }
 
-#profiles input#name {
+#profiles input#name, #profiles input#rename {
 	flex: 1;
 	min-width: 0;
 	border: 1px solid var(--border);
@@ -397,7 +507,36 @@ button:disabled:hover {
 	color: var(--text);
 }
 
-#profiles input#name:focus {
+#profiles input#name:focus, #profiles input#rename:focus {
+	border-color: var(--accent);
+}
+
+/* Rename the selected profile, above its extensions */
+#profiles .extensions p.rename {
+	display: flex;
+	align-items: center;
+	margin: 0 0 10px;
+}
+
+#profiles .extensions p.rename label {
+	display: inline;
+	margin-right: 10px;
+	padding: 0;
+	color: var(--muted);
+	cursor: default;
+}
+
+#profiles .extensions p.rename label:hover {
+	background: none;
+}
+
+#profiles input#rename {
+	border-right: 1px solid var(--border);
+	border-radius: 6px;
+	max-width: 320px;
+}
+
+#profiles input#rename:focus {
 	border-color: var(--accent);
 }
 
@@ -444,22 +583,38 @@ button:disabled:hover {
 	color: inherit;
 }
 
-#profiles .sidebar ul.items li i.fa-trash-o:hover {
+#profiles .sidebar ul.items li a.remove {
+	flex: none;
+	overflow: visible;
+	margin: -5px -4px -5px 0; /* a 24px target that doesn't make the row taller */
+	padding: 5px 4px;
+}
+
+#profiles .sidebar ul.items li a.remove:hover i,
+#profiles .sidebar ul.items li a.remove:focus-visible i {
 	color: var(--error-border);
 }
 
-#profiles .sidebar .note {
-	margin: 12px 0;
-	border-top: 1px solid var(--border);
-	padding-top: 12px;
-	font-size: 12px;
-	color: var(--muted);
-}
 
 #profiles .extensions {
 	flex: 1;
 	min-width: 0;
+	border-left: 1px solid var(--border); /* the divider: this column is always the full height */
 	padding: 16px;
+}
+
+/* Nothing selected yet */
+#profiles .extensions p.pick {
+	margin: 40px auto;
+	max-width: 260px;
+	text-align: center;
+	color: var(--muted);
+}
+
+#profiles .extensions p.pick i.fa {
+	display: block;
+	margin-bottom: 10px;
+	font-size: 28px;
 }
 
 #profiles .extensions p.toggle {
@@ -467,6 +622,11 @@ button:disabled:hover {
 	border-bottom: 1px solid var(--border);
 	padding-bottom: 8px;
 	color: var(--muted);
+}
+
+#profiles .extensions p.toggle a {
+	display: inline-block;
+	padding: 4px 6px; /* a taller target than the text alone */
 }
 
 #profiles .extensions label {

@@ -8,7 +8,17 @@ document.addEventListener("DOMContentLoaded", function() {
     self.currentProfile = ko.observable();
     self.addName = ko.observable("");
     self.saveError = ko.observable(null); // the error from the last save, if it failed
-    self.nameRefused = ko.observable(false); // the name just typed starts with the reserved "__"
+    // Why the name just typed (for a new profile, or a rename) was refused: "reserved" or "taken".
+    self.nameError = ko.observable(null);
+
+    self.nameRefused = ko.pureComputed(function() {
+      return !!self.nameError();
+    });
+
+    self.nameErrorDetail = ko.pureComputed(function() {
+      if (self.nameError() === "taken") return "There is already a profile with that name.";
+      return "Profile names can't start with two underscores.";
+    });
 
     // Messages at the top of the page share one shape: a bold title, then a detail sentence.
     var chromeSaid = function(message) {
@@ -53,6 +63,28 @@ document.addEventListener("DOMContentLoaded", function() {
         self.showQuotaNote();
     });
 
+    // What Save would store, in a form that can be compared: order doesn't matter, and neither does
+    // an Always On or Favorites that was opened but left empty.
+    var stored = function() {
+      var profiles = _(self.profiles.items()).filter(function(p) {
+        return p.name() && !(p.reserved() && !p.hasItems());
+      });
+      return JSON.stringify(_(profiles).chain().map(function(p) {
+        return [p.name(), _(p.items()).uniq().sort()];
+      }).sortBy(0).value());
+    };
+
+    // What the page held when it was last loaded or saved; null until then.
+    self.lastSaved = ko.observable(null);
+    self.profiles.state.subscribe(function(state) {
+      if (state !== "loading") self.lastSaved(stored());
+    });
+
+    // There are edits that Save hasn't stored yet.
+    self.dirty = ko.pureComputed(function() {
+      return self.lastSaved() !== null && self.profiles.state() !== "loading" && stored() !== self.lastSaved();
+    });
+
     self.currentName = ko.pureComputed(function() {
       return self.currentProfile() ? self.currentProfile().name() : null;
     });
@@ -61,7 +93,38 @@ document.addEventListener("DOMContentLoaded", function() {
       return self.currentProfile() || false;
     });
 
+    // Always On and Favorites keep their names.
+    self.renamable = ko.pureComputed(function() {
+      return !!self.currentProfile() && !self.currentProfile().reserved();
+    });
+
+    // The name field above the extension list. Writing to it (Enter, or leaving the field) renames the
+    // selected profile, unless the name is empty, reserved or taken: then the field goes back.
+    self.renameTo = ko.pureComputed({
+      read: function() {
+        return self.currentName();
+      },
+      write: function(value) {
+        var profile = self.currentProfile();
+        var name = String(value).trim();
+        var other = self.profiles.find(name);
+
+        if (!name || name === profile.name()) {
+          self.nameError(null);
+        } else if (name.startsWith("__")) {
+          self.nameError("reserved");
+        } else if (other && other !== profile) {
+          self.nameError("taken");
+        } else {
+          self.nameError(null);
+          profile.name(name);
+        }
+        self.renameTo.notifySubscribers(profile.name()); // put the field back if nothing changed
+      }
+    });
+
     self.select = function(data) {
+      self.nameError(null);
       self.currentProfile(data);
     };
 
@@ -74,22 +137,23 @@ document.addEventListener("DOMContentLoaded", function() {
     };
 
     self.selectReserved = function(name) {
-      self.nameRefused(false);
-      self.findOrAdd("__" + name);
+      self.nameError(null);
+      // Always On and Favorites start empty: pre-ticking every enabled extension would make all of
+      // them favorites, or always on, with one careless Save.
+      self.findOrAdd("__" + name, []);
     };
 
     self.selectByIndex = function(idx) {
       self.currentProfile(self.profiles.items()[idx]);
     };
 
-    // Select the profile with this name, creating it from the enabled extensions if there is none.
-    self.findOrAdd = function(name) {
+    // Select the profile with this name, creating it with `items` (extension ids) if there is none.
+    self.findOrAdd = function(name, items) {
       var p = self.profiles.find(name);
       if (p) {
         self.currentProfile(p);
       } else {
-        // slice() so profiles don't share (and mutate) the computed's array.
-        self.profiles.add(name, self.exts.enabled.pluck().slice());
+        self.profiles.add(name, items);
         self.selectByIndex(self.profiles.items().length - 1);
       }
     };
@@ -101,10 +165,12 @@ document.addEventListener("DOMContentLoaded", function() {
 
       // "__" marks the built-in profiles (Always On, Favorites). A typed one would be saved but never
       // listed, so it is refused. The name stays in the field to be corrected.
-      self.nameRefused(name.startsWith("__"));
+      self.nameError(name.startsWith("__") ? "reserved" : null);
       if (self.nameRefused()) return;
 
-      self.findOrAdd(name);
+      // A new profile starts as a copy of what is enabled now. slice() so profiles don't share (and
+      // mutate) the computed's array.
+      self.findOrAdd(name, self.exts.enabled.pluck().slice());
       self.addName("");
     };
 
@@ -132,7 +198,9 @@ document.addEventListener("DOMContentLoaded", function() {
       }
       self.profiles.save(function(error) {
         self.saveError(error);
-        if (!error) fadeOutMessage("save-result");
+        if (error) return;
+        self.lastSaved(stored());
+        fadeOutMessage("save-result");
       }, overwrite);
     };
 
@@ -148,6 +216,13 @@ document.addEventListener("DOMContentLoaded", function() {
   };
 
   vm = new ProfilesViewModel();
+
+  // Leaving with unsaved edits (the Options link, Close, closing the tab): Chrome asks first.
+  window.addEventListener("beforeunload", function(e) {
+    if (!vm.dirty()) return;
+    e.preventDefault();
+    e.returnValue = "";
+  });
 
   ko.bindingProvider.instance = new ko.secureBindingsProvider({});
   ko.applyBindings(vm, document.getElementById('messages'));

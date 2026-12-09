@@ -25,8 +25,10 @@ test.describe('profiles page', () => {
     await extensity.setEnabled('bravo', false);
     const page = await extensity.openProfiles();
     await expect(page.locator('.extensions input[type=checkbox]')).toHaveCount(0); // nothing selected yet
+    await expect(page.locator('.extensions .pick')).toContainText('Choose a profile on the left');
 
     await createProfile(page, 'Work');
+    await expect(page.locator('.extensions .pick')).toBeHidden();
 
     await expect(sidebar.profile(page, 'Work')).toHaveClass(/active/);
     await expect(page.locator('#name')).toHaveValue('');
@@ -78,18 +80,21 @@ test.describe('profiles page', () => {
     await expectChecked(page, { alpha: false, bravo: false, charlie: true });
   });
 
-  test('Always On is created from the enabled extensions on first use', async ({ extensity }) => {
-    await extensity.setEnabled('alpha', false);
+  test('Always On and Favorites start empty on first use', async ({ extensity }) => {
     const page = await extensity.openProfiles();
+    for (const name of ['Always On', 'Favorites'] as const) {
+      await sidebar.reserved(page, name).click();
+      await expect(sidebar.reserved(page, name)).toHaveClass(/active/);
+      await expect(sidebar.profiles(page)).toHaveCount(0); // reserved profiles stay out of the custom list
+      await expectChecked(page, { alpha: false, bravo: false, charlie: false });
+    }
+    await expect(page.locator('#unsaved')).toBeHidden(); // opened but left empty: nothing to save
+
     await sidebar.reserved(page, 'Always On').click();
-
-    await expect(sidebar.reserved(page, 'Always On')).toHaveClass(/active/);
-    await expect(sidebar.profiles(page)).toHaveCount(0); // reserved profiles stay out of the custom list
-    await expectChecked(page, { alpha: false, bravo: true, charlie: true });
-
+    await checkbox(page, 'bravo').check();
     await page.locator('#save').click();
     const ids = await extensity.ids();
-    await expect.poll(async () => (await extensity.storage()).profiles).toEqual({ __always_on: [ids.bravo, ids.charlie] });
+    await expect.poll(async () => (await extensity.storage()).profiles).toEqual({ __always_on: [ids.bravo], __favorites: [] });
   });
 
   test('removing a profile asks for confirmation', async ({ extensity }) => {
@@ -230,6 +235,72 @@ test.describe('profiles page', () => {
   });
 });
 
+test.describe('profiles page: unsaved changes', () => {
+  const unsaved = (page: Page) => page.locator('#unsaved');
+
+  test('says when there are unsaved changes, until they are saved or undone', async ({ extensity }) => {
+    const ids = await extensity.ids();
+    await extensity.seed({ sync: { profiles: { Work: [ids.alpha] } } });
+    const page = await extensity.openProfiles();
+    await expect(unsaved(page)).toBeHidden();
+    await expect(page.locator('.sidebar .note').first()).toBeVisible();
+
+    await sidebar.profile(page, 'Work').click();
+    await checkbox(page, 'bravo').check();
+    await expect(unsaved(page)).toContainText('You have unsaved changes.');
+    await expect(page.locator('.sidebar .note').first()).toBeHidden();
+
+    await checkbox(page, 'bravo').uncheck(); // back to what is stored
+    await expect(unsaved(page)).toBeHidden();
+
+    await checkbox(page, 'charlie').check();
+    await page.locator('#save').click();
+    await expect(page.locator('#save-result')).toHaveClass('visible');
+    await expect(unsaved(page)).toBeHidden();
+  });
+
+  test('asks before leaving the page with unsaved changes, and not otherwise', async ({ extensity }) => {
+    const page = await extensity.openProfiles();
+    const asked: string[] = [];
+    page.on('dialog', (dialog) => { asked.push(dialog.type()); dialog.dismiss(); }); // stay on the page
+
+    await createProfile(page, 'Work');
+    await page.locator('#menu a', { hasText: 'Options' }).click();
+    await expect.poll(() => asked).toEqual(['beforeunload']);
+    await expect(page).toHaveURL(extensity.url('profiles.html'));
+
+    await page.locator('#save').click();
+    await expect(page.locator('#save-result')).toHaveClass('visible');
+    await page.locator('#menu a', { hasText: 'Options' }).click();
+    await expect(page).toHaveURL(extensity.url('options.html'));
+    expect(asked).toEqual(['beforeunload']); // not asked again
+  });
+});
+
+test.describe('profiles page: keyboard', () => {
+  test('saved profiles can be selected and removed with the keyboard', async ({ extensity }) => {
+    const ids = await extensity.ids();
+    await extensity.seed({ sync: { profiles: { Home: [ids.bravo], Work: [ids.alpha] } } });
+    const page = await extensity.openProfiles();
+
+    await sidebar.reserved(page, 'Favorites').locator('a').focus();
+    await page.keyboard.press('Tab'); // Home
+    await page.keyboard.press('Tab'); // its Remove
+    await page.keyboard.press('Tab'); // Work
+    await expect(sidebar.profile(page, 'Work').locator('a').first()).toBeFocused();
+    await page.keyboard.press('Enter');
+    await expect(sidebar.profile(page, 'Work')).toHaveClass(/active/);
+    await expectChecked(page, { alpha: true, bravo: false, charlie: false });
+
+    await page.keyboard.press('Tab'); // Remove, for Work
+    await expect(sidebar.profile(page, 'Work').locator('a.remove')).toBeFocused();
+    page.once('dialog', (dialog) => dialog.accept());
+    await page.keyboard.press('Enter');
+    await expect(sidebar.profiles(page)).toHaveText(['Home']);
+    await expect(sidebar.profile(page, 'Home')).toHaveClass(/active/); // the first one, as with the mouse
+  });
+});
+
 test.describe('profiles page: names', () => {
   test('a name starting with two underscores is refused', async ({ extensity }) => {
     const page = await extensity.openProfiles();
@@ -250,6 +321,52 @@ test.describe('profiles page: names', () => {
     await sidebar.reserved(page, 'Favorites').click();
     await expect(sidebar.reserved(page, 'Favorites')).toHaveClass(/active/);
     await expect(page.locator('#name')).toHaveValue('Half typed');
+  });
+
+  test('a profile can be renamed, and stays the active one in the popup', async ({ extensity }) => {
+    const ids = await extensity.ids();
+    await extensity.seed({ sync: { activeProfile: 'Work', profiles: { Home: [ids.bravo], Work: [ids.alpha] } } });
+    const page = await extensity.openProfiles();
+    await sidebar.profile(page, 'Work').click();
+    await expect(page.locator('#rename')).toHaveValue('Work');
+
+    await page.locator('#rename').fill('Office');
+    await page.locator('#rename').press('Enter');
+    await expect(sidebar.profiles(page)).toHaveText(['Home', 'Office']);
+    await expect(sidebar.profile(page, 'Office')).toHaveClass(/active/);
+    await expectChecked(page, { alpha: true, bravo: false, charlie: false });
+    await expect(page.locator('#unsaved')).toBeVisible();
+    expect((await extensity.storage()).profiles).toHaveProperty('Work'); // nothing stored until Save
+
+    await page.locator('#save').click();
+    await expect(page.locator('#save-result')).toHaveClass('visible');
+    await expect.poll(() => extensity.storage()).toMatchObject({ activeProfile: 'Office', profiles: { Home: [ids.bravo], Office: [ids.alpha] } });
+    expect((await extensity.storage()).profiles).not.toHaveProperty('Work');
+
+    const list = await extensity.openPopup();
+    await expect(popup.profiles(list).filter({ hasText: 'Office' }).locator('i.fa-check')).toBeVisible();
+  });
+
+  test('a rename to a taken, reserved or empty name is refused and the field goes back', async ({ extensity }) => {
+    await extensity.seed({ sync: { profiles: { Home: [], Work: [] } } });
+    const page = await extensity.openProfiles();
+    await sidebar.profile(page, 'Work').click();
+
+    for (const [name, message] of [['Home', 'already a profile with that name'], ['__hidden', "can't start with two underscores"]]) {
+      await page.locator('#rename').fill(name);
+      await page.locator('#rename').press('Enter');
+      await expect(page.locator('#name-error')).toContainText(message);
+      await expect(page.locator('#rename')).toHaveValue('Work');
+    }
+    await page.locator('#rename').fill('  ');
+    await page.locator('#rename').press('Enter');
+    await expect(page.locator('#rename')).toHaveValue('Work');
+    await expect(page.locator('#messages')).toBeHidden();
+    await expect(sidebar.profiles(page)).toHaveText(['Home', 'Work']);
+    await expect(page.locator('#unsaved')).toBeHidden();
+
+    await sidebar.reserved(page, 'Favorites').click(); // built-in profiles keep their names
+    await expect(page.locator('#rename')).toHaveCount(0);
   });
 
   test('names of built-in object properties work like any other', async ({ extensity }) => {

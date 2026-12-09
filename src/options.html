@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
 <meta charset="utf-8" />
 <title>Extensity Options</title>
@@ -21,12 +21,12 @@
 </header>
 <div id="messages" data-sbind="css: {shown: anyMessage}">
 	<div class="alert error" id="load-error" role="alert" data-sbind="visible: loadFailed">
-		<p><i class="fa fa-times-circle"></i> <strong>Your options couldn't be loaded.</strong> <span data-sbind="text: loadErrorDetail"></span></p>
+		<p><i class="fa fa-times-circle" aria-hidden="true"></i> <strong>Your options couldn't be loaded.</strong> <span data-sbind="text: loadErrorDetail"></span></p>
 		<p><strong>This page shows the default options, not yours.</strong> Saving now replaces your stored options with the ones on this page.</p>
-		<p class="action"><button id="retry" data-sbind="click: retry"><i class="fa fa-refresh"></i> Try again</button></p>
+		<p class="action"><button id="retry" data-sbind="click: retry"><i class="fa fa-refresh" aria-hidden="true"></i> Try again</button></p>
 	</div>
 	<div class="alert error" id="save-error" role="alert" data-sbind="visible: saveError">
-		<p><i class="fa fa-times-circle"></i> <strong>Your options couldn't be saved.</strong> <span data-sbind="text: saveErrorDetail"></span></p>
+		<p><i class="fa fa-times-circle" aria-hidden="true"></i> <strong>Your options couldn't be saved.</strong> <span data-sbind="text: saveErrorDetail"></span></p>
 	</div>
 </div>
 <div id="content">
@@ -42,14 +42,16 @@
 		</div>
 
 		<h2>Apps &amp; Extensions</h2>
+		<!-- ko if: hasApps -->
 		<div class="field">
 			<input type="checkbox" name="groupApps" id="groupApps" data-sbind="checked: options.groupApps" />
 			<label for="groupApps">Group Apps and Extensions</label>
 		</div>
-		<div class="field">
-			<input type="checkbox" name="appsFirst" id="appsFirst" data-sbind="checked: options.appsFirst" />
+		<div class="field" data-sbind="css: {off: !options.groupApps()}">
+			<input type="checkbox" name="appsFirst" id="appsFirst" data-sbind="checked: options.appsFirst, enable: options.groupApps" />
 			<label for="appsFirst">Show Apps first when grouped</label>
 		</div>
+		<!-- /ko -->
 		<div class="field">
 			<input type="checkbox" name="enabledFirst" id="enabledFirst" data-sbind="checked: options.enabledFirst" />
 			<label for="enabledFirst">Show enabled Extensions at the top</label>
@@ -69,17 +71,24 @@
 			<label for="keepAlwaysOn">Keep "Always On" extensions enabled when switching everything off</label>
 		</div>
 
+		<p class="note" data-sbind="css: {replaced: dirty}">No changes will be applied until you click on the "Save" button.</p>
+		<p class="note unsaved" id="unsaved" role="status" data-sbind="css: {shown: dirty}"><i class="fa fa-warning" aria-hidden="true"></i> You have unsaved changes. Click "Save" to keep them.</p>
 		<div class="actions">
 			<button id="save" data-sbind="click: save, enable: options.canSave">Save</button>
 			<a href="#" id="close" data-sbind="click: close">Close</a>
-			<span id="save-result" class="hidden"><i class="fa fa-check"></i> Saved!</span>
+			<span id="save-result" class="hidden"><i class="fa fa-check" aria-hidden="true"></i> Saved!</span>
 		</div>
 	</main>
 	<aside>
-		<p class="help">
-			<strong><i class="fa fa-heart"></i> <a href="https://sergiokas.github.io/Extensity/help.html" target="_blank">Support Extensity!</a></strong>
-			If you like Extensity and its Profiles feature, <a href="https://sergiokas.github.io/Extensity/help.html" target="_blank">please consider helping out with its development <i class="fa fa-arrow-circle-right"></i></a>
-		</p>
+		<section class="support">
+			<h2><i class="fa fa-heart" aria-hidden="true"></i> Support Extensity</h2>
+			<p>Extensity is free. If it saves you time, here is how you can help.</p>
+			<p class="ways">
+				<a class="tip" href="https://ko-fi.com/sergiokas" target="_blank"><i class="fa fa-coffee" aria-hidden="true"></i>Leave a tip</a>
+				<a href="https://chromewebstore.google.com/detail/extensity/jjmflmamggggndanpgfnpelongoepncg/reviews" target="_blank"><i class="fa fa-star" aria-hidden="true"></i>Rate</a>
+				<a href="https://x.com/intent/tweet?url=https%3A%2F%2Fchromewebstore.google.com%2Fdetail%2Fextensity%2Fjjmflmamggggndanpgfnpelongoepncg&amp;text=Keep%20control%20of%20your%20Chrome%20extensions%20with%20Extensity.%20Quickly%20enable/disable%20any%20extension!" target="_blank"><svg viewBox="0 0 24 24" width="12" height="12" aria-hidden="true"><path d="M18.901 1.153h3.68l-8.04 9.19L24 22.846h-7.406l-5.8-7.584-6.638 7.584H.474l8.6-9.83L0 1.154h7.594l5.243 6.932ZM17.61 20.644h2.039L6.486 3.24H4.298Z" /></svg><span>Share</span></a>
+			</p>
+		</section>
 	</aside>
 </div>
 </body>

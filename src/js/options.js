@@ -4,6 +4,26 @@ document.addEventListener("DOMContentLoaded", function() {
     self.options = new OptionsCollection();
     self.saveError = ko.observable(null); // the error from the last save, if it failed
 
+    // Only to know whether there are apps: the options about them are hidden when there are none.
+    self.exts = new ExtensionCollectionModel();
+    self.hasApps = ko.pureComputed(function() {
+      return self.exts.apps().length > 0;
+    });
+
+    // The options as they were last loaded or saved; null until then.
+    var current = function() {
+      return JSON.stringify(self.options.values());
+    };
+    self.lastSaved = ko.observable(null);
+    self.options.loaded.subscribe(function(loaded) {
+      if (loaded) self.lastSaved(current());
+    });
+
+    // There are changes that Save hasn't stored yet.
+    self.dirty = ko.pureComputed(function() {
+      return self.lastSaved() !== null && self.options.loaded() && current() !== self.lastSaved();
+    });
+
     // Messages at the top of the page share one shape: a bold title, then a detail sentence.
     var chromeSaid = function(message) {
       return "Chrome reported: “" + message + "”.";
@@ -46,7 +66,9 @@ document.addEventListener("DOMContentLoaded", function() {
       }
       self.options.save(function(error) {
         self.saveError(error);
-        if (!error) fadeOutMessage("save-result");
+        if (error) return;
+        self.lastSaved(current());
+        fadeOutMessage("save-result");
       }, overwrite);
     };
 
@@ -54,6 +76,13 @@ document.addEventListener("DOMContentLoaded", function() {
   };
 
   vm = new OptionsViewModel();
+
+  // Leaving with unsaved changes (the Profiles link, Close, closing the tab): Chrome asks first.
+  window.addEventListener("beforeunload", function(e) {
+    if (!vm.dirty()) return;
+    e.preventDefault();
+    e.returnValue = "";
+  });
 
   ko.bindingProvider.instance = new ko.secureBindingsProvider({});
   ko.applyBindings(vm, document.getElementById('messages'));

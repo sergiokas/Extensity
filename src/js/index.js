@@ -23,6 +23,11 @@ document.addEventListener("DOMContentLoaded", function() {
       return self.any() && !!self.toggled.saveError();
     });
 
+    // For screen readers: the switch is on while nothing has been switched off.
+    self.ariaChecked = ko.pureComputed(function() {
+      return self.any() ? "false" : "true";
+    });
+
     self.toggleStyle = ko.pureComputed(function() {
       return self.any() ? 'fa-toggle-off' : 'fa-toggle-on';
     });
@@ -225,6 +230,27 @@ document.addEventListener("DOMContentLoaded", function() {
         self.toggleExtension(item);
       }
     };
+
+    // Keyboard: Enter or Space on a focused row (or its options icon) does what a click does.
+    var onKey = function(action) {
+      return function(item, e) {
+        if (e.key !== "Enter" && e.key !== " ") return true; // other keys keep working
+        e.stopPropagation(); // the options icon sits inside a row
+        action(item);
+        return false;
+      };
+    };
+    // Enter in the search box acts on the match when the search has narrowed the list down to one.
+    self.searchKey = function(data, e) {
+      if (e.key !== "Enter") return true; // typing keeps working
+      var matches = self.listedExtensions().concat(self.listedApps());
+      if (self.search.q() && matches.length === 1) self.activate(matches[0]);
+      return false;
+    };
+
+    self.activateKey = onKey(self.activate);
+    self.setProfileKey = onKey(self.setProfile);
+    self.launchOptionsKey = onKey(self.launchOptions);
   };
 
   _.defer(function() {
@@ -243,6 +269,28 @@ document.addEventListener("DOMContentLoaded", function() {
     ko.when(vm.loaded, bind);
     // Don't leave the popup empty if an answer never comes: show what there is.
     window.setTimeout(bind, 1000);
+  });
+
+  // Arrow keys move through the rows: down from the search box into the list, up from the first row
+  // back to the search box.
+  document.addEventListener("keydown", function(e) {
+    if (e.key !== "ArrowDown" && e.key !== "ArrowUp") return;
+    var down = e.key === "ArrowDown";
+    var search = document.querySelector("#search input");
+    var rows = _(document.querySelectorAll("#content li")).filter(function(li) { return li.offsetParent !== null; });
+    var focused = document.activeElement;
+    var at = rows.indexOf(focused && focused.closest ? focused.closest("#content li") : null);
+
+    var target;
+    if (focused === search) {
+      target = down ? rows[0] : null;
+    } else if (at !== -1) {
+      target = down ? rows[at + 1] : (at === 0 ? search : rows[at - 1]);
+    }
+    if (target) {
+      target.focus();
+      e.preventDefault();
+    }
   });
 
   // Workaround for Chrome bug https://bugs.chromium.org/p/chromium/issues/detail?id=307912

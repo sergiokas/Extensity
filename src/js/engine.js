@@ -162,6 +162,11 @@ var OptionsCollection = function() {
     return self.loaded();
   });
 
+  // Every option with its current value, as it is stored.
+  self.values = function() {
+    return _(defs).mapObject(function(val, key) { return self[key](); });
+  };
+
   // Save values from all observables.
   self.save = function(callback, overwrite) {
     // callback(error): error is null on success. Otherwise nothing was written, and error is
@@ -179,7 +184,7 @@ var OptionsCollection = function() {
       return;
     }
 
-    chrome.storage.sync.set(_(defs).mapObject(function(val, key) { return self[key](); }), function() {
+    chrome.storage.sync.set(self.values(), function() {
       var error = chrome.runtime.lastError;
       if (error) {
         callback({reason: "write", message: error.message || "unknown error"});
@@ -228,6 +233,9 @@ var ProfileModel = function(name, items) {
   self.name = ko.observable(name);
   self.items = ko.observableArray(items);
 
+  // The name it was last loaded or saved under; differs from name() after a rename, until the next save.
+  self.storedName = name;
+
   self.reserved = ko.computed(function() {
     return self.name().startsWith("__");
   });
@@ -239,6 +247,11 @@ var ProfileModel = function(name, items) {
   self.shortName = ko.pureComputed(function() {
     // _.has: a profile may be named "constructor" or "toString".
     return _.has(reservedNames, self.name()) ? reservedNames[self.name()] : prune(self.name(), 30);
+  });
+
+  // The whole name, for a tooltip where shortName was cut.
+  self.fullName = ko.pureComputed(function() {
+    return _.has(reservedNames, self.name()) ? reservedNames[self.name()] : self.name();
   });
 
   self.contains = function(i) {
@@ -345,6 +358,7 @@ var ProfileCollectionModel = function() {
     };
 
     var saved = function(local) {
+      followRenames();
       pointTo(local);
       self.state("loaded");
       callback(null);
@@ -377,6 +391,27 @@ var ProfileCollectionModel = function() {
           }
           saved(true);
         });
+      });
+    });
+  };
+
+  // The popup remembers the active profile by its name (sync `activeProfile`). After a save that
+  // renamed that profile, point it at the new name so the profile keeps its check mark.
+  var followRenames = function() {
+    var renames = [];
+    _(self.items()).each(function(p) {
+      if (p.storedName !== p.name()) renames.push({from: p.storedName, to: p.name()});
+      p.storedName = p.name();
+    });
+    if (!renames.length) return;
+
+    chrome.storage.sync.get("activeProfile", function(v) {
+      if (chrome.runtime.lastError || !v) return;
+      var rename = _(renames).find(function(r) { return r.from === v.activeProfile; });
+      if (!rename) return;
+      chrome.storage.sync.set({activeProfile: rename.to}, function() {
+        // If this fails the profile only loses its check mark.
+        return chrome.runtime.lastError;
       });
     });
   };
@@ -461,11 +496,13 @@ var ProfileCollectionModel = function() {
 var ExtensionModel = function(item) {
   var self = this;
 
-  // Get the smallest available icon.
-  var smallestIcon = function(icons) {
-    var smallest = _(icons).chain().pluck('size').min().value();
-    var icon = _(icons).find({size: smallest});
-    return (icon && icon.url) || '';
+  // Icons are drawn 16 px wide, which is 32 real pixels on the high-density screens many Chromebooks
+  // have: take the smallest icon that is at least 32, or the largest there is. An extension with no
+  // icons gets Chrome's default one (a missing image would show as an empty box).
+  var iconFor = function(item) {
+    var icons = _(item.icons || []).sortBy('size');
+    var icon = _(icons).find(function(i) { return i.size >= 32; }) || _(icons).last();
+    return (icon && icon.url) || ('chrome://extension-icon/' + item.id + '/32/0');
   };
 
   self.id = ko.observable(item.id);
@@ -473,7 +510,7 @@ var ExtensionModel = function(item) {
   self.type = item.type;
   self.mayDisable = item.mayDisable;
   self.isApp = ko.observable(item.isApp);
-  self.icon = smallestIcon(item.icons);
+  self.icon = iconFor(item);
   self.status = ko.observable(item.enabled);
   self.optionsUrl = ko.observable(item.optionsUrl);
   self.appLaunchUrl = item.appLaunchUrl; // hosted apps only
@@ -481,6 +518,12 @@ var ExtensionModel = function(item) {
 
   self.disabled = ko.pureComputed(function() {
     return !self.status();
+  });
+
+  // For screen readers: an extension is a switch that is on or off, an app is a button that launches it.
+  self.role = item.isApp ? "button" : "switch";
+  self.ariaChecked = ko.pureComputed(function() {
+    return item.isApp ? null : (self.status() ? "true" : "false");
   });
 
   self.isDevelopment = ko.pureComputed(function() {

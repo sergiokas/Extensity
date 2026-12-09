@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
 <meta charset="utf-8" />
 <title>Extensity Profiles</title>
@@ -22,55 +22,64 @@
 <div id="messages" data-sbind="css: {shown: anyMessage}">
 	<!-- Errors (red, fa-times-circle): something failed. Warnings (yellow, fa-warning): it works, with a catch. -->
 	<div class="alert error" id="load-error" role="alert" data-sbind="visible: loadFailed">
-		<p><i class="fa fa-times-circle"></i> <strong data-sbind="text: loadErrorTitle"></strong> <span data-sbind="text: loadErrorDetail"></span></p>
+		<p><i class="fa fa-times-circle" aria-hidden="true"></i> <strong data-sbind="text: loadErrorTitle"></strong> <span data-sbind="text: loadErrorDetail"></span></p>
 		<p><strong>Saving now replaces your stored profiles</strong> with the ones on this page. Whatever couldn't be loaded will be lost.</p>
-		<p class="action"><button id="retry" data-sbind="click: retry"><i class="fa fa-refresh"></i> Try again</button></p>
+		<p class="action"><button id="retry" data-sbind="click: retry"><i class="fa fa-refresh" aria-hidden="true"></i> Try again</button></p>
 	</div>
 	<div class="alert error" id="save-error" role="alert" data-sbind="visible: saveError">
-		<p><i class="fa fa-times-circle"></i> <strong>Your profiles couldn't be saved.</strong> <span data-sbind="text: saveErrorDetail"></span></p>
+		<p><i class="fa fa-times-circle" aria-hidden="true"></i> <strong>Your profiles couldn't be saved.</strong> <span data-sbind="text: saveErrorDetail"></span></p>
 	</div>
 	<div class="alert error" id="name-error" role="alert" data-sbind="visible: nameRefused">
-		<p><i class="fa fa-times-circle"></i> <strong>That name can't be used.</strong> Profile names can't start with two underscores.</p>
+		<p><i class="fa fa-times-circle" aria-hidden="true"></i> <strong>That name can't be used.</strong> <span data-sbind="text: nameErrorDetail"></span></p>
 	</div>
 	<div class="alert warning" id="synced-copy" data-sbind="visible: showingSyncedCopy">
-		<p><i class="fa fa-warning"></i> <strong>The profiles saved in this browser are missing.</strong> These are the ones last synced with your Google account, which may be older.</p>
+		<p><i class="fa fa-warning" aria-hidden="true"></i> <strong>The profiles saved in this browser are missing.</strong> These are the ones last synced with your Google account, which may be older.</p>
 	</div>
 	<div class="alert warning" id="quota-note" data-sbind="visible: showQuotaNote">
-		<p><i class="fa fa-warning"></i> <strong>Your profiles are saved only in this browser.</strong> You have too many extensions or profiles to sync with your Google account.</p>
+		<p><i class="fa fa-warning" aria-hidden="true"></i> <strong>Your profiles are saved only in this browser.</strong> You have too many extensions or profiles to sync with your Google account.</p>
 	</div>
 </div>
 <div id="content">
 	<main id="profiles" class="card">
 		<div class="sidebar">
 			<form data-sbind="submit: add">
-				<input type="text" id="name" placeholder="New Profile Name" data-sbind="value: addName" /><button class="add" title="Add profile" data-sbind="click: add"><i class="fa fa-plus"></i></button>
+				<input type="text" id="name" placeholder="New Profile Name" aria-label="New profile name" data-sbind="value: addName" /><button class="add" title="Add profile" aria-label="Add profile" data-sbind="click: add"><i class="fa fa-plus" aria-hidden="true"></i></button>
 			</form>
 			<ul class="items">
 				<li data-sbind="click: selectAlwaysOn, css: {active: '__always_on' == currentName()}">
-					<i class="fa fa-lightbulb-o"></i>
+					<i class="fa fa-lightbulb-o" aria-hidden="true"></i>
 					<a href="#">Always On</a>
 				</li>
 				<li data-sbind="click: selectFavorites, css: {active: '__favorites' == currentName()}">
-					<i class="fa fa-star"></i>
+					<i class="fa fa-star" aria-hidden="true"></i>
 					<a href="#">Favorites</a>
 				</li>
 			</ul>
 			<ul class="items" data-sbind="foreach: profiles.items">
 				<li data-sbind="visible: !reserved(), click: $parent.select, css: {active: name() == $parent.currentName()}">
-					<i class="fa fa-user-circle-o"></i>
-					<a data-sbind="text: shortName"></a>
-					<i class="fa fa-trash-o" title="Remove profile" data-sbind="click: $parent.remove"></i>
+					<i class="fa fa-user-circle-o" aria-hidden="true"></i>
+					<a href="#" data-sbind="text: shortName, attr: {title: fullName}"></a>
+					<a href="#" class="remove" title="Remove profile" aria-label="Remove profile" data-sbind="click: $parent.remove, clickBubble: false"><i class="fa fa-trash-o" aria-hidden="true"></i></a>
 				</li>
 			</ul>
-			<p class="note">No changes will be applied until you click on the "Save" button.</p>
+			<p class="note" data-sbind="css: {replaced: dirty}">No changes will be applied until you click on the "Save" button.</p>
+			<p class="note unsaved" id="unsaved" role="status" data-sbind="css: {shown: dirty}"><i class="fa fa-warning" aria-hidden="true"></i> You have unsaved changes. Click "Save" to keep them.</p>
 			<div class="actions">
 				<button id="save" data-sbind="click: save, enable: profiles.canSave">Save</button>
 				<a href="#" id="close" data-sbind="click: close">Close</a>
-				<span id="save-result" class="hidden"><i class="fa fa-check"></i> Saved!</span>
+				<span id="save-result" class="hidden"><i class="fa fa-check" aria-hidden="true"></i> Saved!</span>
 			</div>
 		</div>
 
-		<div class="extensions" data-sbind="if: editable">
+		<div class="extensions">
+			<p class="pick" data-sbind="visible: !editable()"><i class="fa fa-user-circle-o" aria-hidden="true"></i>Choose a profile on the left to pick its extensions, or type a name there to create a new one.</p>
+			<!-- ko if: editable -->
+			<!-- ko if: renamable -->
+			<p class="rename">
+				<label for="rename">Name</label>
+				<input type="text" id="rename" data-sbind="value: renameTo" />
+			</p>
+			<!-- /ko -->
 			<p class="toggle">
 				Select:
 				<a href="#" data-sbind="click: toggleAll">All</a> |
@@ -81,25 +90,33 @@
 					<label data-sbind="attr: {for: id}">
 						<input type="checkbox" data-sbind="value: id, attr: {id: id, name: id}, checked: $parent.currentProfile().items" />
 						<img data-sbind="attr: {src: icon}" width="16" height="16" alt="" />
-						<span data-sbind="text: shortName"></span>
-						<i class="fa fa-flask" title="Development" data-sbind="visible: isDevelopment"></i>
+						<span data-sbind="text: shortName, attr: {title: name}"></span>
+						<i class="fa fa-flask" title="Development" role="img" aria-label="Development" data-sbind="visible: isDevelopment"></i>
 					</label>
 				</li>
 			</ul>
+			<!-- /ko -->
 		</div>
 	</main>
 	<aside>
-		<div class="info">
-			<h2><i class="fa fa-info-circle"></i> How Profiles Work</h2>
-			<p>When activating a profile, <strong>selected extensions will be enabled, and all the rest will be disabled.</strong></p>
-			<p>You can create as many profiles as you want. Try to put descriptive names such as "Browsing", "Shopping", "Work", etc.</p>
-			<p><i class="fa fa-lightbulb-o"></i> <strong>Always On</strong>: Extensions that should be always enabled when switching to different profiles. You can still manually disable each extension when needed.</p>
-			<p><i class="fa fa-star"></i> <strong>Favorites</strong>: Frequently used Extensions that will show up at the top of the list.</p>
-		</div>
-		<p class="help">
-			<strong><i class="fa fa-heart"></i> <a href="https://sergiokas.github.io/Extensity/help.html" target="_blank">Support Extensity!</a></strong>
-			If you like Extensity and its Profiles feature, <a href="https://sergiokas.github.io/Extensity/help.html" target="_blank">please consider helping out with its development <i class="fa fa-arrow-circle-right"></i></a>
-		</p>
+		<section class="info">
+			<h2>How profiles work</h2>
+			<ul>
+				<li><i class="fa fa-user-circle-o" aria-hidden="true"></i><span><strong>Switching to a profile</strong> enables the extensions selected in it and disables all the rest.</span></li>
+				<li><i class="fa fa-plus" aria-hidden="true"></i><span><strong>A new profile</strong> starts with the extensions that are enabled right now ticked. Give it a descriptive name, such as "Browsing", "Shopping" or "Work".</span></li>
+				<li><i class="fa fa-lightbulb-o" aria-hidden="true"></i><span><strong>Always On</strong> extensions stay enabled whichever profile you switch to. You can still disable each one by hand.</span></li>
+				<li><i class="fa fa-star" aria-hidden="true"></i><span><strong>Favorites</strong> are the extensions you use most. They show up at the top of the list.</span></li>
+			</ul>
+		</section>
+		<section class="support">
+			<h2><i class="fa fa-heart" aria-hidden="true"></i> Support Extensity</h2>
+			<p>Extensity is free. If it saves you time, here is how you can help.</p>
+			<p class="ways">
+				<a class="tip" href="https://ko-fi.com/sergiokas" target="_blank"><i class="fa fa-coffee" aria-hidden="true"></i>Leave a tip</a>
+				<a href="https://chromewebstore.google.com/detail/extensity/jjmflmamggggndanpgfnpelongoepncg/reviews" target="_blank"><i class="fa fa-star" aria-hidden="true"></i>Rate</a>
+				<a href="https://x.com/intent/tweet?url=https%3A%2F%2Fchromewebstore.google.com%2Fdetail%2Fextensity%2Fjjmflmamggggndanpgfnpelongoepncg&amp;text=Keep%20control%20of%20your%20Chrome%20extensions%20with%20Extensity.%20Quickly%20enable/disable%20any%20extension!" target="_blank"><svg viewBox="0 0 24 24" width="12" height="12" aria-hidden="true"><path d="M18.901 1.153h3.68l-8.04 9.19L24 22.846h-7.406l-5.8-7.584-6.638 7.584H.474l8.6-9.83L0 1.154h7.594l5.243 6.932ZM17.61 20.644h2.039L6.486 3.24H4.298Z" /></svg><span>Share</span></a>
+			</p>
+		</section>
 	</aside>
 </div>
 </body>
