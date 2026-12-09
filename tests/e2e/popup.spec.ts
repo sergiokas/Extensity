@@ -24,6 +24,32 @@ test.describe('popup: extension list', () => {
     await expect.poll(() => extensity.isEnabled('bravo')).toBe(true);
   });
 
+  test('a row goes back to the real state when Chrome refuses the change', async ({ extensity }) => {
+    const page = await extensity.context.newPage();
+    await page.addInitScript(() => {
+      // Refuse every change, the way Chrome reports it: lastError set during the callback.
+      (chrome.management as any).setEnabled = (_id: string, _enabled: boolean, callback?: () => void) => {
+        setTimeout(() => {
+          Object.defineProperty(chrome.runtime, 'lastError', { configurable: true, get: () => ({ message: 'refused' }) });
+          try { if (callback) callback(); } finally { delete (chrome.runtime as any).lastError; }
+        });
+      };
+    });
+    await page.goto(extensity.url('index.html'));
+    await waitForPageReady(page);
+    const errors: string[] = [];
+    page.on('pageerror', (e) => errors.push(e.message));
+
+    await extensity.setEnabled('bravo', false); // changed elsewhere since the popup loaded
+    await popup.row(page, ALPHA).click();
+    await popup.row(page, BRAVO).click();
+
+    await expect(popup.row(page, ALPHA)).not.toHaveClass(/disabled/); // still enabled, and shown so
+    await expect(popup.row(page, BRAVO)).toHaveClass(/disabled/); // what Chrome reports, not what the popup had
+    expect(await extensity.enabledState()).toEqual({ alpha: true, bravo: false, charlie: true });
+    expect(errors).toEqual([]);
+  });
+
   test('reflects extensions that were already disabled', async ({ extensity }) => {
     await extensity.setEnabled('alpha', false);
     const page = await extensity.openPopup();
@@ -129,6 +155,21 @@ test.describe('popup: master switch', () => {
     await expect.poll(() => extensity.enabledState()).toEqual({ alpha: true, bravo: true, charlie: true });
   });
 
+  test('warns when it cannot save what it switched off, until they are switched back on', async ({ extensity }) => {
+    const page = await extensity.openPopup([{ area: 'sync', method: 'set', key: 'toggled', times: 1 }]);
+    const warning = page.locator('#unsaved');
+    await expect(warning).toBeHidden();
+
+    await page.locator('#header a.switch').click();
+    await expect(warning).toContainText("Couldn't save which extensions were switched off.");
+    await expect.poll(() => extensity.enabledState()).toEqual({ alpha: false, bravo: false, charlie: false });
+    expect(await extensity.storage()).not.toHaveProperty('toggled');
+
+    await page.locator('#header a.switch').click();
+    await expect(warning).toBeHidden();
+    await expect.poll(() => extensity.enabledState()).toEqual({ alpha: true, bravo: true, charlie: true });
+  });
+
   test('keeps "Always On" extensions enabled when keepAlwaysOn is set', async ({ extensity }) => {
     const ids = await extensity.ids();
     await extensity.seed({
@@ -210,11 +251,7 @@ test.describe('popup: profiles', () => {
     await expect(work.locator('i.fa-check')).toBeHidden();
   });
 
-  test('KNOWN BUG: cleared active profile is not persisted', async ({ extensity }) => {
-    // unsetProfile() sets activeProfile to undefined; chrome.storage.sync.set({activeProfile: undefined})
-    // is a no-op, so the next popup opening shows the old profile as active again.
-    // Remove test.fail() once fixed (e.g. persistable removes the key for undefined values).
-    test.fail();
+  test('toggling an extension clears the active profile for the next opening too', async ({ extensity }) => {
     const ids = await extensity.ids();
     await extensity.seed({ sync: { activeProfile: 'Work', profiles: { Work: [ids.alpha, ids.bravo, ids.charlie] } } });
     let page = await extensity.openPopup();
@@ -224,7 +261,8 @@ test.describe('popup: profiles', () => {
 
     page = await extensity.openPopup();
     await expect(popup.profiles(page)).toHaveText(['Work']);
-    await expect.poll(async () => (await extensity.storage()).activeProfile, { timeout: 1_000 }).toBeUndefined();
+    await expect(popup.profiles(page).locator('i.fa-check')).toBeHidden();
+    expect(await extensity.storage()).not.toHaveProperty('activeProfile');
   });
 
   test('lists non-empty reserved profiles first when showReserved is on', async ({ extensity }) => {

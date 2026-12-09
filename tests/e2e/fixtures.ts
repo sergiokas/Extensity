@@ -196,7 +196,7 @@ export async function waitForPageReady(page: Page): Promise<void> {
 
 /**
  * Wait until the page's initial chrome.storage reads have been answered. Values using the
- * `persistable` extender (toggled, activeProfile, localProfiles) only start saving once their first
+ * `persistable` extender (toggled, activeProfile) only start saving once their first
  * read returns, so a click before that is applied in memory but never written to storage.
  * Storage requests are answered in order, so reads issued now resolve after the page's own; the
  * second round covers reads the page issues from its first callbacks (profiles after localProfiles).

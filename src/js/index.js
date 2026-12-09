@@ -18,6 +18,11 @@ document.addEventListener("DOMContentLoaded", function() {
       return self.toggled().length > 0;
     });
 
+    // The list of what to switch back on couldn't be saved, so it is gone once the popup closes.
+    self.unsaved = ko.pureComputed(function() {
+      return self.any() && !!self.toggled.saveError();
+    });
+
     self.toggleStyle = ko.pureComputed(function() {
       return self.any() ? 'fa-toggle-off' : 'fa-toggle-on';
     });
