@@ -461,10 +461,12 @@ var ProfileCollectionModel = function() {
 var ExtensionModel = function(item) {
   var self = this;
 
-  // The extension's smallest icon, or Chrome's default one for an extension that has none (a missing
-  // image would show as an empty box).
+  // Icons are drawn 16 px wide, which is 32 real pixels on the high-density screens many Chromebooks
+  // have: take the smallest icon that is at least 32, or the largest there is. An extension with no
+  // icons gets Chrome's default one (a missing image would show as an empty box).
   var iconFor = function(item) {
-    var icon = _(item.icons || []).chain().sortBy('size').first().value();
+    var icons = _(item.icons || []).sortBy('size');
+    var icon = _(icons).find(function(i) { return i.size >= 32; }) || _(icons).last();
     return (icon && icon.url) || ('chrome://extension-icon/' + item.id + '/32/0');
   };
 

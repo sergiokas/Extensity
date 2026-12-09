@@ -404,6 +404,23 @@ test.describe('popup: loading', () => {
     await expect(popup.rowNames(page)).toHaveText(['An extension with a very long name that...', 'Z'.repeat(40) + '...']);
   });
 
+  test('picks an icon sharp enough for a high-density screen', async ({ extensity }) => {
+    const page = await openPopupWith(extensity, () => {
+      const fake = (id: string, sizes: number[]) => ({
+        id, name: id, type: 'extension', isApp: false, enabled: true, mayDisable: true, installType: 'normal',
+        icons: sizes.map((size) => ({ size, url: `chrome://extension-icon/${id}/${size}/0` })),
+      });
+      (chrome.management as any).getAll = (cb: (items: unknown[]) => void) => cb([
+        fake('a-all-sizes', [128, 16, 48]), // the smallest that is at least 32
+        fake('b-only-small', [16, 24]), // nothing big enough: the largest
+        fake('c-only-large', [128]),
+      ]);
+    });
+    await page.waitForFunction(() => !document.body.classList.contains('loading'));
+    const sources = await popup.rows(page).locator('img').evaluateAll((all) => all.map((img) => img.getAttribute('src')!.split('/')[4]));
+    expect(sources).toEqual(['48', '24', '128']);
+  });
+
   test('reads sync storage once, and local storage only when the profiles live there', async ({ extensity }) => {
     const record = () => {
       const reads: string[] = [];
