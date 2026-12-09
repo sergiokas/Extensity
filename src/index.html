@@ -12,6 +12,8 @@
 <script src="js/index.js"></script>
 </head>
 <body class="loading">
+<!-- Header and search box: they stay at the top while the list scrolls -->
+<div id="top">
 <!-- ko if: opts.showHeader -->
 <header id="header">
 	<a id="title" href="https://chromewebstore.google.com/detail/extensity/jjmflmamggggndanpgfnpelongoepncg" target="_blank"><img src="images/icon48.png" width="16" height="16" alt="" />Extensity</a>
@@ -32,6 +34,7 @@
 <!-- ko if: opts.searchBox -->
 <label id="search"><i class="fa fa-search"></i><input type="text" placeholder="Search" data-sbind="value: search.q, valueUpdate: 'keyup'" tabindex="1" autofocus /></label>
 <!-- /ko -->
+</div>
 
 <main id="content">
 
