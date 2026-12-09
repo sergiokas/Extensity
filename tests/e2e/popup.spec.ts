@@ -553,6 +553,36 @@ test.describe('popup: keyboard', () => {
   });
 });
 
+test.describe('popup: screen readers', () => {
+  test('rows are switches that say whether the extension is on', async ({ extensity }) => {
+    await extensity.setEnabled('bravo', false);
+    const page = await extensity.openPopup();
+    await expect(page.getByRole('switch', { name: ALPHA })).toHaveAttribute('aria-checked', 'true');
+    await expect(page.getByRole('switch', { name: BRAVO })).toHaveAttribute('aria-checked', 'false');
+
+    await page.getByRole('switch', { name: BRAVO }).click();
+    await expect(page.getByRole('switch', { name: BRAVO })).toHaveAttribute('aria-checked', 'true');
+  });
+
+  test('the header controls, the master switch and the search box have names', async ({ extensity }) => {
+    const ids = await extensity.ids();
+    await extensity.seed({ sync: { activeProfile: 'Work', profiles: { Home: [], Work: [ids.alpha] } } });
+    const page = await extensity.openPopup();
+    expect(await page.evaluate(() => document.documentElement.lang)).toBe('en');
+    for (const name of ['Support Extensity', 'Chrome Extensions', 'Profiles', 'Extensity options']) {
+      await expect(page.getByRole('link', { name, exact: true })).toBeVisible();
+    }
+    await expect(page.getByRole('textbox', { name: 'Search extensions' })).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Work', pressed: true })).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Home', pressed: false })).toBeVisible();
+
+    const master = page.getByRole('switch', { name: 'Extensions', exact: true });
+    await expect(master).toHaveAttribute('aria-checked', 'true');
+    await master.click();
+    await expect(master).toHaveAttribute('aria-checked', 'false');
+  });
+});
+
 // Chrome Apps can't be loaded as fixtures, so these tests fake what chrome.management reports and
 // record the calls a click makes instead of letting them through.
 test.describe('popup: apps', () => {

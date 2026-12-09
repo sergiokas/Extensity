@@ -23,6 +23,11 @@ document.addEventListener("DOMContentLoaded", function() {
       return self.any() && !!self.toggled.saveError();
     });
 
+    // For screen readers: the switch is on while nothing has been switched off.
+    self.ariaChecked = ko.pureComputed(function() {
+      return self.any() ? "false" : "true";
+    });
+
     self.toggleStyle = ko.pureComputed(function() {
       return self.any() ? 'fa-toggle-off' : 'fa-toggle-on';
     });

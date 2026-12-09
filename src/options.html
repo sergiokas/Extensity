@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
 <meta charset="utf-8" />
 <title>Extensity Options</title>
@@ -21,12 +21,12 @@
 </header>
 <div id="messages" data-sbind="css: {shown: anyMessage}">
 	<div class="alert error" id="load-error" role="alert" data-sbind="visible: loadFailed">
-		<p><i class="fa fa-times-circle"></i> <strong>Your options couldn't be loaded.</strong> <span data-sbind="text: loadErrorDetail"></span></p>
+		<p><i class="fa fa-times-circle" aria-hidden="true"></i> <strong>Your options couldn't be loaded.</strong> <span data-sbind="text: loadErrorDetail"></span></p>
 		<p><strong>This page shows the default options, not yours.</strong> Saving now replaces your stored options with the ones on this page.</p>
-		<p class="action"><button id="retry" data-sbind="click: retry"><i class="fa fa-refresh"></i> Try again</button></p>
+		<p class="action"><button id="retry" data-sbind="click: retry"><i class="fa fa-refresh" aria-hidden="true"></i> Try again</button></p>
 	</div>
 	<div class="alert error" id="save-error" role="alert" data-sbind="visible: saveError">
-		<p><i class="fa fa-times-circle"></i> <strong>Your options couldn't be saved.</strong> <span data-sbind="text: saveErrorDetail"></span></p>
+		<p><i class="fa fa-times-circle" aria-hidden="true"></i> <strong>Your options couldn't be saved.</strong> <span data-sbind="text: saveErrorDetail"></span></p>
 	</div>
 </div>
 <div id="content">
@@ -72,13 +72,13 @@
 		<div class="actions">
 			<button id="save" data-sbind="click: save, enable: options.canSave">Save</button>
 			<a href="#" id="close" data-sbind="click: close">Close</a>
-			<span id="save-result" class="hidden"><i class="fa fa-check"></i> Saved!</span>
+			<span id="save-result" class="hidden"><i class="fa fa-check" aria-hidden="true"></i> Saved!</span>
 		</div>
 	</main>
 	<aside>
 		<p class="help">
-			<strong><i class="fa fa-heart"></i> <a href="https://sergiokas.github.io/Extensity/help.html" target="_blank">Support Extensity!</a></strong>
-			If you like Extensity and its Profiles feature, <a href="https://sergiokas.github.io/Extensity/help.html" target="_blank">please consider helping out with its development <i class="fa fa-arrow-circle-right"></i></a>
+			<strong><i class="fa fa-heart" aria-hidden="true"></i> <a href="https://sergiokas.github.io/Extensity/help.html" target="_blank">Support Extensity!</a></strong>
+			If you like Extensity and its Profiles feature, <a href="https://sergiokas.github.io/Extensity/help.html" target="_blank">please consider helping out with its development <i class="fa fa-arrow-circle-right" aria-hidden="true"></i></a>
 		</p>
 	</aside>
 </div>

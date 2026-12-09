@@ -485,6 +485,12 @@ var ExtensionModel = function(item) {
     return !self.status();
   });
 
+  // For screen readers: an extension is a switch that is on or off, an app is a button that launches it.
+  self.role = item.isApp ? "button" : "switch";
+  self.ariaChecked = ko.pureComputed(function() {
+    return item.isApp ? null : (self.status() ? "true" : "false");
+  });
+
   self.isDevelopment = ko.pureComputed(function() {
     return self.installType() === 'development';
   });
