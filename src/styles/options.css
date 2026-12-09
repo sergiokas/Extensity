@@ -379,8 +379,14 @@ button:disabled:hover {
 	flex: none;
 	box-sizing: border-box;
 	width: 240px; /* room for Save, Close and "Saved!" on one line */
-	border-right: 1px solid var(--border);
 	padding: 16px;
+	/* Stays in view while a long list of extensions scrolls, so Save is always at hand. Scrolls by
+	   itself if there are more profiles than fit the window. */
+	position: sticky;
+	top: 0;
+	align-self: flex-start;
+	max-height: 100vh;
+	overflow-y: auto;
 }
 
 #profiles .sidebar form {
@@ -463,6 +469,7 @@ button:disabled:hover {
 #profiles .extensions {
 	flex: 1;
 	min-width: 0;
+	border-left: 1px solid var(--border); /* the divider: this column is always the full height */
 	padding: 16px;
 }
 
