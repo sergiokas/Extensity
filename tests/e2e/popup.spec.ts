@@ -526,6 +526,14 @@ test.describe('popup: keyboard', () => {
     await expect(page.locator('#search input')).toBeFocused();
   });
 
+  test('header links show where the keyboard focus is', async ({ extensity }) => {
+    const page = await extensity.openPopup();
+    await page.keyboard.press('Shift+Tab'); // from the search box back to the master switch
+    const link = page.locator('#header a.switch');
+    await expect(link).toBeFocused();
+    await expect(link).toHaveCSS('outline-style', 'solid');
+  });
+
   test('Enter on a focused profile activates it', async ({ extensity }) => {
     const ids = await extensity.ids();
     await extensity.seed({ sync: { profiles: { Work: [ids.alpha] } } });

@@ -84,6 +84,13 @@ a {
 	outline: none;
 }
 
+/* Keyboard focus: the outline is only removed for mouse clicks */
+#header a:focus-visible {
+	outline: 2px solid var(--accent);
+	outline-offset: 1px;
+	border-radius: 4px;
+}
+
 #header a#title {
 	margin-right: auto;
 	font-weight: 600;
