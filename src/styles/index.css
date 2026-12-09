@@ -297,7 +297,7 @@ a {
 #content ul li {
 	display: flex;
 	align-items: center;
-	padding: 3px 6px;
+	padding: 4px 6px; /* rows 24px tall: the smallest comfortable target for a finger */
 	border-radius: 4px;
 	cursor: pointer;
 }
@@ -350,9 +350,12 @@ a {
 	color: var(--muted);
 }
 
+/* The options icon fills the row's height and has room around it, so a tap meant for it doesn't
+   land on the row and toggle the extension. Not `display`: Knockout's `visible` sets that. */
 #content li i.fa-gear {
-	margin-left: auto;
-	padding-left: 8px;
+	align-self: stretch;
+	margin: -4px -6px -4px auto;
+	padding: 5px 8px;
 	font-size: 14px;
 	color: var(--muted);
 }

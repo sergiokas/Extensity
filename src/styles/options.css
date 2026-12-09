@@ -457,7 +457,8 @@ button:disabled:hover {
 #profiles .sidebar ul.items li a.remove {
 	flex: none;
 	overflow: visible;
-	margin: 0;
+	margin: -5px -4px -5px 0; /* a 24px target that doesn't make the row taller */
+	padding: 5px 4px;
 }
 
 #profiles .sidebar ul.items li a.remove:hover i,
@@ -485,6 +486,11 @@ button:disabled:hover {
 	border-bottom: 1px solid var(--border);
 	padding-bottom: 8px;
 	color: var(--muted);
+}
+
+#profiles .extensions p.toggle a {
+	display: inline-block;
+	padding: 4px 6px; /* a taller target than the text alone */
 }
 
 #profiles .extensions label {
