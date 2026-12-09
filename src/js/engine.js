@@ -461,11 +461,11 @@ var ProfileCollectionModel = function() {
 var ExtensionModel = function(item) {
   var self = this;
 
-  // Get the smallest available icon.
-  var smallestIcon = function(icons) {
-    var smallest = _(icons).chain().pluck('size').min().value();
-    var icon = _(icons).find({size: smallest});
-    return (icon && icon.url) || '';
+  // The extension's smallest icon, or Chrome's default one for an extension that has none (a missing
+  // image would show as an empty box).
+  var iconFor = function(item) {
+    var icon = _(item.icons || []).chain().sortBy('size').first().value();
+    return (icon && icon.url) || ('chrome://extension-icon/' + item.id + '/32/0');
   };
 
   self.id = ko.observable(item.id);
@@ -473,7 +473,7 @@ var ExtensionModel = function(item) {
   self.type = item.type;
   self.mayDisable = item.mayDisable;
   self.isApp = ko.observable(item.isApp);
-  self.icon = smallestIcon(item.icons);
+  self.icon = iconFor(item);
   self.status = ko.observable(item.enabled);
   self.optionsUrl = ko.observable(item.optionsUrl);
   self.appLaunchUrl = item.appLaunchUrl; // hosted apps only

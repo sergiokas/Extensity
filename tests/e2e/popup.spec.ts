@@ -50,6 +50,14 @@ test.describe('popup: extension list', () => {
     expect(errors).toEqual([]);
   });
 
+  test('an extension without an icon gets the default icon, not an empty box', async ({ extensity }) => {
+    const page = await extensity.openPopup(); // the fixture extensions have no icons
+    const icons = popup.rows(page).locator('img');
+    await expect(icons).toHaveCount(ALL_NAMES.length);
+    await expect.poll(() => icons.evaluateAll((all) => all.map((img) => (img as HTMLImageElement).naturalWidth > 0)))
+      .toEqual(ALL_NAMES.map(() => true));
+  });
+
   test('reflects extensions that were already disabled', async ({ extensity }) => {
     await extensity.setEnabled('alpha', false);
     const page = await extensity.openPopup();
