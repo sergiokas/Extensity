@@ -299,6 +299,23 @@ a {
 	background-color: var(--hover);
 }
 
+/* Keyboard focus on a row, or on its options icon */
+#content ul li:focus,
+#content ul li i:focus {
+	outline: none;
+}
+
+#content ul li:focus-visible,
+#content ul li i:focus-visible {
+	outline: 2px solid var(--accent);
+	outline-offset: -2px;
+}
+
+#content ul li i:focus-visible {
+	outline-offset: 1px;
+	border-radius: 3px;
+}
+
 #content ul li img, #content ul li i {
 	flex: none;
 }

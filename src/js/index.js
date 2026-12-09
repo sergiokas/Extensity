@@ -225,6 +225,19 @@ document.addEventListener("DOMContentLoaded", function() {
         self.toggleExtension(item);
       }
     };
+
+    // Keyboard: Enter or Space on a focused row (or its options icon) does what a click does.
+    var onKey = function(action) {
+      return function(item, e) {
+        if (e.key !== "Enter" && e.key !== " ") return true; // other keys keep working
+        e.stopPropagation(); // the options icon sits inside a row
+        action(item);
+        return false;
+      };
+    };
+    self.activateKey = onKey(self.activate);
+    self.setProfileKey = onKey(self.setProfile);
+    self.launchOptionsKey = onKey(self.launchOptions);
   };
 
   _.defer(function() {
@@ -243,6 +256,28 @@ document.addEventListener("DOMContentLoaded", function() {
     ko.when(vm.loaded, bind);
     // Don't leave the popup empty if an answer never comes: show what there is.
     window.setTimeout(bind, 1000);
+  });
+
+  // Arrow keys move through the rows: down from the search box into the list, up from the first row
+  // back to the search box.
+  document.addEventListener("keydown", function(e) {
+    if (e.key !== "ArrowDown" && e.key !== "ArrowUp") return;
+    var down = e.key === "ArrowDown";
+    var search = document.querySelector("#search input");
+    var rows = _(document.querySelectorAll("#content li")).filter(function(li) { return li.offsetParent !== null; });
+    var focused = document.activeElement;
+    var at = rows.indexOf(focused && focused.closest ? focused.closest("#content li") : null);
+
+    var target;
+    if (focused === search) {
+      target = down ? rows[0] : null;
+    } else if (at !== -1) {
+      target = down ? rows[at + 1] : (at === 0 ? search : rows[at - 1]);
+    }
+    if (target) {
+      target.focus();
+      e.preventDefault();
+    }
   });
 
   // Workaround for Chrome bug https://bugs.chromium.org/p/chromium/issues/detail?id=307912

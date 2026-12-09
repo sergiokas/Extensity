@@ -488,6 +488,63 @@ test.describe('popup: loading', () => {
   });
 });
 
+test.describe('popup: keyboard', () => {
+  const focusedText = (page: Page) => page.evaluate(() => document.activeElement!.textContent!.trim());
+
+  test('Tab goes from the search box into the list, and Enter or Space toggles the focused row', async ({ extensity }) => {
+    const page = await extensity.openPopup();
+    await expect(page.locator('#search input')).toBeFocused();
+
+    await page.keyboard.press('Tab');
+    await expect(popup.row(page, ALPHA)).toBeFocused();
+    await expect(popup.row(page, ALPHA)).toHaveCSS('outline-style', 'solid'); // visible focus
+
+    await page.keyboard.press('Enter');
+    await expect(popup.row(page, ALPHA)).toHaveClass(/disabled/);
+    await expect.poll(() => extensity.isEnabled('alpha')).toBe(false);
+
+    await page.keyboard.press('Space');
+    await expect(popup.row(page, ALPHA)).not.toHaveClass(/disabled/);
+    await expect.poll(() => extensity.isEnabled('alpha')).toBe(true);
+  });
+
+  test('arrow keys move through profiles and extensions, and back up to the search box', async ({ extensity }) => {
+    const ids = await extensity.ids();
+    await extensity.seed({ sync: { profiles: { Work: [ids.alpha] } } });
+    const page = await extensity.openPopup();
+
+    const seen: string[] = [];
+    for (let i = 0; i < 4; i++) {
+      await page.keyboard.press('ArrowDown');
+      seen.push(await focusedText(page));
+    }
+    expect(seen).toEqual(['Work', ...ALL_NAMES]);
+    await page.keyboard.press('ArrowDown'); // the last row: stays there
+    expect(await focusedText(page)).toBe(CHARLIE);
+
+    for (let i = 0; i < 4; i++) await page.keyboard.press('ArrowUp');
+    await expect(page.locator('#search input')).toBeFocused();
+  });
+
+  test('Enter on a focused profile activates it', async ({ extensity }) => {
+    const ids = await extensity.ids();
+    await extensity.seed({ sync: { profiles: { Work: [ids.alpha] } } });
+    const page = await extensity.openPopup();
+    await page.keyboard.press('ArrowDown');
+    await page.keyboard.press('Enter');
+    await expect.poll(() => extensity.enabledState()).toEqual({ alpha: true, bravo: false, charlie: false });
+  });
+
+  test('the options icon can be reached and opened without toggling its row', async ({ extensity }) => {
+    const page = await extensity.openPopup();
+    const gear = popup.row(page, CHARLIE).locator('i.fa-gear'); // Charlie is the fixture with an options page
+    await gear.focus();
+    const [options] = await Promise.all([extensity.context.waitForEvent('page'), page.keyboard.press('Enter')]);
+    expect(options.url()).toContain('options.html');
+    expect(await extensity.isEnabled('charlie')).toBe(true);
+  });
+});
+
 // Chrome Apps can't be loaded as fixtures, so these tests fake what chrome.management reports and
 // record the calls a click makes instead of letting them through.
 test.describe('popup: apps', () => {

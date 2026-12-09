@@ -32,7 +32,7 @@
 <!-- /ko -->
 
 <!-- ko if: opts.searchBox -->
-<label id="search"><i class="fa fa-search"></i><input type="text" placeholder="Search" data-sbind="value: search.q, valueUpdate: 'keyup'" tabindex="1" autofocus /></label>
+<label id="search"><i class="fa fa-search"></i><input type="text" placeholder="Search" data-sbind="value: search.q, valueUpdate: 'keyup'" autofocus /></label>
 <!-- /ko -->
 </div>
 
@@ -45,7 +45,7 @@
 	<section id="profiles" data-sbind="if: listedProfiles.any, visible: !search.q">
 		<h1>Profiles</h1>
 		<ul data-sbind="foreach: listedProfiles">
-			<li data-sbind="click: $parent.setProfile">
+			<li tabindex="0" data-sbind="click: $parent.setProfile, event: {keydown: $parent.setProfileKey}">
 				<i class="fa fa-check" data-sbind="visible: name() == $parent.activeProfile()"></i>
 				<i class="fa fa-lightbulb-o" data-sbind="visible: name() != $parent.activeProfile() && name() == '__always_on'"></i>
 				<i class="fa fa-star" data-sbind="visible: name() != $parent.activeProfile() && name() == '__favorites'"></i>
@@ -92,11 +92,11 @@
 
 <!-- Extensions toggle on click, apps launch -->
 <script type="text/html" id="item-template">
-	<li data-sbind="click: $parent.activate, css: {extension: !isApp(), app: isApp, disabled: !isApp() && disabled()}">
+	<li tabindex="0" data-sbind="click: $parent.activate, event: {keydown: $parent.activateKey}, css: {extension: !isApp(), app: isApp, disabled: !isApp() && disabled()}">
 		<img width="16" height="16" alt="" data-sbind="attr: {src: icon}" />
 		<span data-sbind="text: shortName"></span>
 		<i class="fa fa-flask" title="Development" data-sbind="visible: isDevelopment"></i>
-		<i class="fa fa-gear" title="Options" data-sbind="visible: $parent.opts.showOptions() && optionsUrl() && !disabled(), click: $parent.launchOptions, clickBubble: false"></i>
+		<i class="fa fa-gear" title="Options" tabindex="0" data-sbind="visible: $parent.opts.showOptions() && optionsUrl() && !disabled(), click: $parent.launchOptions, clickBubble: false, event: {keydown: $parent.launchOptionsKey}"></i>
 	</li>
 </script>
 
