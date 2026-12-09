@@ -30,7 +30,7 @@
 		<p><i class="fa fa-times-circle" aria-hidden="true"></i> <strong>Your profiles couldn't be saved.</strong> <span data-sbind="text: saveErrorDetail"></span></p>
 	</div>
 	<div class="alert error" id="name-error" role="alert" data-sbind="visible: nameRefused">
-		<p><i class="fa fa-times-circle" aria-hidden="true"></i> <strong>That name can't be used.</strong> Profile names can't start with two underscores.</p>
+		<p><i class="fa fa-times-circle" aria-hidden="true"></i> <strong>That name can't be used.</strong> <span data-sbind="text: nameErrorDetail"></span></p>
 	</div>
 	<div class="alert warning" id="synced-copy" data-sbind="visible: showingSyncedCopy">
 		<p><i class="fa fa-warning" aria-hidden="true"></i> <strong>The profiles saved in this browser are missing.</strong> These are the ones last synced with your Google account, which may be older.</p>
@@ -72,6 +72,12 @@
 		</div>
 
 		<div class="extensions" data-sbind="if: editable">
+			<!-- ko if: renamable -->
+			<p class="rename">
+				<label for="rename">Name</label>
+				<input type="text" id="rename" data-sbind="value: renameTo" />
+			</p>
+			<!-- /ko -->
 			<p class="toggle">
 				Select:
 				<a href="#" data-sbind="click: toggleAll">All</a> |

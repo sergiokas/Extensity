@@ -228,6 +228,9 @@ var ProfileModel = function(name, items) {
   self.name = ko.observable(name);
   self.items = ko.observableArray(items);
 
+  // The name it was last loaded or saved under; differs from name() after a rename, until the next save.
+  self.storedName = name;
+
   self.reserved = ko.computed(function() {
     return self.name().startsWith("__");
   });
@@ -350,6 +353,7 @@ var ProfileCollectionModel = function() {
     };
 
     var saved = function(local) {
+      followRenames();
       pointTo(local);
       self.state("loaded");
       callback(null);
@@ -382,6 +386,27 @@ var ProfileCollectionModel = function() {
           }
           saved(true);
         });
+      });
+    });
+  };
+
+  // The popup remembers the active profile by its name (sync `activeProfile`). After a save that
+  // renamed that profile, point it at the new name so the profile keeps its check mark.
+  var followRenames = function() {
+    var renames = [];
+    _(self.items()).each(function(p) {
+      if (p.storedName !== p.name()) renames.push({from: p.storedName, to: p.name()});
+      p.storedName = p.name();
+    });
+    if (!renames.length) return;
+
+    chrome.storage.sync.get("activeProfile", function(v) {
+      if (chrome.runtime.lastError || !v) return;
+      var rename = _(renames).find(function(r) { return r.from === v.activeProfile; });
+      if (!rename) return;
+      chrome.storage.sync.set({activeProfile: rename.to}, function() {
+        // If this fails the profile only loses its check mark.
+        return chrome.runtime.lastError;
       });
     });
   };

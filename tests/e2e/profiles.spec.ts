@@ -321,6 +321,52 @@ test.describe('profiles page: names', () => {
     await expect(page.locator('#name')).toHaveValue('Half typed');
   });
 
+  test('a profile can be renamed, and stays the active one in the popup', async ({ extensity }) => {
+    const ids = await extensity.ids();
+    await extensity.seed({ sync: { activeProfile: 'Work', profiles: { Home: [ids.bravo], Work: [ids.alpha] } } });
+    const page = await extensity.openProfiles();
+    await sidebar.profile(page, 'Work').click();
+    await expect(page.locator('#rename')).toHaveValue('Work');
+
+    await page.locator('#rename').fill('Office');
+    await page.locator('#rename').press('Enter');
+    await expect(sidebar.profiles(page)).toHaveText(['Home', 'Office']);
+    await expect(sidebar.profile(page, 'Office')).toHaveClass(/active/);
+    await expectChecked(page, { alpha: true, bravo: false, charlie: false });
+    await expect(page.locator('#unsaved')).toBeVisible();
+    expect((await extensity.storage()).profiles).toHaveProperty('Work'); // nothing stored until Save
+
+    await page.locator('#save').click();
+    await expect(page.locator('#save-result')).toHaveClass('visible');
+    await expect.poll(() => extensity.storage()).toMatchObject({ activeProfile: 'Office', profiles: { Home: [ids.bravo], Office: [ids.alpha] } });
+    expect((await extensity.storage()).profiles).not.toHaveProperty('Work');
+
+    const list = await extensity.openPopup();
+    await expect(popup.profiles(list).filter({ hasText: 'Office' }).locator('i.fa-check')).toBeVisible();
+  });
+
+  test('a rename to a taken, reserved or empty name is refused and the field goes back', async ({ extensity }) => {
+    await extensity.seed({ sync: { profiles: { Home: [], Work: [] } } });
+    const page = await extensity.openProfiles();
+    await sidebar.profile(page, 'Work').click();
+
+    for (const [name, message] of [['Home', 'already a profile with that name'], ['__hidden', "can't start with two underscores"]]) {
+      await page.locator('#rename').fill(name);
+      await page.locator('#rename').press('Enter');
+      await expect(page.locator('#name-error')).toContainText(message);
+      await expect(page.locator('#rename')).toHaveValue('Work');
+    }
+    await page.locator('#rename').fill('  ');
+    await page.locator('#rename').press('Enter');
+    await expect(page.locator('#rename')).toHaveValue('Work');
+    await expect(page.locator('#messages')).toBeHidden();
+    await expect(sidebar.profiles(page)).toHaveText(['Home', 'Work']);
+    await expect(page.locator('#unsaved')).toBeHidden();
+
+    await sidebar.reserved(page, 'Favorites').click(); // built-in profiles keep their names
+    await expect(page.locator('#rename')).toHaveCount(0);
+  });
+
   test('names of built-in object properties work like any other', async ({ extensity }) => {
     const ids = await extensity.ids();
     const page = await extensity.openProfiles();

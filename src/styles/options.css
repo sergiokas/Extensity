@@ -394,7 +394,7 @@ button:disabled:hover {
 	margin-bottom: 12px;
 }
 
-#profiles input#name {
+#profiles input#name, #profiles input#rename {
 	flex: 1;
 	min-width: 0;
 	border: 1px solid var(--border);
@@ -407,7 +407,36 @@ button:disabled:hover {
 	color: var(--text);
 }
 
-#profiles input#name:focus {
+#profiles input#name:focus, #profiles input#rename:focus {
+	border-color: var(--accent);
+}
+
+/* Rename the selected profile, above its extensions */
+#profiles .extensions p.rename {
+	display: flex;
+	align-items: center;
+	margin: 0 0 10px;
+}
+
+#profiles .extensions p.rename label {
+	display: inline;
+	margin-right: 10px;
+	padding: 0;
+	color: var(--muted);
+	cursor: default;
+}
+
+#profiles .extensions p.rename label:hover {
+	background: none;
+}
+
+#profiles input#rename {
+	border-right: 1px solid var(--border);
+	border-radius: 6px;
+	max-width: 320px;
+}
+
+#profiles input#rename:focus {
 	border-color: var(--accent);
 }
 
