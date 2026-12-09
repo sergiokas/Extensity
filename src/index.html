@@ -51,6 +51,7 @@
 				<i class="fa fa-star" aria-hidden="true" data-sbind="visible: name() != $parent.activeProfile() && name() == '__favorites'"></i>
 				<i class="fa fa-user-circle-o" aria-hidden="true" data-sbind="visible: name() != $parent.activeProfile() && !reserved()"></i>
 				<span data-sbind="text: shortName, attr: {title: fullName}"></span>
+				<!-- ko if: !hasItems() --><em title="No extensions in this profile: switching to it turns your extensions off">empty</em><!-- /ko -->
 			</li>
 		</ul>
 	</section>

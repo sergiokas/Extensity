@@ -301,7 +301,7 @@ test.describe('popup: profiles', () => {
       },
     });
     const page = await extensity.openPopup();
-    await expect(popup.profiles(page)).toHaveText(['Always On', 'Favorites', 'Work']);
+    await expect(popup.profiles(page).locator('span')).toHaveText(['Always On', 'Favorites', 'Work']);
   });
 
   test('lists favorites in their own section', async ({ extensity }) => {
@@ -347,7 +347,7 @@ test.describe('popup: profiles', () => {
     const long = 'A profile name that is much longer than thirty characters';
     await extensity.seed({ sync: { profiles: { [long]: [] } } });
     const page = await extensity.openPopup();
-    const text = await popup.profiles(page).innerText();
+    const text = await popup.profiles(page).locator('span').innerText();
     expect(text.trim()).toMatch(/^A profile name that is much\.\.\.$/);
   });
 });
@@ -423,6 +423,14 @@ test.describe('popup: loading', () => {
     await expect(popup.rowNames(page)).toHaveText(['An extension with a very long name that...', 'Z'.repeat(40) + '...']);
     // The whole name is a tooltip.
     await expect(popup.rowNames(page).first()).toHaveAttribute('title', 'An extension with a very long name that goes on and on');
+  });
+
+  test('a profile without extensions is marked as empty', async ({ extensity }) => {
+    const ids = await extensity.ids();
+    await extensity.seed({ sync: { profiles: { Nothing: [], Work: [ids.alpha] } } });
+    const page = await extensity.openPopup();
+    await expect(popup.profiles(page).filter({ hasText: 'Nothing' }).locator('em')).toHaveText('empty');
+    await expect(popup.profiles(page).filter({ hasText: 'Work' }).locator('em')).toHaveCount(0);
   });
 
   test('a shortened profile name has the whole name as a tooltip', async ({ extensity }) => {
