@@ -62,7 +62,8 @@
 					<a href="#" class="remove" title="Remove profile" aria-label="Remove profile" data-sbind="click: $parent.remove, clickBubble: false"><i class="fa fa-trash-o" aria-hidden="true"></i></a>
 				</li>
 			</ul>
-			<p class="note">No changes will be applied until you click on the "Save" button.</p>
+			<p class="note" data-sbind="css: {replaced: dirty}">No changes will be applied until you click on the "Save" button.</p>
+			<p class="note unsaved" id="unsaved" role="status" data-sbind="css: {shown: dirty}"><i class="fa fa-warning" aria-hidden="true"></i> You have unsaved changes. Click "Save" to keep them.</p>
 			<div class="actions">
 				<button id="save" data-sbind="click: save, enable: profiles.canSave">Save</button>
 				<a href="#" id="close" data-sbind="click: close">Close</a>

@@ -53,6 +53,28 @@ document.addEventListener("DOMContentLoaded", function() {
         self.showQuotaNote();
     });
 
+    // What Save would store, in a form that can be compared: order doesn't matter, and neither does
+    // an Always On or Favorites that was opened but left empty.
+    var stored = function() {
+      var profiles = _(self.profiles.items()).filter(function(p) {
+        return p.name() && !(p.reserved() && !p.hasItems());
+      });
+      return JSON.stringify(_(profiles).chain().map(function(p) {
+        return [p.name(), _(p.items()).uniq().sort()];
+      }).sortBy(0).value());
+    };
+
+    // What the page held when it was last loaded or saved; null until then.
+    self.lastSaved = ko.observable(null);
+    self.profiles.state.subscribe(function(state) {
+      if (state !== "loading") self.lastSaved(stored());
+    });
+
+    // There are edits that Save hasn't stored yet.
+    self.dirty = ko.pureComputed(function() {
+      return self.lastSaved() !== null && self.profiles.state() !== "loading" && stored() !== self.lastSaved();
+    });
+
     self.currentName = ko.pureComputed(function() {
       return self.currentProfile() ? self.currentProfile().name() : null;
     });
@@ -132,7 +154,9 @@ document.addEventListener("DOMContentLoaded", function() {
       }
       self.profiles.save(function(error) {
         self.saveError(error);
-        if (!error) fadeOutMessage("save-result");
+        if (error) return;
+        self.lastSaved(stored());
+        fadeOutMessage("save-result");
       }, overwrite);
     };
 
@@ -148,6 +172,13 @@ document.addEventListener("DOMContentLoaded", function() {
   };
 
   vm = new ProfilesViewModel();
+
+  // Leaving with unsaved edits (the Options link, Close, closing the tab): Chrome asks first.
+  window.addEventListener("beforeunload", function(e) {
+    if (!vm.dirty()) return;
+    e.preventDefault();
+    e.returnValue = "";
+  });
 
   ko.bindingProvider.instance = new ko.secureBindingsProvider({});
   ko.applyBindings(vm, document.getElementById('messages'));

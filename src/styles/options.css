@@ -474,6 +474,21 @@ button:disabled:hover {
 	color: var(--muted);
 }
 
+/* Shown in place of the note while there are unsaved edits (profiles.js: dirty) */
+#profiles .sidebar .note.replaced, #profiles .sidebar .note.unsaved {
+	display: none;
+}
+
+#profiles .sidebar .note.unsaved.shown {
+	display: block;
+	font-weight: 600;
+	color: var(--text);
+}
+
+#profiles .sidebar .note.unsaved i.fa {
+	color: var(--warning-border);
+}
+
 #profiles .extensions {
 	flex: 1;
 	min-width: 0;

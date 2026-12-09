@@ -230,6 +230,48 @@ test.describe('profiles page', () => {
   });
 });
 
+test.describe('profiles page: unsaved changes', () => {
+  const unsaved = (page: Page) => page.locator('#unsaved');
+
+  test('says when there are unsaved changes, until they are saved or undone', async ({ extensity }) => {
+    const ids = await extensity.ids();
+    await extensity.seed({ sync: { profiles: { Work: [ids.alpha] } } });
+    const page = await extensity.openProfiles();
+    await expect(unsaved(page)).toBeHidden();
+    await expect(page.locator('.sidebar .note').first()).toBeVisible();
+
+    await sidebar.profile(page, 'Work').click();
+    await checkbox(page, 'bravo').check();
+    await expect(unsaved(page)).toContainText('You have unsaved changes.');
+    await expect(page.locator('.sidebar .note').first()).toBeHidden();
+
+    await checkbox(page, 'bravo').uncheck(); // back to what is stored
+    await expect(unsaved(page)).toBeHidden();
+
+    await checkbox(page, 'charlie').check();
+    await page.locator('#save').click();
+    await expect(page.locator('#save-result')).toHaveClass('visible');
+    await expect(unsaved(page)).toBeHidden();
+  });
+
+  test('asks before leaving the page with unsaved changes, and not otherwise', async ({ extensity }) => {
+    const page = await extensity.openProfiles();
+    const asked: string[] = [];
+    page.on('dialog', (dialog) => { asked.push(dialog.type()); dialog.dismiss(); }); // stay on the page
+
+    await createProfile(page, 'Work');
+    await page.locator('#menu a', { hasText: 'Options' }).click();
+    await expect.poll(() => asked).toEqual(['beforeunload']);
+    await expect(page).toHaveURL(extensity.url('profiles.html'));
+
+    await page.locator('#save').click();
+    await expect(page.locator('#save-result')).toHaveClass('visible');
+    await page.locator('#menu a', { hasText: 'Options' }).click();
+    await expect(page).toHaveURL(extensity.url('options.html'));
+    expect(asked).toEqual(['beforeunload']); // not asked again
+  });
+});
+
 test.describe('profiles page: keyboard', () => {
   test('saved profiles can be selected and removed with the keyboard', async ({ extensity }) => {
     const ids = await extensity.ids();
