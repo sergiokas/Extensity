@@ -115,6 +115,20 @@ test.describe('popup: search', () => {
     await expect(popup.rowNames(page)).toHaveText([CHARLIE]);
   });
 
+  test('Enter toggles the extension when the search leaves a single match', async ({ extensity }) => {
+    const page = await extensity.openPopup();
+    await page.locator('#search input').pressSequentially('fixture'); // all three match
+    await page.keyboard.press('Enter');
+    await page.locator('#search input').fill('brav');
+    await expect(popup.rowNames(page)).toHaveText([BRAVO]);
+    await page.keyboard.press('Enter');
+
+    await expect(popup.row(page, BRAVO)).toHaveClass(/disabled/);
+    await expect.poll(() => extensity.enabledState()).toEqual({ alpha: true, bravo: false, charlie: true });
+    await expect(page.locator('#search input')).toHaveValue('brav'); // still there, and still focused
+    await expect(page.locator('#search input')).toBeFocused();
+  });
+
   test('shows an empty state when nothing matches', async ({ extensity }) => {
     const page = await extensity.openPopup();
     await page.locator('#search input').pressSequentially('no-such-extension');

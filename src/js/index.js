@@ -240,6 +240,14 @@ document.addEventListener("DOMContentLoaded", function() {
         return false;
       };
     };
+    // Enter in the search box acts on the match when the search has narrowed the list down to one.
+    self.searchKey = function(data, e) {
+      if (e.key !== "Enter") return true; // typing keeps working
+      var matches = self.listedExtensions().concat(self.listedApps());
+      if (self.search.q() && matches.length === 1) self.activate(matches[0]);
+      return false;
+    };
+
     self.activateKey = onKey(self.activate);
     self.setProfileKey = onKey(self.setProfile);
     self.launchOptionsKey = onKey(self.launchOptions);

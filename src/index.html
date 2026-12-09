@@ -32,7 +32,7 @@
 <!-- /ko -->
 
 <!-- ko if: opts.searchBox -->
-<label id="search"><i class="fa fa-search" aria-hidden="true"></i><input type="text" placeholder="Search" aria-label="Search extensions" data-sbind="textInput: search.q" autofocus /></label>
+<label id="search"><i class="fa fa-search" aria-hidden="true"></i><input type="text" placeholder="Search" aria-label="Search extensions" data-sbind="textInput: search.q, event: {keydown: searchKey}" autofocus /></label>
 <!-- /ko -->
 </div>
 
