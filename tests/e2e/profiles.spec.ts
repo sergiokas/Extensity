@@ -470,4 +470,46 @@ test.describe('profiles page: storage safety', () => {
     expect(await extensity.storage('sync')).toEqual(before.sync);
     expect(await extensity.storage('local')).toEqual(before.local);
   });
+
+  test('a save that lands in local storage but cannot record that is not reported as saved', async ({ extensity }) => {
+    const ids = await extensity.ids();
+    await extensity.seed({ sync: { profiles: { Work: [ids.alpha] } } });
+    const before = await extensity.storage('sync');
+    const page = await extensity.openProfiles([
+      { area: 'sync', method: 'set', key: 'profiles' }, // as when over the quota
+      { area: 'sync', method: 'set', key: 'localProfiles', times: 1 },
+    ]);
+
+    await createProfile(page, 'New');
+    await page.locator('#save').click();
+
+    await expect(page.locator('#save-error', { hasText: "Your profiles couldn't be saved." })).toBeVisible();
+    await expect(page.locator('#save-result')).not.toHaveClass('visible');
+    await expect(page.locator('#quota-note')).toBeHidden();
+    expect(await extensity.storage('sync')).toEqual(before); // still points to the sync copy, which is unchanged
+
+    await page.locator('#save').click(); // this time the pointer can be written
+    await expect(page.locator('#save-result')).toHaveClass('visible');
+    await expect(page.locator('#save-error')).toBeHidden();
+    await expect(page.locator('#quota-note')).toBeVisible();
+    expect((await extensity.storage('sync')).localProfiles).toBe(true);
+    expect(Object.keys((await extensity.storage('local')).profiles).sort()).toEqual(['New', 'Work']);
+  });
+
+  test('profiles already in local storage save there without touching sync', async ({ extensity }) => {
+    const ids = await extensity.ids();
+    await extensity.seed({ sync: { localProfiles: true }, local: { profiles: { Work: [ids.alpha] } } });
+    const page = await extensity.openProfiles([
+      { area: 'sync', method: 'set', key: 'profiles' },
+      { area: 'sync', method: 'set', key: 'localProfiles' }, // nothing to record: sync already says so
+    ]);
+
+    await createProfile(page, 'New');
+    await page.locator('#save').click();
+
+    await expect(page.locator('#save-result')).toHaveClass('visible');
+    await expect(page.locator('#messages .error:visible')).toHaveCount(0);
+    expect(await extensity.storage('sync')).toEqual({ localProfiles: true });
+    expect(Object.keys((await extensity.storage('local')).profiles).sort()).toEqual(['New', 'Work']);
+  });
 });

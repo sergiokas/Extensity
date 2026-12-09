@@ -35,6 +35,9 @@
 
 <main id="content">
 
+	<!-- The master switch couldn't save what it switched off -->
+	<p id="unsaved" role="alert" data-sbind="visible: switch.unsaved"><i class="fa fa-warning"></i><strong>Couldn't save which extensions were switched off.</strong> Switch them back on before closing this popup, or you'll have to enable them one by one.</p>
+
 	<!-- Profiles -->
 	<section id="profiles" data-sbind="if: listedProfiles.any, visible: !search.q">
 		<h1>Profiles</h1>
