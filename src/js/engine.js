@@ -162,6 +162,11 @@ var OptionsCollection = function() {
     return self.loaded();
   });
 
+  // Every option with its current value, as it is stored.
+  self.values = function() {
+    return _(defs).mapObject(function(val, key) { return self[key](); });
+  };
+
   // Save values from all observables.
   self.save = function(callback, overwrite) {
     // callback(error): error is null on success. Otherwise nothing was written, and error is
@@ -179,7 +184,7 @@ var OptionsCollection = function() {
       return;
     }
 
-    chrome.storage.sync.set(_(defs).mapObject(function(val, key) { return self[key](); }), function() {
+    chrome.storage.sync.set(self.values(), function() {
       var error = chrome.runtime.lastError;
       if (error) {
         callback({reason: "write", message: error.message || "unknown error"});

@@ -296,7 +296,34 @@ button:disabled:hover {
 	visibility: hidden;
 }
 
+/* The reminder above Save, replaced by a warning while there are unsaved changes (the page's `dirty`) */
+.note {
+	margin: 12px 0;
+	border-top: 1px solid var(--border);
+	padding-top: 12px;
+	font-size: 12px;
+	color: var(--muted);
+}
+
+.note.replaced, .note.unsaved {
+	display: none;
+}
+
+.note.unsaved.shown {
+	display: block;
+	font-weight: 600;
+	color: var(--text);
+}
+
+.note.unsaved i.fa {
+	color: var(--warning-border);
+}
+
 /* Options */
+#options .note {
+	margin-top: 22px;
+}
+
 #options h2 {
 	margin-top: 22px;
 	border-bottom: 1px solid var(--border);
@@ -359,8 +386,15 @@ button:disabled:hover {
 	outline-offset: 2px;
 }
 
-#options .actions {
-	margin-top: 22px;
+/* An option that does nothing until another one is switched on */
+#options .field.off label {
+	color: var(--muted);
+	cursor: default;
+}
+
+#options .field.off input {
+	opacity: .5;
+	cursor: default;
 }
 
 /* Profiles */
@@ -495,28 +529,6 @@ button:disabled:hover {
 	color: var(--error-border);
 }
 
-#profiles .sidebar .note {
-	margin: 12px 0;
-	border-top: 1px solid var(--border);
-	padding-top: 12px;
-	font-size: 12px;
-	color: var(--muted);
-}
-
-/* Shown in place of the note while there are unsaved edits (profiles.js: dirty) */
-#profiles .sidebar .note.replaced, #profiles .sidebar .note.unsaved {
-	display: none;
-}
-
-#profiles .sidebar .note.unsaved.shown {
-	display: block;
-	font-weight: 600;
-	color: var(--text);
-}
-
-#profiles .sidebar .note.unsaved i.fa {
-	color: var(--warning-border);
-}
 
 #profiles .extensions {
 	flex: 1;
