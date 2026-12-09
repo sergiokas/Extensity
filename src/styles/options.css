@@ -277,6 +277,10 @@ button:disabled:hover {
 	margin: 0 14px;
 }
 
+.actions #save-result {
+	white-space: nowrap;
+}
+
 .fadeout {
 	visibility: hidden;
 	opacity: 0;
@@ -374,7 +378,7 @@ button:disabled:hover {
 #profiles .sidebar {
 	flex: none;
 	box-sizing: border-box;
-	width: 220px;
+	width: 240px; /* room for Save, Close and "Saved!" on one line */
 	border-right: 1px solid var(--border);
 	padding: 16px;
 }
