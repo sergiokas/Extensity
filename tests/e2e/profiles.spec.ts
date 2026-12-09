@@ -230,6 +230,30 @@ test.describe('profiles page', () => {
   });
 });
 
+test.describe('profiles page: keyboard', () => {
+  test('saved profiles can be selected and removed with the keyboard', async ({ extensity }) => {
+    const ids = await extensity.ids();
+    await extensity.seed({ sync: { profiles: { Home: [ids.bravo], Work: [ids.alpha] } } });
+    const page = await extensity.openProfiles();
+
+    await sidebar.reserved(page, 'Favorites').locator('a').focus();
+    await page.keyboard.press('Tab'); // Home
+    await page.keyboard.press('Tab'); // its Remove
+    await page.keyboard.press('Tab'); // Work
+    await expect(sidebar.profile(page, 'Work').locator('a').first()).toBeFocused();
+    await page.keyboard.press('Enter');
+    await expect(sidebar.profile(page, 'Work')).toHaveClass(/active/);
+    await expectChecked(page, { alpha: true, bravo: false, charlie: false });
+
+    await page.keyboard.press('Tab'); // Remove, for Work
+    await expect(sidebar.profile(page, 'Work').locator('a.remove')).toBeFocused();
+    page.once('dialog', (dialog) => dialog.accept());
+    await page.keyboard.press('Enter');
+    await expect(sidebar.profiles(page)).toHaveText(['Home']);
+    await expect(sidebar.profile(page, 'Home')).toHaveClass(/active/); // the first one, as with the mouse
+  });
+});
+
 test.describe('profiles page: names', () => {
   test('a name starting with two underscores is refused', async ({ extensity }) => {
     const page = await extensity.openProfiles();

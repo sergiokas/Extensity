@@ -58,8 +58,8 @@
 			<ul class="items" data-sbind="foreach: profiles.items">
 				<li data-sbind="visible: !reserved(), click: $parent.select, css: {active: name() == $parent.currentName()}">
 					<i class="fa fa-user-circle-o"></i>
-					<a data-sbind="text: shortName"></a>
-					<i class="fa fa-trash-o" title="Remove profile" data-sbind="click: $parent.remove"></i>
+					<a href="#" data-sbind="text: shortName"></a>
+					<a href="#" class="remove" title="Remove profile" data-sbind="click: $parent.remove, clickBubble: false"><i class="fa fa-trash-o"></i></a>
 				</li>
 			</ul>
 			<p class="note">No changes will be applied until you click on the "Save" button.</p>

@@ -454,7 +454,14 @@ button:disabled:hover {
 	color: inherit;
 }
 
-#profiles .sidebar ul.items li i.fa-trash-o:hover {
+#profiles .sidebar ul.items li a.remove {
+	flex: none;
+	overflow: visible;
+	margin: 0;
+}
+
+#profiles .sidebar ul.items li a.remove:hover i,
+#profiles .sidebar ul.items li a.remove:focus-visible i {
 	color: var(--error-border);
 }
 
