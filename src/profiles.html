@@ -19,7 +19,7 @@
 		<a href="/profiles.html" class="selected">Profiles</a>
 	</nav>
 </header>
-<div id="messages" style="display: none" data-sbind="visible: anyMessage">
+<div id="messages" data-sbind="css: {shown: anyMessage}">
 	<!-- Errors (red, fa-times-circle): something failed. Warnings (yellow, fa-warning): it works, with a catch. -->
 	<div class="alert error" id="load-error" role="alert" data-sbind="visible: loadFailed">
 		<p><i class="fa fa-times-circle"></i> <strong data-sbind="text: loadErrorTitle"></strong> <span data-sbind="text: loadErrorDetail"></span></p>

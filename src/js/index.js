@@ -81,12 +81,19 @@ document.addEventListener("DOMContentLoaded", function() {
     self.support = new SupportViewModel();
     self.activeProfile = ko.observable().extend({persistable: "activeProfile"});
 
-    // Stays false until the platform is known, so apps that can't run are never shown.
+    // Stays false until the platform is known, so apps that can't run are never shown. The platform is
+    // only asked for when there are apps to show, which few users have.
     self.chromeOS = ko.observable(false);
     self.platformKnown = ko.observable(false);
-    chrome.runtime.getPlatformInfo(function(info) {
-      self.chromeOS(!!info && info.os === 'cros');
-      self.platformKnown(true);
+    ko.when(self.exts.loaded, function() {
+      if (!self.exts.apps().length) {
+        self.platformKnown(true);
+        return;
+      }
+      chrome.runtime.getPlatformInfo(function(info) {
+        self.chromeOS(!!info && info.os === 'cros');
+        self.platformKnown(true);
+      });
     });
 
     // True once everything the popup shows has arrived: extensions, options, profiles and the platform.
