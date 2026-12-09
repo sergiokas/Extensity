@@ -15,7 +15,6 @@ as `vX.Y.Z`. Dates give the month of the release. Older releases have only the m
   reads its settings in one request, draws the list once, and ships only the icons it uses, which makes the
   extension about half the size to download.
 - The toolbar icon is supplied at 16 and 32 pixels, instead of a 128 pixel image that Chrome scaled down.
-
 - The options page says when your options couldn't be loaded or saved, instead of showing the defaults or
   "Saved!" regardless. It offers *Try again*, and asks before saving over the stored options.
 - Profile names can no longer start with two underscores. Such a profile was saved but never listed.
@@ -26,6 +25,14 @@ as `vX.Y.Z`. Dates give the month of the release. Older releases have only the m
 - A profile named like a built-in property, such as "constructor", showed code instead of its name.
 - An extension that is also named "Extensity" was hidden from the popup and the profiles page, so it couldn't
   be switched off from there.
+- When Chrome refuses to enable or disable an extension, the popup shows the state it is really in instead of
+  the one you clicked.
+- Enabling or disabling an extension by hand clears the active profile's check mark for good. It used to come
+  back the next time the popup opened.
+- The popup warns you if the master switch couldn't save which extensions it switched off, so you can switch
+  them back on before closing it.
+- Saving profiles that are too big to sync no longer says "Saved!" when Extensity couldn't record that they
+  are kept in this browser.
 
 ### Security
 

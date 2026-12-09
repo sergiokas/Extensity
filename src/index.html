@@ -3,7 +3,6 @@
 <head>
 <meta charset="utf-8" />
 <title>Extensity</title>
-<link rel="stylesheet" href="styles/normalize.css" />
 <link rel="stylesheet" href="styles/icons.min.css" />
 <link rel="stylesheet" href="styles/index.css" />
 <script src="js/libs/underscore-min.js"></script>
@@ -35,6 +34,9 @@
 <!-- /ko -->
 
 <main id="content">
+
+	<!-- The master switch couldn't save what it switched off -->
+	<p id="unsaved" role="alert" data-sbind="visible: switch.unsaved"><i class="fa fa-warning"></i><strong>Couldn't save which extensions were switched off.</strong> Switch them back on before closing this popup, or you'll have to enable them one by one.</p>
 
 	<!-- Profiles -->
 	<section id="profiles" data-sbind="if: listedProfiles.any, visible: !search.q">

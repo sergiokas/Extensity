@@ -345,6 +345,21 @@ a {
 }
 
 /* Nothing in list */
+/* Warning from the master switch (index.js: unsaved) */
+#content p#unsaved {
+	max-width: 290px;
+	margin: 0 0 6px;
+	padding: 6px 8px;
+	border: 1px solid var(--star);
+	border-radius: 6px;
+	user-select: text;
+}
+
+#content p#unsaved i.fa {
+	margin-right: 5px;
+	color: var(--star);
+}
+
 #content p.empty {
 	margin: 16px 0;
 	text-align: center;

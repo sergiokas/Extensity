@@ -53,6 +53,15 @@ var syncRead = (function() {
 
 ko.extenders.persistable = function(target, key) {
   // Persists a single observable (or observableArray) in cloud browser storage
+
+  // Chrome's message when the last write failed, otherwise null. The value is then only in memory.
+  target.saveError = ko.observable(null);
+
+  var written = function() {
+    var error = chrome.runtime.lastError;
+    target.saveError(error ? (error.message || "unknown error") : null);
+  };
+
   syncRead(key, function(v) {
     // If the read failed, keep the value in memory only: don't start saving over what is stored.
     if (chrome.runtime.lastError || !v) return;
@@ -64,9 +73,14 @@ ko.extenders.persistable = function(target, key) {
 
     // Subscribe to changes after initializing the value.
     target.subscribe(function(val) {
+      if (_.isUndefined(val)) {
+        // chrome.storage ignores a write of undefined, which would leave the old value stored.
+        chrome.storage.sync.remove(key, written);
+        return;
+      }
       var obj = {};
       obj[key] = val;
-      chrome.storage.sync.set(obj);
+      chrome.storage.sync.set(obj, written);
     });
   });
 };
@@ -237,7 +251,17 @@ var ProfileCollectionModel = function() {
   var self = this;
 
   self.items = ko.observableArray();
-  self.localProfiles = ko.observable(undefined).extend({persistable: "localProfiles"});
+  // True when the profiles live in local storage (they outgrew the sync quota). Mirrors sync
+  // `localProfiles`, which says where to read them from: set by a load, and by a save once it is stored.
+  self.localProfiles = ko.observable(undefined);
+
+  // What sync `localProfiles` is known to hold: true or false after a load or save that worked, undefined
+  // when it couldn't be read.
+  var storedPointer;
+  var pointTo = function(local) {
+    storedPointer = local;
+    self.localProfiles(local);
+  };
 
   self.any = ko.computed(function() {
     return self.items().length > 0;
@@ -316,25 +340,43 @@ var ProfileCollectionModel = function() {
       }
     });
 
-    // Try sync storage first. If it fails (usually the quota), store the profiles locally.
-    chrome.storage.sync.set({profiles: r}, function() {
+    var failed = function(error) {
+      callback({reason: "write", message: (error && error.message) || "unknown error"});
+    };
+
+    var saved = function(local) {
+      pointTo(local);
+      self.state("loaded");
+      callback(null);
+    };
+
+    // Try sync storage first, in one write with the pointer, so the two can't disagree.
+    chrome.storage.sync.set({profiles: r, localProfiles: false}, function() {
       if (!chrome.runtime.lastError) {
-        self.localProfiles(false);
-        self.state("loaded");
-        callback(null);
+        saved(false);
         return;
       }
+      // It failed (usually the quota): store the profiles locally.
       chrome.storage.local.set({profiles: r}, function() {
-        var error = chrome.runtime.lastError;
-        if (error) {
-          // Leave localProfiles alone: it still points to the copy that is stored.
-          callback({reason: "write", message: error.message || "unknown error"});
+        if (chrome.runtime.lastError) {
+          // The pointer is untouched: it still points to the copy that is stored.
+          failed(chrome.runtime.lastError);
           return;
         }
         // Point to the local copy only once it has been written.
-        self.localProfiles(true);
-        self.state("loaded");
-        callback(null);
+        if (storedPointer === true) {
+          saved(true);
+          return;
+        }
+        chrome.storage.sync.set({localProfiles: true}, function() {
+          if (chrome.runtime.lastError) {
+            // Without the pointer the local copy isn't the one that gets loaded, so this save didn't
+            // take effect. Don't report it as saved.
+            failed(chrome.runtime.lastError);
+            return;
+          }
+          saved(true);
+        });
       });
     });
   };
@@ -379,6 +421,8 @@ var ProfileCollectionModel = function() {
   var load = function() {
     self.state("loading");
     self.loadError(null);
+    storedPointer = undefined;
+    self.localProfiles(undefined);
 
     // localProfiles says which area holds the profiles. The sync copy comes in the same read: it is
     // the one to show unless localProfiles is set, and the fallback when the local copy is missing.
@@ -387,6 +431,7 @@ var ProfileCollectionModel = function() {
         fail(readError());
         return;
       }
+      pointTo(!!v.localProfiles);
       if (!v.localProfiles) {
         fill(v.profiles, "loaded");
         return;
@@ -458,8 +503,22 @@ var ExtensionModel = function(item) {
     self.status(false);
   };
 
+  // Set while `status` is being corrected to what Chrome reports, which mustn't be sent back to Chrome.
+  var correcting = false;
+
   self.status.subscribe(function(value) {
-    chrome.management.setEnabled(self.id(), value);
+    if (correcting) return;
+    chrome.management.setEnabled(self.id(), value, function() {
+      if (!chrome.runtime.lastError) return;
+      // Chrome refused (a policy, a permissions prompt that was declined, an extension removed since
+      // the page loaded). Show the state the extension is really in, not the one that was asked for.
+      chrome.management.get(self.id(), function(info) {
+        var actual = (chrome.runtime.lastError || !info) ? !value : info.enabled;
+        correcting = true;
+        self.status(actual);
+        correcting = false;
+      });
+    });
   });
 };
 
