@@ -4,7 +4,7 @@
 //  - manifest.json is valid MV3 and every file it references exists
 //  - every local asset referenced from the HTML pages exists
 //  - everything referenced is shipped by the Makefile (FILES/DIRS) and source JS/CSS is minified (JS/CSS)
-//  - HTML respects the MV3 CSP: no inline <script> code, no inline on* handlers, data-sbind not data-bind
+//  - HTML respects the CSP: no inline <script> code, on* handlers, <style> or style attributes; data-sbind not data-bind
 //  - first-party JS parses
 //  - the icon font (npm run icons) has exactly the Font Awesome icons the pages use
 import fs from 'node:fs';
@@ -69,6 +69,9 @@ for (const file of htmlFiles) {
   }
   for (const [tag] of html.matchAll(/<[a-z][^>]*\son[a-z]+\s*=[^>]*>/gi)) {
     fail(`${at(file)}: inline event handler is blocked by the MV3 CSP: ${tag.slice(0, 80)}`);
+  }
+  for (const [tag] of html.matchAll(/<style\b[^>]*>|<[a-z][^>]*\sstyle\s*=[^>]*>/gi)) {
+    fail(`${at(file)}: inline styles are blocked by the content security policy in manifest.json; use a stylesheet: ${tag.slice(0, 80)}`);
   }
   if (/\sdata-bind\s*=/.test(html)) fail(`${at(file)}: use data-sbind (knockout-secure-binding), not data-bind`);
 }

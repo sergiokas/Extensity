@@ -404,9 +404,24 @@ test.describe('popup: loading', () => {
 
   test('shows what it has when an answer never comes', async ({ extensity }) => {
     const page = await openPopupWith(extensity, () => {
-      (chrome.runtime as any).getPlatformInfo = () => {};
+      // The platform is only asked for when there is an app to show.
+      const getAll = chrome.management.getAll.bind(chrome.management);
+      (chrome.management as any).getAll = (cb: (items: unknown[]) => void) => getAll((items) => cb([...items, {
+        id: 'hosted', name: 'Fake Hosted App', type: 'hosted_app', isApp: true, enabled: true, mayDisable: true, installType: 'normal', appLaunchUrl: 'https://example.com/',
+      }]));
+      (chrome.runtime as any).getPlatformInfo = () => { (window as any).asked = true; };
     });
     await expect(popup.rowNames(page)).toHaveText(ALL_NAMES);
+    expect(await page.evaluate(() => (window as any).asked)).toBe(true);
+  });
+
+  test('does not ask for the platform when there are no apps', async ({ extensity }) => {
+    const page = await openPopupWith(extensity, () => {
+      (chrome.runtime as any).getPlatformInfo = () => { (window as any).asked = true; };
+    });
+    await waitForPageReady(page);
+    await expect(popup.rowNames(page)).toHaveText(ALL_NAMES);
+    expect(await page.evaluate(() => (window as any).asked)).toBeUndefined();
   });
 });
 

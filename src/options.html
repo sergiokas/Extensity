@@ -19,7 +19,7 @@
 		<a href="/profiles.html">Profiles</a>
 	</nav>
 </header>
-<div id="messages" style="display: none" data-sbind="visible: anyMessage">
+<div id="messages" data-sbind="css: {shown: anyMessage}">
 	<div class="alert error" id="load-error" role="alert" data-sbind="visible: loadFailed">
 		<p><i class="fa fa-times-circle"></i> <strong>Your options couldn't be loaded.</strong> <span data-sbind="text: loadErrorDetail"></span></p>
 		<p><strong>This page shows the default options, not yours.</strong> Saving now replaces your stored options with the ones on this page.</p>

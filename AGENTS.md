@@ -45,7 +45,7 @@ To try changes by hand: `chrome://extensions` → Developer mode → *Load unpac
 | Path | What it is |
 | --- | --- |
 | `src/` | **The extension.** Everything Chrome loads lives here, and only this ships. |
-| `src/manifest.json` | MV3 manifest. Permissions: `management`, `storage` only. **Only place the version lives.** |
+| `src/manifest.json` | MV3 manifest. Permissions: `management`, `storage` only. Sets the content security policy (see *Code conventions*). **Only place the version lives.** |
 | `src/index.html` + `src/js/index.js` | Toolbar popup (`ExtensityViewModel`, master switch, search, profiles, favorites). |
 | `src/options.html` + `src/js/options.js` | Options page. |
 | `src/profiles.html` + `src/js/profiles.js` | Profile editor. |
@@ -88,8 +88,14 @@ To try changes by hand: `chrome://extensions` → Developer mode → *Load unpac
 - Use Underscore (`_`) for collections. `prune()` in `engine.js` shortens names for display.
 - Bindings use **knockout-secure-binding** (KSB): write `data-sbind="..."`, never `data-bind`. See *Bindings*
   below; keep logic in view models.
-- **MV3 CSP:** no inline `<script>` code, no `on*=` attributes, no `eval`/`new Function`. Knockout templates use
-  `<script type="text/html">`.
+- **Content security policy:** no inline `<script>` code, no `on*=` attributes, no `eval`/`new Function` (MV3
+  forbids them). Knockout templates use `<script type="text/html">`. `manifest.json` adds a stricter policy on
+  top: styles and fonts only from the extension's own files, and no requests to any server (`connect-src
+  'none'`), frames, workers or media. So no `style="..."` attributes and no `<style>` in the pages
+  (`npm run check` fails on them): put the rule in the stylesheet. Setting styles from JS (`el.style`, Knockout's
+  `visible`, `css` and `style` bindings) is fine. Images are deliberately not restricted: extension icons come
+  from `chrome://extension-icon/`, and whether an `img-src` rule matches that on old Chrome versions couldn't
+  be tested. Don't loosen the policy without asking.
 - Each page's view model is the global `vm` (useful in DevTools; tests use it to wait for loading).
 - Scripts run in sloppy mode: `vm` is assigned without `var` (and must stay a global). Don't add `"use strict"`
   to a page script without declaring it first.
@@ -133,7 +139,7 @@ re-renders the list.
   name: another extension can call itself "Extensity" and would be hidden.
 - Chrome Apps only run on ChromeOS (`chrome.runtime.getPlatformInfo` reports `os: 'cros'`); elsewhere
   `chrome.management.launchApp` rejects them as deprecated. Off ChromeOS the popup lists only hosted apps and
-  opens their `appLaunchUrl` in a tab.
+  opens their `appLaunchUrl` in a tab. The popup only asks for the platform when there are apps to show.
 
 ### Popup performance: what was tried and dropped
 
@@ -232,7 +238,8 @@ overwrite)` writes nothing while loading, needs `overwrite` after a failed load,
 profiles one. `reload()` reads again. The options page explains a failed load or save in `#messages`, offers
 *Try again*, and asks before saving the defaults over options it couldn't load.
 
-The profiles page shows every load and save problem, and the quota note, in `#messages`: full-width `.alert`
+The profiles page shows every load and save problem, and the quota note, in `#messages`
+(hidden by its stylesheet until the view model's `anyMessage` adds the `shown` class): full-width `.alert`
 boxes between the header and the content. Each is one column: icon and bold title, a detail sentence, then any
 action button on its own line. `.alert.error` (red, `fa-times-circle`) is for failures; `.alert.warning`
 (yellow, `fa-warning`) for things that work with a catch, like profiles saved but not synced. Add new ones
@@ -428,10 +435,27 @@ The maintainer decides when `master` is ready to release. From there:
 
 ## Guardrails
 
+- Don't loosen the content security policy in `manifest.json` without asking.
 - Don't add manifest permissions or host permissions without asking. Chrome disables the extension for
   existing users until they approve the new permissions.
 - Don't edit `src/js/libs/`, and don't commit `dist/`, `node_modules/` or test output.
 - Keep the popup fast; it is rebuilt every time the toolbar button is clicked.
+
+## Parked
+
+Findings from the December 2026 security and performance pass (#132) that were left as they are on purpose.
+They are known; don't fix them in passing.
+
+- **`toggled` is in sync storage.** The master switch's list of what it switched off is synced, so flipping the
+  switch on one computer makes it show as off on another, where flipping it back enables the listed extensions
+  even if they had been disabled there by hand. It only bites people who use the master switch on several
+  computers with different sets of enabled extensions. Moving the key to local storage needs a migration that
+  reads the synced value, writes it locally and keeps the old key (see *User data loss is real*), and a
+  migration is a bigger risk to users' data than the problem it solves.
+- **The support bar animates its height.** Opening it slides it down by animating `max-height`, margin and
+  padding, so Chrome resizes the popup window on every frame for 150 ms. Animating only opacity or a transform
+  would avoid that, but the list below would then jump instead of slide. The slide was a design choice, the bar
+  is opened rarely, and the cost was not measured.
 
 ## Known issues
 

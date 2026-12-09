@@ -192,8 +192,15 @@ button:disabled:hover {
 	color: var(--warning-border);
 }
 
+/* Hidden until there is something to say (class set by the page's view model: anyMessage). Not an inline
+   style, which the extension's content security policy blocks. */
 #messages {
+	display: none;
 	padding-bottom: 8px; /* with the last alert's margin, the same 20px gap as below the header */
+}
+
+#messages.shown {
+	display: block;
 }
 
 /* Layout: main card, with help boxes at the side (below on narrow windows) */

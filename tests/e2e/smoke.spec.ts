@@ -24,6 +24,33 @@ test.describe('smoke', () => {
   });
 
   for (const file of ['index.html', 'options.html', 'profiles.html'] as const) {
+    test(`${file} refuses inline styles, inline scripts and requests to other servers`, async ({ extensity }) => {
+      const page = await extensity.context.newPage();
+      await page.goto(extensity.url(file));
+      const blocked = await page.evaluate(async () => {
+        const violations: string[] = [];
+        document.addEventListener('securitypolicyviolation', (e) => violations.push(e.effectiveDirective));
+        document.body.insertAdjacentHTML('beforeend', '<p id="probe" style="position: fixed">probe</p>');
+        const script = document.createElement('script');
+        script.textContent = 'window.inlineRan = true';
+        document.body.appendChild(script);
+        const fetched = await fetch('https://example.com/').then(() => true, () => false);
+        await new Promise((resolve) => setTimeout(resolve, 100));
+        return {
+          inlineStyle: getComputedStyle(document.getElementById('probe')!).position,
+          inlineRan: (window as any).inlineRan === true,
+          fetched,
+          violations: [...new Set(violations)].sort(),
+        };
+      });
+      expect(blocked).toEqual({
+        inlineStyle: 'static',
+        inlineRan: false,
+        fetched: false,
+        violations: ['connect-src', 'script-src-elem', 'style-src-attr'],
+      });
+    });
+
     test(`${file} loads without errors`, async ({ extensity }) => {
       const page = await extensity.context.newPage();
       const errors: string[] = [];

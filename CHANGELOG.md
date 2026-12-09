@@ -14,6 +14,7 @@ as `vX.Y.Z`. Dates give the month of the release. Older releases have only the m
 - The popup opens faster and no longer shows an empty list for a moment or changes size while it loads. It
   reads its settings in one request, draws the list once, and ships only the icons it uses, which makes the
   extension about half the size to download.
+- The toolbar icon is supplied at 16 and 32 pixels, instead of a 128 pixel image that Chrome scaled down.
 
 - The options page says when your options couldn't be loaded or saved, instead of showing the defaults or
   "Saved!" regardless. It offers *Try again*, and asks before saving over the stored options.
@@ -25,6 +26,11 @@ as `vX.Y.Z`. Dates give the month of the release. Older releases have only the m
 - A profile named like a built-in property, such as "constructor", showed code instead of its name.
 - An extension that is also named "Extensity" was hidden from the popup and the profiles page, so it couldn't
   be switched off from there.
+
+### Security
+
+- Extensity's pages now run under a stricter content security policy: styles and fonts only from the extension
+  itself, and no connections to any server.
 
 ### Development
 

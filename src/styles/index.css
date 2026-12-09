@@ -356,3 +356,9 @@ a {
 	margin-bottom: 8px;
 	font-size: 2em;
 }
+
+/* Shown by index.js once the page has loaded (Chrome bug 307912) */
+#workaround-307912 {
+	display: none;
+	height: 1px;
+}
