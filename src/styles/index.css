@@ -383,10 +383,10 @@ a {
 	margin-left: 8px;
 	border: 1px solid var(--separator);
 	border-radius: 8px;
-	padding: 0 6px;
+	padding: 0 6px 1px; /* lowercase text sits low in its line box: lift it to the optical centre */
 	font-size: 10px;
 	font-style: normal;
-	line-height: 14px;
+	line-height: 13px;
 	color: var(--muted);
 }
 
