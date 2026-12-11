@@ -809,7 +809,6 @@ p {
   --px-field: #fff;
   --px-border: #7c8799;
   --px-ok: #1e7e34;
-  --px-star: #d97400;
 
   position: absolute;
   top: 92px;
@@ -874,7 +873,6 @@ p {
   --px-field: #262626;
   --px-border: #8c8c8c;
   --px-ok: #6fd08c;
-  --px-star: #ffa726;
 }
 
 .px button {
@@ -930,17 +928,7 @@ p {
   height: 15px;
 }
 
-.px-action .icon.x-logo {
-  width: 12px;
-  height: 12px;
-}
-
-.px-action.star,
-.px-action.star:hover {
-  color: var(--px-star);
-}
-
-/* Gap between the rate/share links and the extension tools */
+/* Gap between the support link and the extension tools */
 .px-action.tools {
   margin-left: 10px;
 }
