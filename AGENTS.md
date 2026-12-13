@@ -194,7 +194,18 @@ Knockout catches people out:
 - Dark mode is two `@media (prefers-color-scheme: ...)` blocks at the top of each stylesheet, one for `dark` and
   one for `light`. They only define CSS custom properties (`--bg`, `--text`, ...) on `:root`; the rules below use
   them with `var()`. When you add or change a color, update both blocks. Keep text at a contrast ratio of at
-  least 4.5:1 against its background in both schemes.
+  least 4.5:1 against its background in both schemes, and icons, borders, focus rings and switch tracks at 3:1
+  (check them on hover backgrounds too). `:root` also sets `color-scheme: light dark`, so scrollbars and native
+  checkboxes follow the scheme.
+- On the options and profiles pages one blue can't serve both roles in dark mode: `--fill` (and
+  `--fill-hover`) is the dark blue under white text (buttons, the selected menu item), `--accent` is the light
+  blue for lines on dark surfaces (focus rings, input focus, checkboxes), and `--switch-on` sits between them so
+  the white knob and the card both contrast with it. In light mode all three are the same blue.
+- Each stylesheet ends with a `@media (forced-colors: active)` block (Windows high contrast). Chrome replaces
+  backgrounds and borders there with system colors, so anything shown only by a background color (the
+  switches, the selected menu item, disabled rows) is drawn with system colors (`Canvas`, `CanvasText`,
+  `Highlight`, `GrayText`) in that block. Headless Chromium only matches the media query, it doesn't repaint
+  the page, so check such changes by reading the CSS.
 - **Keyboard and screen readers.** Everything that reacts to a click must also be a tab stop with a visible
   focus ring, and work with Enter or Space. In the popup, rows are `<li tabindex="0">` with a `keydown` handler
   next to `click` (`activateKey`, `setProfileKey`), a `role` and a state (`aria-checked`, `aria-pressed`);

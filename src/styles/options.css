@@ -6,8 +6,10 @@
 		--muted: #bdbdbd;
 		--heading: #dbe5f5;
 		--link: #b7cdf0;
-		--accent: #5577b0;
-		--accent-hover: #6a8cc4;
+		--accent: #a3bdea; /* lines on dark surfaces: focus rings, checkboxes, borders of the selected */
+		--fill: #3f5a87; /* buttons and the selected menu item, under white text */
+		--fill-hover: #4a6696;
+		--switch-on: #7090c8; /* against the card and under the white knob */
 		--card: #3c3c3c;
 		--border: #8c8c8c;
 		--subtle: #565656;
@@ -31,7 +33,9 @@
 		--heading: #24385a;
 		--link: #2f4f8a;
 		--accent: #3f5a87;
-		--accent-hover: #24385a;
+		--fill: #3f5a87;
+		--fill-hover: #24385a;
+		--switch-on: #3f5a87;
 		--card: #fff;
 		--border: #7c8799;
 		--subtle: #dfe5ee;
@@ -43,8 +47,13 @@
 		--error-border: #c00;
 		--warning-bg: #fff6d9;
 		--warning-border: #a86a00;
-		--star: #d97400;
+		--star: #b86200;
 	}
+}
+
+/* Native parts (scrollbars, checkboxes, placeholders) follow the scheme too */
+:root {
+	color-scheme: light dark;
 }
 
 body {
@@ -87,12 +96,12 @@ button {
 	cursor: pointer;
 	font: inherit;
 	font-weight: 600;
-	background-color: var(--accent);
+	background-color: var(--fill);
 	color: #fff;
 }
 
 button:hover {
-	background-color: var(--accent-hover);
+	background-color: var(--fill-hover);
 }
 
 button:disabled {
@@ -101,7 +110,7 @@ button:disabled {
 }
 
 button:disabled:hover {
-	background-color: var(--accent);
+	background-color: var(--fill);
 }
 
 /* Header */
@@ -141,7 +150,7 @@ button:disabled:hover {
 }
 
 #header #menu a.selected {
-	background-color: var(--accent);
+	background-color: var(--fill);
 	color: #fff;
 }
 
@@ -314,14 +323,14 @@ aside p {
 
 .support .ways a.tip {
 	flex-basis: 100%;
-	border-color: var(--accent);
-	background-color: var(--accent);
+	border-color: var(--fill);
+	background-color: var(--fill);
 	color: #fff;
 }
 
 .support .ways a.tip:hover {
-	border-color: var(--accent-hover);
-	background-color: var(--accent-hover);
+	border-color: var(--fill-hover);
+	background-color: var(--fill-hover);
 }
 
 .support .ways a i,
@@ -440,7 +449,7 @@ aside p {
 }
 
 #options .field input:checked {
-	background-color: var(--accent);
+	background-color: var(--switch-on);
 }
 
 #options .field input:checked::before {
@@ -505,6 +514,10 @@ aside p {
 	font: inherit;
 	background-color: var(--input);
 	color: var(--text);
+}
+
+#profiles input#name::placeholder {
+	color: var(--muted);
 }
 
 #profiles input#name:focus, #profiles input#rename:focus {
@@ -661,4 +674,59 @@ aside p {
 #profiles .extensions label i.fa-flask {
 	margin-left: 6px;
 	color: var(--muted);
+}
+
+/*
+ * Forced colors (Windows high contrast): Chrome replaces backgrounds and borders with the system's colors,
+ * which would leave the switches blank, buttons without an edge and the selected menu item unmarked. Draw
+ * those with system colors instead.
+ */
+@media (forced-colors: active) {
+	button {
+		border: 1px solid ButtonText;
+	}
+
+	#header #menu a.selected {
+		forced-color-adjust: none;
+		background-color: Highlight;
+		color: HighlightText;
+	}
+
+	#profiles .sidebar ul.items li.active {
+		outline: 2px solid Highlight;
+	}
+
+	#options .field input {
+		forced-color-adjust: none;
+		border: 1px solid CanvasText;
+		background-color: Canvas;
+	}
+
+	#options .field input::before {
+		top: 1px;
+		left: 1px;
+		background-color: CanvasText;
+	}
+
+	#options .field input:checked {
+		border-color: Highlight;
+		background-color: Highlight;
+	}
+
+	#options .field input:checked::before {
+		background-color: HighlightText;
+	}
+
+	#options .field.off input {
+		opacity: 1;
+		border-color: GrayText;
+	}
+
+	#options .field.off input::before {
+		background-color: GrayText;
+	}
+
+	#options .field.off label {
+		color: GrayText;
+	}
 }

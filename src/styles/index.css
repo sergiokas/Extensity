@@ -8,7 +8,7 @@
 		--accent: #a3bdea;
 		--heading-bg: #4a6696;
 		--heading-text: #fff;
-		--hover: rgba(255,255,255,.16);
+		--hover: rgba(255,255,255,.12); /* light enough to keep greyed-out names readable on it */
 		--field: #262626;
 		--border: #8c8c8c;
 		--ok: #6fd08c;
@@ -31,10 +31,15 @@
 		--field: #fff;
 		--border: #7c8799;
 		--ok: #1e7e34;
-		--star: #d97400;
+		--star: #b86200;
 		--heart: #d6336c;
 		--separator: #c4cad3;
 	}
+}
+
+/* Native parts (scrollbars, the search box's placeholder) follow the scheme too */
+:root {
+	color-scheme: light dark;
 }
 
 /* Rows scrolled into view (keyboard focus) stop below the header and search box, which stay on top */
@@ -276,6 +281,10 @@ a {
 	color: var(--text);
 }
 
+#search input::placeholder {
+	color: var(--muted);
+}
+
 /* Content */
 #content h1 {
 	margin: 0 0 2px;
@@ -430,4 +439,11 @@ a {
 #workaround-307912 {
 	display: none;
 	height: 1px;
+}
+
+/* Forced colors (Windows high contrast) drop the grey that marks disabled extensions: use the system's */
+@media (forced-colors: active) {
+	#content li.disabled {
+		color: GrayText;
+	}
 }
