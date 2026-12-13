@@ -280,8 +280,73 @@ var ProfileCollectionModel = function() {
     return self.items().length > 0;
   });
 
+  // Alphabetical order ignores case.
+  var sortFn = function(name) {
+    return name.toUpperCase();
+  };
+
+  // Always On and Favorites first, then the profiles named in `order` (a stored `profileOrder`) in that
+  // order, then the rest alphabetically.
+  var arrange = function(profiles, order) {
+    return _(profiles).chain()
+      .sortBy(function(p) { return sortFn(p.name()); })
+      .sortBy(function(p) {
+        if (p.reserved()) return -1;
+        var at = _(order).indexOf(p.name());
+        return at === -1 ? order.length : at;
+      })
+      .value();
+  };
+
+  // The profiles the user made, as they are listed. These can be put in any order; Always On and
+  // Favorites can't, and aren't among them.
+  self.sortable = ko.pureComputed(function() {
+    return _(self.items()).reject(function(p) { return p.reserved(); });
+  }).extend({countable: null});
+
+  // The names of those profiles in the order they were put in by hand, as stored in `profileOrder`.
+  // Empty while they are in alphabetical order, which needs nothing stored.
+  self.order = ko.pureComputed(function() {
+    var names = _(self.sortable()).map(function(p) { return p.name(); });
+    return _.isEqual(names, _(names).sortBy(sortFn)) ? [] : names;
+  });
+
+  self.customOrder = ko.pureComputed(function() {
+    return self.order().length > 0;
+  });
+
+  // Back to alphabetical order.
+  self.sortByName = function() {
+    self.items(arrange(self.items(), []));
+  };
+
+  // Make a change that could put a profile out of alphabetical order (a new one, a new name) without
+  // turning that into an order chosen by hand: profiles that were alphabetical before are sorted again.
+  var keepingOrder = function(change) {
+    var custom = self.customOrder();
+    change();
+    if (!custom) self.sortByName();
+  };
+
+  // Returns the new profile. It goes last in an order chosen by hand, otherwise where its name belongs.
   self.add = function(name, items) {
-    self.items.push(new ProfileModel(name, items || []));
+    var profile = new ProfileModel(name, items || []);
+    keepingOrder(function() { self.items.push(profile); });
+    return profile;
+  };
+
+  self.rename = function(profile, name) {
+    keepingOrder(function() { profile.name(name); });
+  };
+
+  // Put `profile` at `index` (from 0) among the sortable profiles; the ones in between shift by one.
+  self.move = function(profile, index) {
+    var others = _(self.sortable()).without(profile);
+    if (others.length === self.sortable().length) return; // not one of them
+    index = Math.max(0, Math.min(index, others.length));
+    if (self.sortable()[index] === profile) return; // already there: nothing to redraw
+    others.splice(index, 0, profile);
+    self.items(_(self.items()).filter(function(p) { return p.reserved(); }).concat(others));
   };
 
   self.find = function(name) {
@@ -364,14 +429,17 @@ var ProfileCollectionModel = function() {
       callback(null);
     };
 
+    // The order goes with the profiles it describes: same write, same area.
+    var order = self.order();
+
     // Try sync storage first, in one write with the pointer, so the two can't disagree.
-    chrome.storage.sync.set({profiles: r, localProfiles: false}, function() {
+    chrome.storage.sync.set({profiles: r, profileOrder: order, localProfiles: false}, function() {
       if (!chrome.runtime.lastError) {
         saved(false);
         return;
       }
       // It failed (usually the quota): store the profiles locally.
-      chrome.storage.local.set({profiles: r}, function() {
+      chrome.storage.local.set({profiles: r, profileOrder: order}, function() {
         if (chrome.runtime.lastError) {
           // The pointer is untouched: it still points to the copy that is stored.
           failed(chrome.runtime.lastError);
@@ -416,11 +484,6 @@ var ProfileCollectionModel = function() {
     });
   };
 
-  var sortFn = function(name) {
-    // Add heading space to reserved profiles to sort at top.
-    return (name.startsWith("__") ? " " : "") + name.toUpperCase();
-  };
-
   // Stored profiles are {name: [extension ids]}; undefined means none were ever saved in that area.
   var isValid = function(profiles) {
     return _.isUndefined(profiles) ||
@@ -438,18 +501,18 @@ var ProfileCollectionModel = function() {
     self.state("failed");
   };
 
-  // Show stored profiles, or fail if they aren't usable.
-  var fill = function(profiles, state) {
+  // Show stored profiles, or fail if they aren't usable. `order` is the `profileOrder` stored with them:
+  // it only says how to list them, so one that is missing or unusable just leaves them alphabetical.
+  var fill = function(profiles, order, state) {
     if (!isValid(profiles)) {
       fail({damaged: true});
       return;
     }
-    var names = _(profiles || {}).chain().keys().sortBy(sortFn).value();
-    var models = _(names).map(function(name) {
+    var models = _(profiles || {}).chain().keys().map(function(name) {
       return new ProfileModel(name, profiles[name]);
-    });
-    // One update for all of them, after any profile added while they were loading.
-    self.items(self.items().concat(models));
+    }).value();
+    // One update for all of them, together with any profile added while they were loading.
+    self.items(arrange(self.items().concat(models), _.isArray(order) ? order : []));
     self.state(state);
   };
 
@@ -461,23 +524,23 @@ var ProfileCollectionModel = function() {
 
     // localProfiles says which area holds the profiles. The sync copy comes in the same read: it is
     // the one to show unless localProfiles is set, and the fallback when the local copy is missing.
-    syncRead(["localProfiles", "profiles"], function(v) {
+    syncRead(["localProfiles", "profiles", "profileOrder"], function(v) {
       if (chrome.runtime.lastError || !v) {
         fail(readError());
         return;
       }
       pointTo(!!v.localProfiles);
       if (!v.localProfiles) {
-        fill(v.profiles, "loaded");
+        fill(v.profiles, v.profileOrder, "loaded");
         return;
       }
-      chrome.storage.local.get("profiles", function(local) {
+      chrome.storage.local.get(["profiles", "profileOrder"], function(local) {
         if (chrome.runtime.lastError || !local) {
           fail(readError());
         } else if (_.isUndefined(local.profiles)) {
-          fill(v.profiles, "fallback");
+          fill(v.profiles, v.profileOrder, "fallback");
         } else {
-          fill(local.profiles, "loaded");
+          fill(local.profiles, local.profileOrder, "loaded");
         }
       });
     });

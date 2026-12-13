@@ -63,15 +63,16 @@ document.addEventListener("DOMContentLoaded", function() {
         self.showQuotaNote();
     });
 
-    // What Save would store, in a form that can be compared: order doesn't matter, and neither does
-    // an Always On or Favorites that was opened but left empty.
+    // What Save would store, in a form that can be compared: the profiles, then the order they were
+    // put in by hand (empty while alphabetical). The order of the ids in a profile doesn't matter, and
+    // neither does an Always On or Favorites that was opened but left empty.
     var stored = function() {
       var profiles = _(self.profiles.items()).filter(function(p) {
         return p.name() && !(p.reserved() && !p.hasItems());
       });
-      return JSON.stringify(_(profiles).chain().map(function(p) {
+      return JSON.stringify([_(profiles).chain().map(function(p) {
         return [p.name(), _(p.items()).uniq().sort()];
-      }).sortBy(0).value());
+      }).sortBy(0).value(), self.profiles.order()]);
     };
 
     // What the page held when it was last loaded or saved; null until then.
@@ -117,7 +118,7 @@ document.addEventListener("DOMContentLoaded", function() {
           self.nameError("taken");
         } else {
           self.nameError(null);
-          profile.name(name);
+          self.profiles.rename(profile, name);
         }
         self.renameTo.notifySubscribers(profile.name()); // put the field back if nothing changed
       }
@@ -150,12 +151,7 @@ document.addEventListener("DOMContentLoaded", function() {
     // Select the profile with this name, creating it with `items` (extension ids) if there is none.
     self.findOrAdd = function(name, items) {
       var p = self.profiles.find(name);
-      if (p) {
-        self.currentProfile(p);
-      } else {
-        self.profiles.add(name, items);
-        self.selectByIndex(self.profiles.items().length - 1);
-      }
+      self.currentProfile(p || self.profiles.add(name, items));
     };
 
     // The name typed in the form.
@@ -180,6 +176,67 @@ document.addEventListener("DOMContentLoaded", function() {
         self.profiles.remove(profile);
         if (isCurrent) self.selectByIndex(0); // Select first one if removing the current.
       }
+    };
+
+    // The order of the list. Profiles are alphabetical until one is moved, with the arrows on the selected
+    // profile or by dragging; Always On and Favorites stay above them. profiles.sortByName undoes it.
+    var moveBy = function(step) {
+      return function(profile) {
+        self.profiles.move(profile, _(self.profiles.sortable()).indexOf(profile) + step);
+      };
+    };
+
+    self.moveUp = moveBy(-1);
+    self.moveDown = moveBy(1);
+
+    // An arrow that has nowhere to go is marked as disabled rather than removed, so that it keeps the
+    // keyboard focus when it has just moved the profile to the top or the bottom.
+    self.atTop = ko.pureComputed(function() {
+      return self.currentProfile() === _(self.profiles.sortable()).first();
+    });
+
+    self.atBottom = ko.pureComputed(function() {
+      return self.currentProfile() === _(self.profiles.sortable()).last();
+    });
+
+    // Dragging: the list is reordered while the pointer passes over the other profiles, so it always
+    // shows what a drop will keep. The whole sidebar takes the drop, so that overshooting the list
+    // still counts. A drag that ends anywhere else, or with Escape, puts the profile back.
+    var dragged = null; // the profile being dragged
+    var cameFrom = null; // its place in the list when the drag started; null once dropped
+    self.draggedName = ko.observable(null);
+
+    self.dragStart = function(profile, e) {
+      dragged = profile;
+      cameFrom = _(self.profiles.sortable()).indexOf(profile);
+      e.dataTransfer.effectAllowed = "move";
+      // Dim the row only after Chrome has taken the picture of it that follows the pointer.
+      _.defer(function() {
+        if (dragged) self.draggedName(dragged.name());
+      });
+      return true; // or Knockout cancels the drag
+    };
+
+    self.dragOver = function(profile) {
+      if (dragged && profile !== dragged) {
+        self.profiles.move(dragged, _(self.profiles.sortable()).indexOf(profile));
+      }
+      return true; // the sidebar decides whether this can be dropped here
+    };
+
+    // Returning true refuses the drop: something else is being dragged over the page (a file, a link).
+    self.dragOverSidebar = function() {
+      return !dragged;
+    };
+
+    self.dropOnSidebar = function() {
+      cameFrom = null;
+    };
+
+    self.dragEnd = function() {
+      if (dragged && cameFrom !== null) self.profiles.move(dragged, cameFrom);
+      dragged = cameFrom = null;
+      self.draggedName(null);
     };
 
     // Read the stored profiles again after a failed load. Unsaved changes on the page are dropped.

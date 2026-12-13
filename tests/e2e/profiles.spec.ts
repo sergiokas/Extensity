@@ -292,12 +292,263 @@ test.describe('profiles page: keyboard', () => {
     await expect(sidebar.profile(page, 'Work')).toHaveClass(/active/);
     await expectChecked(page, { alpha: true, bravo: false, charlie: false });
 
-    await page.keyboard.press('Tab'); // Remove, for Work
+    await page.keyboard.press('Tab'); // Move up, now that Work is selected
+    await page.keyboard.press('Tab'); // Move down
+    await page.keyboard.press('Tab'); // Remove
     await expect(sidebar.profile(page, 'Work').locator('a.remove')).toBeFocused();
     page.once('dialog', (dialog) => dialog.accept());
     await page.keyboard.press('Enter');
     await expect(sidebar.profiles(page)).toHaveText(['Home']);
     await expect(sidebar.profile(page, 'Home')).toHaveClass(/active/); // the first one, as with the mouse
+  });
+});
+
+test.describe('profiles page: order', () => {
+  const arrow = (page: Page, name: string, label: 'Move up' | 'Move down') =>
+    sidebar.profile(page, name).getByRole('link', { name: label });
+  const sortLink = (page: Page) => page.locator('#sort');
+  const unsaved = (page: Page) => page.locator('#unsaved');
+
+  async function save(page: Page) {
+    await page.locator('#save').click();
+    await expect(page.locator('#save-result')).toHaveClass('visible');
+  }
+
+  test('profiles moved with the arrows are saved in that order', async ({ extensity }) => {
+    const ids = await extensity.ids();
+    await extensity.seed({ sync: { profiles: { Home: [ids.alpha], Play: [ids.bravo], Work: [ids.charlie] } } });
+    const page = await extensity.openProfiles();
+    await expect(sidebar.profiles(page)).toHaveText(['Home', 'Play', 'Work']);
+    await expect(sortLink(page)).toBeHidden(); // alphabetical: nothing to undo
+    await expect(arrow(page, 'Work', 'Move up')).toBeHidden(); // the arrows are on the selected profile
+
+    await sidebar.profile(page, 'Work').click();
+    await arrow(page, 'Work', 'Move up').click();
+    await expect(sidebar.profiles(page)).toHaveText(['Home', 'Work', 'Play']);
+    await expect(sidebar.profile(page, 'Work')).toHaveClass(/active/);
+    await expect(unsaved(page)).toBeVisible();
+    await arrow(page, 'Work', 'Move up').click();
+    await expect(sidebar.profiles(page)).toHaveText(['Work', 'Home', 'Play']);
+    expect((await extensity.storage()).profileOrder).toBeUndefined(); // nothing stored until Save
+
+    await save(page);
+    const stored = await extensity.storage();
+    expect(stored.profileOrder).toEqual(['Work', 'Home', 'Play']);
+    expect(stored.profiles).toEqual({ Home: [ids.alpha], Play: [ids.bravo], Work: [ids.charlie] });
+
+    const list = await extensity.openPopup();
+    await expect(popup.profiles(list).locator('span')).toHaveText(['Work', 'Home', 'Play']);
+
+    await page.reload();
+    await waitForPageReady(page);
+    await expect(sidebar.profiles(page)).toHaveText(['Work', 'Home', 'Play']);
+    await expect(sortLink(page)).toBeVisible();
+    await expect(unsaved(page)).toBeHidden();
+  });
+
+  test('an arrow with nowhere to go does nothing, and a profile on its own has no arrows', async ({ extensity }) => {
+    await extensity.seed({ sync: { profiles: { Home: [], Work: [] } } });
+    const page = await extensity.openProfiles();
+    await sidebar.profile(page, 'Home').click();
+    await expect(arrow(page, 'Home', 'Move up')).toHaveAttribute('aria-disabled', 'true');
+    await expect(arrow(page, 'Home', 'Move down')).not.toHaveAttribute('aria-disabled');
+
+    await arrow(page, 'Home', 'Move up').click({ force: true }); // Playwright won't click what is aria-disabled
+    await expect(sidebar.profiles(page)).toHaveText(['Home', 'Work']);
+    await expect(unsaved(page)).toBeHidden();
+
+    await arrow(page, 'Home', 'Move down').click();
+    await expect(sidebar.profiles(page)).toHaveText(['Work', 'Home']);
+    await expect(arrow(page, 'Home', 'Move down')).toHaveAttribute('aria-disabled', 'true');
+    await expect(unsaved(page)).toBeVisible();
+
+    await arrow(page, 'Home', 'Move up').click(); // back where it was: nothing left to save
+    await expect(sidebar.profiles(page)).toHaveText(['Home', 'Work']);
+    await expect(unsaved(page)).toBeHidden();
+
+    page.once('dialog', (dialog) => dialog.accept());
+    await sidebar.profile(page, 'Work').locator('a.remove').click();
+    await expect(sidebar.profiles(page)).toHaveText(['Home']);
+    await expect(arrow(page, 'Home', 'Move up')).toBeHidden();
+    await expect(arrow(page, 'Home', 'Move down')).toBeHidden();
+  });
+
+  test('the arrows work from the keyboard and keep the focus', async ({ extensity }) => {
+    await extensity.seed({ sync: { profiles: { Home: [], Play: [], Work: [] } } });
+    const page = await extensity.openProfiles();
+    await sidebar.profile(page, 'Work').locator('a').first().focus();
+    await page.keyboard.press('Enter'); // select it
+    await page.keyboard.press('Tab');
+    await expect(arrow(page, 'Work', 'Move up')).toBeFocused();
+
+    await page.keyboard.press('Enter');
+    await expect(sidebar.profiles(page)).toHaveText(['Home', 'Work', 'Play']);
+    await expect(arrow(page, 'Work', 'Move up')).toBeFocused();
+    await page.keyboard.press('Enter');
+    await expect(sidebar.profiles(page)).toHaveText(['Work', 'Home', 'Play']);
+    await expect(arrow(page, 'Work', 'Move up')).toBeFocused(); // still there, though it can't go further
+
+    await page.keyboard.press('Tab');
+    await expect(arrow(page, 'Work', 'Move down')).toBeFocused();
+    await page.keyboard.press('Enter');
+    await expect(sidebar.profiles(page)).toHaveText(['Home', 'Work', 'Play']);
+    await expect(arrow(page, 'Work', 'Move down')).toBeFocused();
+  });
+
+  test('a profile can be dragged to another place', async ({ extensity }) => {
+    await extensity.seed({ sync: { profiles: { Home: [], Play: [], Work: [] } } });
+    const page = await extensity.openProfiles();
+
+    await sidebar.profile(page, 'Work').dragTo(sidebar.profile(page, 'Home'));
+    await expect(sidebar.profiles(page)).toHaveText(['Work', 'Home', 'Play']);
+    await expect(unsaved(page)).toBeVisible();
+    await expect(page.locator('.extensions input[type=checkbox]')).toHaveCount(0); // dragging doesn't select
+
+    await sidebar.profile(page, 'Work').dragTo(sidebar.profile(page, 'Play'));
+    await expect(sidebar.profiles(page)).toHaveText(['Home', 'Play', 'Work']);
+    await expect(unsaved(page)).toBeHidden(); // alphabetical again
+
+    await sidebar.profile(page, 'Home').dragTo(sidebar.profile(page, 'Play'));
+    await save(page);
+    expect((await extensity.storage()).profileOrder).toEqual(['Play', 'Home', 'Work']);
+  });
+
+  test('the list follows the drag: dropped anywhere on the sidebar it stays, dropped elsewhere it goes back', async ({ extensity }) => {
+    await extensity.seed({ sync: { profiles: { Home: [], Play: [], Work: [] } } });
+    const page = await extensity.openProfiles();
+    // What dragTo does, in two halves, to look at the list before letting go.
+    const dragOver = async (name: string, over: string) => {
+      await sidebar.profile(page, name).hover();
+      await page.mouse.down();
+      await sidebar.profile(page, over).hover(); // starts the drag
+      await sidebar.profile(page, over).hover(); // dragover
+    };
+    const dropOn = async (selector: string) => {
+      await page.locator(selector).hover();
+      await page.mouse.up();
+    };
+
+    await dragOver('Home', 'Work');
+    await expect(sidebar.profiles(page)).toHaveText(['Play', 'Work', 'Home']); // already, while dragging
+    await expect(sidebar.profile(page, 'Home')).toHaveClass(/dragged/);
+    await dropOn('.sidebar .actions'); // overshoots the list, still on the sidebar
+    await expect(sidebar.profiles(page)).toHaveText(['Play', 'Work', 'Home']);
+    await expect(sidebar.profile(page, 'Home')).not.toHaveClass(/dragged/);
+
+    await dragOver('Home', 'Play');
+    await expect(sidebar.profiles(page)).toHaveText(['Home', 'Play', 'Work']);
+    await dropOn('.extensions'); // the other half of the page: not a place for a profile
+    await expect(sidebar.profiles(page)).toHaveText(['Play', 'Work', 'Home']);
+    await expect(sidebar.profile(page, 'Home')).not.toHaveClass(/dragged/);
+  });
+
+  test('Sort alphabetically undoes a custom order', async ({ extensity }) => {
+    await extensity.seed({ sync: { profiles: { Home: [], Play: [], Work: [] }, profileOrder: ['Work', 'Play', 'Home'] } });
+    const page = await extensity.openProfiles();
+    await expect(sidebar.profiles(page)).toHaveText(['Work', 'Play', 'Home']);
+    await expect(unsaved(page)).toBeHidden();
+
+    await sortLink(page).click();
+    await expect(sidebar.profiles(page)).toHaveText(['Home', 'Play', 'Work']);
+    await expect(sortLink(page)).toBeHidden();
+    await expect(unsaved(page)).toBeVisible();
+    expect((await extensity.storage()).profileOrder).toEqual(['Work', 'Play', 'Home']); // nothing stored until Save
+
+    await save(page);
+    expect((await extensity.storage()).profileOrder).toEqual([]);
+    const list = await extensity.openPopup();
+    await expect(popup.profiles(list).locator('span')).toHaveText(['Home', 'Play', 'Work']);
+  });
+
+  test('profiles with no place in the stored order follow the ones that have, alphabetically', async ({ extensity }) => {
+    // As when another computer, running a version without ordering, added Zulu and alpha and removed Gone.
+    await extensity.seed({
+      sync: { profiles: { Zulu: [], Home: [], alpha: [], Work: [], __always_on: [] }, profileOrder: ['Work', 'Gone', 'Home'] },
+    });
+    const page = await extensity.openProfiles();
+    await expect(sidebar.profiles(page)).toHaveText(['Work', 'Home', 'alpha', 'Zulu']);
+    await expect(unsaved(page)).toBeHidden();
+
+    await save(page);
+    expect((await extensity.storage()).profileOrder).toEqual(['Work', 'Home', 'alpha', 'Zulu']);
+  });
+
+  for (const [what, stored] of [
+    ['a string', 'Work'],
+    ['a list of other things', [1, null, ['Work'], { Work: 0 }]],
+  ] as const) {
+    test(`a stored order that is ${what} is ignored: the profiles load, alphabetically`, async ({ extensity }) => {
+      await extensity.seed({ sync: { profiles: { Home: [], Work: [] }, profileOrder: stored } });
+      const page = await extensity.openProfiles();
+      await expect(sidebar.profiles(page)).toHaveText(['Home', 'Work']);
+      await expect(page.locator('#messages')).toBeHidden();
+      await expect(sortLink(page)).toBeHidden();
+    });
+  }
+
+  test('a new profile goes where its name belongs, or last once the order is custom', async ({ extensity }) => {
+    await extensity.seed({ sync: { profiles: { Home: [], Work: [] } } });
+    const page = await extensity.openProfiles();
+    await createProfile(page, 'Play');
+    await expect(sidebar.profiles(page)).toHaveText(['Home', 'Play', 'Work']);
+    await expect(sidebar.profile(page, 'Play')).toHaveClass(/active/);
+    await expect(sortLink(page)).toBeHidden();
+
+    await arrow(page, 'Play', 'Move up').click();
+    await createProfile(page, 'Alpha');
+    await expect(sidebar.profiles(page)).toHaveText(['Play', 'Home', 'Work', 'Alpha']);
+    await expect(sidebar.profile(page, 'Alpha')).toHaveClass(/active/);
+
+    await save(page);
+    expect((await extensity.storage()).profileOrder).toEqual(['Play', 'Home', 'Work', 'Alpha']);
+  });
+
+  test('a renamed profile moves to where its name belongs, or stays put once the order is custom', async ({ extensity }) => {
+    await extensity.seed({ sync: { profiles: { Home: [], Play: [], Work: [] } } });
+    const page = await extensity.openProfiles();
+    const rename = async (name: string) => {
+      await page.locator('#rename').fill(name);
+      await page.locator('#rename').press('Enter');
+    };
+
+    await sidebar.profile(page, 'Home').click();
+    await rename('Zoo');
+    await expect(sidebar.profiles(page)).toHaveText(['Play', 'Work', 'Zoo']);
+    await expect(sidebar.profile(page, 'Zoo')).toHaveClass(/active/);
+    await expect(sortLink(page)).toBeHidden();
+
+    await arrow(page, 'Zoo', 'Move up').click();
+    await rename('Abc');
+    await expect(sidebar.profiles(page)).toHaveText(['Play', 'Abc', 'Work']);
+
+    await save(page);
+    const stored = await extensity.storage();
+    expect(stored.profileOrder).toEqual(['Play', 'Abc', 'Work']);
+    expect(Object.keys(stored.profiles).sort()).toEqual(['Abc', 'Play', 'Work']);
+  });
+
+  test('the order is stored in this browser when the profiles are', async ({ extensity }) => {
+    await extensity.seed({
+      sync: { localProfiles: true, profiles: { Old: [] }, profileOrder: ['Old'] },
+      local: { profiles: { Home: [], Play: [], Work: [] }, profileOrder: ['Work', 'Home', 'Play'] },
+    });
+    const before = await extensity.storage('sync');
+    const page = await extensity.openProfiles([{ area: 'sync', method: 'set', key: 'profiles' }]); // as when over the quota
+    await expect(sidebar.profiles(page)).toHaveText(['Work', 'Home', 'Play']); // the order of the local copy
+
+    await sidebar.profile(page, 'Work').click();
+    await arrow(page, 'Work', 'Move down').click();
+    await save(page);
+
+    expect((await extensity.storage('local')).profileOrder).toEqual(['Home', 'Work', 'Play']);
+    expect(await extensity.storage('sync')).toEqual(before); // the synced copy keeps its own order
+  });
+
+  test('the synced copy shown when the profiles saved in this browser are missing comes in its own order', async ({ extensity }) => {
+    await extensity.seed({ sync: { localProfiles: true, profiles: { Home: [], Work: [] }, profileOrder: ['Work', 'Home'] } });
+    const page = await extensity.openProfiles();
+    await expect(page.locator('#synced-copy')).toBeVisible();
+    await expect(sidebar.profiles(page)).toHaveText(['Work', 'Home']);
   });
 });
 

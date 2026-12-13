@@ -10,12 +10,16 @@
 .fa-trash-o:before{content:"\f014"}
 .fa-refresh:before{content:"\f021"}
 .fa-times-circle:before{content:"\f057"}
+.fa-arrow-up:before{content:"\f062"}
+.fa-arrow-down:before{content:"\f063"}
 .fa-plus:before{content:"\f067"}
 .fa-exclamation-triangle:before,.fa-warning:before{content:"\f071"}
+.fa-arrows-v:before{content:"\f07d"}
 .fa-flask:before{content:"\f0c3"}
 .fa-lightbulb-o:before{content:"\f0eb"}
 .fa-coffee:before{content:"\f0f4"}
 .fa-puzzle-piece:before{content:"\f12e"}
+.fa-sort-alpha-asc:before{content:"\f15d"}
 .fa-toggle-off:before{content:"\f204"}
 .fa-toggle-on:before{content:"\f205"}
 .fa-user-circle-o:before{content:"\f2be"}
