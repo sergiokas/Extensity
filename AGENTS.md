@@ -61,7 +61,7 @@ To try changes by hand: `chrome://extensions` → Developer mode → *Load unpac
 | `scripts/screenshots.mjs` | Chrome Web Store screenshots and promo tiles (`npm run screenshots`). Shows the real pages with made-up extensions. |
 | `tests/playwright.config.ts` | Playwright config. |
 | `tests/e2e/` | Playwright specs; `fixtures.ts` holds the browser setup and helpers. |
-| `tests/fixtures/extensions/` | Dummy extensions (Fixture Alpha/Bravo/Charlie) for Extensity to manage in tests, plus a theme it must ignore. |
+| `tests/fixtures/extensions/` | Dummy extensions (Fixture Alpha/Bravo/Charlie) for Extensity to manage in tests, plus a theme it must ignore. Chromium writes a `Cached Theme.pak` into the theme's folder when it loads it; that file is gitignored. |
 | `tests/output/` | Generated, gitignored: `report/` (HTML report), `results/` (traces and screenshots of failures). |
 
 ## Browser compatibility
@@ -118,7 +118,9 @@ observables from the callbacks. Code that runs right after construction sees no 
 profiles pages render empty first and update when the data arrives. The popup waits: it applies its bindings
 once `vm.loaded` is true (extensions, options, profiles and platform are in), or after a second if an answer
 never comes, and `#content` stays hidden until then (`body.loading`). That way the popup is drawn once instead
-of changing size as each answer arrives.
+of changing size as each answer arrives. When it had to show itself without an answer, what depends on that
+answer holds back: the "No Extensions or Apps found." text waits for the extension list, and the master switch
+ignores clicks until the extension list and its own stored list (`toggled`) are in.
 
 Initial reads of `chrome.storage.sync` go through `syncRead(keys, callback)` in `engine.js`. Reads made in the
 same turn are sent as one request, and the callbacks run together when it is answered, each with the whole
@@ -209,7 +211,9 @@ Knockout catches people out:
 - **Keyboard and screen readers.** Everything that reacts to a click must also be a tab stop with a visible
   focus ring, and work with Enter or Space. In the popup, rows are `<li tabindex="0">` with a `keydown` handler
   next to `click` (`activateKey`, `setProfileKey`), a `role` and a state (`aria-checked`, `aria-pressed`);
-  arrow keys move between the search box and the rows (`index.js`). Use real links or buttons where you can.
+  arrow keys move between the search box and the rows (`index.js`). A key handler acts once on a key that is
+  held down (`e.repeat`), and one on a text box leaves alone the keys pressed while an input method is composing
+  (`e.isComposing`): Enter and the arrows pick a suggestion there. Use real links or buttons where you can.
   Icons next to text get `aria-hidden="true"`; an icon that is the whole control needs `aria-label` on the
   control (`title` alone is not read as its name). Never remove an outline without a `:focus-visible` style in
   its place. Pages declare `lang="en"`.
@@ -242,9 +246,10 @@ Changing or renaming keys affects every user's synced data and needs a migration
 `toggled` and `activeProfile` use the `persistable` extender, which writes on every change. Setting the value
 to `undefined` removes the key, since `chrome.storage` ignores a write of `undefined`. It only loads stored
 values that are truthy (`if(v[key])`), so a stored `false`, `0` or `""` is ignored and the observable keeps its
-initial value. Keep that in mind before using it for a new key. If its read fails, the value stays in memory
-only and is never saved. If a write fails, `.saveError` on the observable holds Chrome's message until a later
-write works; the popup uses it to warn when the master switch couldn't save what it switched off (`#unsaved`).
+initial value. Keep that in mind before using it for a new key. `.loaded` on the observable turns true when its
+read is answered. If the read fails, `.loadError` holds Chrome's message, the value stays in memory only and is
+never saved. If a write fails, `.saveError` holds Chrome's message until a later write works. In both cases
+the popup warns that the master switch's list of what it switched off isn't stored (`#unsaved`).
 
 How `ProfileCollectionModel` loads profiles. `state` records the outcome:
 
@@ -303,6 +308,11 @@ How `ProfileCollectionModel.save(callback, overwrite)` behaves:
 Profiles are listed alphabetically (ignoring case) until the user moves one on the profiles page, by dragging
 a row or with the arrows on the selected profile. Always On and Favorites are not part of the order: they
 stay first (in the popup, when `showReserved` lists them) and have fixed rows on the profiles page.
+
+- Alphabetical order has to be one order for a given set of names, because `order()` decides whether there is
+  anything to store by comparing the list with it. Names that are equal once case is ignored (`Work`, `work`)
+  therefore go by their exact spelling. `alphabetical` in `engine.js` does both; use it for any new sorting of
+  profiles.
 
 - `profileOrder` holds the names of every profile the user made, in the order shown, but only while that
   order isn't alphabetical; otherwise it is `[]`. So there is no separate "custom" flag: `order()` and
@@ -397,7 +407,8 @@ Treat stored data as irreplaceable:
 - Chrome Apps are deprecated and can't be loaded as fixtures. The `popup: apps` tests fake them instead: an init
   script adds app entries to `chrome.management.getAll`, sets the platform, and records the launch calls.
 - Not covered by e2e: launching a real Chrome App, the `chrome://extensions` shortcut,
-  real popup sizing and cross-machine sync.
+  real popup sizing, cross-machine sync, and typing with a real input method (the keyboard tests send a
+  `keydown` marked `isComposing` instead).
 
 ### Testing on ChromeOS
 
@@ -531,5 +542,6 @@ They are known; don't fix them in passing.
 ## Known issues
 
 - The `persistable` extender only starts saving once its initial storage read returns. A change made before
-  then (e.g. flipping the master switch the instant the popup opens) is applied but never saved. A person
-  can't click that fast, but automation can.
+  then (e.g. activating a profile the instant the popup opens) is applied but never saved. A person can't
+  click that fast, but automation can. The master switch doesn't have this problem: it ignores clicks until
+  its read is answered, because its list can't be rebuilt.

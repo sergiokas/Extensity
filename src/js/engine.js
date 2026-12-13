@@ -54,6 +54,14 @@ var syncRead = (function() {
 ko.extenders.persistable = function(target, key) {
   // Persists a single observable (or observableArray) in cloud browser storage
 
+  // True once the stored value was read, or that read failed. Until then the value isn't the stored one,
+  // and a change to it isn't saved.
+  target.loaded = ko.observable(false);
+
+  // Chrome's message when the stored value couldn't be read, otherwise null. Changes are then never
+  // saved, so that they don't replace a value nobody has seen: the value is only in memory.
+  target.loadError = ko.observable(null);
+
   // Chrome's message when the last write failed, otherwise null. The value is then only in memory.
   target.saveError = ko.observable(null);
 
@@ -63,8 +71,13 @@ ko.extenders.persistable = function(target, key) {
   };
 
   syncRead(key, function(v) {
-    // If the read failed, keep the value in memory only: don't start saving over what is stored.
-    if (chrome.runtime.lastError || !v) return;
+    var error = chrome.runtime.lastError;
+    if (error || !v) {
+      // Keep the value in memory only: don't start saving over what is stored.
+      target.loadError((error && error.message) || "no data returned");
+      target.loaded(true);
+      return;
+    }
 
     // Set initial value from storage if present.
     if (v[key]) {
@@ -82,6 +95,7 @@ ko.extenders.persistable = function(target, key) {
       obj[key] = val;
       chrome.storage.sync.set(obj, written);
     });
+    target.loaded(true);
   });
 };
 
@@ -280,22 +294,28 @@ var ProfileCollectionModel = function() {
     return self.items().length > 0;
   });
 
-  // Alphabetical order ignores case.
-  var sortFn = function(name) {
-    return name.toUpperCase();
+  // Alphabetical order ignores case. Names that are the same apart from case ("Work", "work") go by
+  // their exact spelling, so that a set of names has one alphabetical order: otherwise either order
+  // of those two would count as alphabetical, and moving one past the other would never be saved.
+  var alphabetical = function(list, nameOf) {
+    return _(list).chain()
+      .sortBy(nameOf)
+      .sortBy(function(i) { return nameOf(i).toUpperCase(); })
+      .value();
+  };
+
+  var profileName = function(profile) {
+    return profile.name();
   };
 
   // Always On and Favorites first, then the profiles named in `order` (a stored `profileOrder`) in that
   // order, then the rest alphabetically.
   var arrange = function(profiles, order) {
-    return _(profiles).chain()
-      .sortBy(function(p) { return sortFn(p.name()); })
-      .sortBy(function(p) {
-        if (p.reserved()) return -1;
-        var at = _(order).indexOf(p.name());
-        return at === -1 ? order.length : at;
-      })
-      .value();
+    return _(alphabetical(profiles, profileName)).sortBy(function(p) {
+      if (p.reserved()) return -1;
+      var at = _(order).indexOf(p.name());
+      return at === -1 ? order.length : at;
+    });
   };
 
   // The profiles the user made, as they are listed. These can be put in any order; Always On and
@@ -307,8 +327,8 @@ var ProfileCollectionModel = function() {
   // The names of those profiles in the order they were put in by hand, as stored in `profileOrder`.
   // Empty while they are in alphabetical order, which needs nothing stored.
   self.order = ko.pureComputed(function() {
-    var names = _(self.sortable()).map(function(p) { return p.name(); });
-    return _.isEqual(names, _(names).sortBy(sortFn)) ? [] : names;
+    var names = _(self.sortable()).map(profileName);
+    return _.isEqual(names, alphabetical(names, _.identity)) ? [] : names;
   });
 
   self.customOrder = ko.pureComputed(function() {

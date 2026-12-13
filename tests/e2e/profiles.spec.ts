@@ -527,6 +527,32 @@ test.describe('profiles page: order', () => {
     expect(Object.keys(stored.profiles).sort()).toEqual(['Abc', 'Play', 'Work']);
   });
 
+  test('profiles whose names differ only in case can be put in either order', async ({ extensity }) => {
+    await extensity.seed({ sync: { profiles: { Alpha: [], Work: [] } } });
+    const page = await extensity.openProfiles();
+    await createProfile(page, 'work');
+    await expect(sidebar.profiles(page)).toHaveText(['Alpha', 'Work', 'work']); // capitals first: still alphabetical
+    await expect(sortLink(page)).toBeHidden();
+    await save(page);
+    expect((await extensity.storage()).profileOrder).toEqual([]);
+
+    // By position: a locator by name finds both.
+    await sidebar.profiles(page).nth(2).getByRole('link', { name: 'Move up' }).click();
+    await expect(sidebar.profiles(page)).toHaveText(['Alpha', 'work', 'Work']);
+    await expect(unsaved(page)).toBeVisible();
+    await expect(sortLink(page)).toBeVisible();
+
+    await save(page);
+    expect((await extensity.storage()).profileOrder).toEqual(['Alpha', 'work', 'Work']);
+    await page.reload();
+    await waitForPageReady(page);
+    await expect(sidebar.profiles(page)).toHaveText(['Alpha', 'work', 'Work']);
+
+    await sortLink(page).click();
+    await expect(sidebar.profiles(page)).toHaveText(['Alpha', 'Work', 'work']);
+    await expect(unsaved(page)).toBeVisible();
+  });
+
   test('the order is stored in this browser when the profiles are', async ({ extensity }) => {
     await extensity.seed({
       sync: { localProfiles: true, profiles: { Old: [] }, profileOrder: ['Old'] },
