@@ -188,12 +188,42 @@ test.describe('popup: master switch', () => {
     await expect(warning).toBeHidden();
 
     await page.locator('#header a.switch').click();
+    await expect(warning).toBeVisible();
     await expect(warning).toContainText("Couldn't save which extensions were switched off.");
     await expect.poll(() => extensity.enabledState()).toEqual({ alpha: false, bravo: false, charlie: false });
     expect(await extensity.storage()).not.toHaveProperty('toggled');
 
     await page.locator('#header a.switch').click();
     await expect(warning).toBeHidden();
+    await expect.poll(() => extensity.enabledState()).toEqual({ alpha: true, bravo: true, charlie: true });
+  });
+
+  test('warns when the stored list could not be read, and leaves that list alone', async ({ extensity }) => {
+    const ids = await extensity.ids();
+    // Charlie was switched off by the master switch earlier, which this popup can't find out.
+    await extensity.setEnabled('charlie', false);
+    await extensity.seed({ sync: { toggled: [ids.charlie] } });
+    let page = await extensity.openPopup([{ area: 'sync', method: 'get', key: 'toggled' }]);
+    const warning = page.locator('#unsaved');
+    await expect(popup.switchIcon(page)).toHaveClass(/fa-toggle-on/);
+    await expect(warning).toBeHidden();
+
+    await page.locator('#header a.switch').click();
+    await expect(warning).toBeVisible();
+    await expect(warning).toContainText("Couldn't save which extensions were switched off.");
+    await expect.poll(() => extensity.enabledState()).toEqual({ alpha: false, bravo: false, charlie: false });
+    expect((await extensity.storage()).toggled).toEqual([ids.charlie]);
+
+    await page.locator('#header a.switch').click();
+    await expect(warning).toBeHidden();
+    await expect.poll(() => extensity.enabledState()).toEqual({ alpha: true, bravo: true, charlie: false });
+    expect((await extensity.storage()).toggled).toEqual([ids.charlie]); // never written over
+    await page.close();
+
+    // The next popup can read it, and switches Charlie back on.
+    page = await extensity.openPopup();
+    await expect(popup.switchIcon(page)).toHaveClass(/fa-toggle-off/);
+    await page.locator('#header a.switch').click();
     await expect.poll(() => extensity.enabledState()).toEqual({ alpha: true, bravo: true, charlie: true });
   });
 
@@ -530,6 +560,57 @@ test.describe('popup: loading', () => {
     expect(await page.evaluate(() => (window as any).asked)).toBe(true);
   });
 
+  test('the master switch waits for the stored list of what it switched off', async ({ extensity }) => {
+    const ids = await extensity.ids();
+    await extensity.setEnabled('alpha', false);
+    await extensity.seed({ sync: { toggled: [ids.alpha] } }); // the switch is off, with Alpha to switch back on
+    const page = await openPopupWith(extensity, () => {
+      const get = chrome.storage.sync.get.bind(chrome.storage.sync);
+      chrome.storage.sync.get = (keys: unknown, callback?: unknown) => {
+        if (typeof callback !== 'function') return get(keys); // the helpers' own reads
+        (window as any).answer = () => get(keys, callback);
+      };
+    });
+    // Shown after a second, with the extensions and nothing from storage.
+    await expect(popup.rowNames(page)).toHaveText(ALL_NAMES);
+    await expect(popup.switchIcon(page)).toHaveClass(/fa-toggle-on/);
+
+    await page.locator('#header a.switch').click(); // too early to know which way to go
+    await expect(popup.switchIcon(page)).toHaveClass(/fa-toggle-on/);
+    expect(await page.evaluate(() => window.vm.switch.toggled())).toEqual([]);
+    expect(await extensity.enabledState()).toEqual({ alpha: false, bravo: true, charlie: true });
+
+    await page.evaluate(() => (window as any).answer());
+    await expect(popup.switchIcon(page)).toHaveClass(/fa-toggle-off/);
+    await page.locator('#header a.switch').click();
+    await expect.poll(() => extensity.enabledState()).toEqual({ alpha: true, bravo: true, charlie: true });
+    await expect.poll(async () => (await extensity.storage()).toggled).toEqual([]);
+  });
+
+  test('while the extensions are on their way, it does not say there are none and the master switch waits', async ({ extensity }) => {
+    const ids = await extensity.ids();
+    await extensity.setEnabled('alpha', false);
+    await extensity.setEnabled('bravo', false);
+    await extensity.seed({ sync: { toggled: [ids.alpha, ids.bravo] } });
+    const page = await openPopupWith(extensity, () => {
+      const getAll = chrome.management.getAll.bind(chrome.management);
+      (chrome.management as any).getAll = (cb: (items: unknown[]) => void) => { (window as any).answer = () => getAll(cb); };
+    });
+    await page.waitForFunction(() => !document.body.classList.contains('loading')); // after a second
+    await expect(page.locator('#content .empty')).toBeHidden();
+    await expect(popup.switchIcon(page)).toHaveClass(/fa-toggle-off/);
+
+    await page.locator('#header a.switch').click(); // nothing to switch back on yet
+    await expect(popup.switchIcon(page)).toHaveClass(/fa-toggle-off/);
+    expect((await extensity.storage()).toggled).toEqual([ids.alpha, ids.bravo]);
+
+    await page.evaluate(() => (window as any).answer());
+    await expect(popup.rowNames(page)).toHaveText(ALL_NAMES);
+    await page.locator('#header a.switch').click();
+    await expect.poll(() => extensity.enabledState()).toEqual({ alpha: true, bravo: true, charlie: true });
+    await expect.poll(async () => (await extensity.storage()).toggled).toEqual([]);
+  });
+
   test('does not ask for the platform when there are no apps', async ({ extensity }) => {
     const page = await openPopupWith(extensity, () => {
       (chrome.runtime as any).getPlatformInfo = () => { (window as any).asked = true; };
@@ -593,6 +674,43 @@ test.describe('popup: keyboard', () => {
     await page.keyboard.press('ArrowDown');
     await page.keyboard.press('Enter');
     await expect.poll(() => extensity.enabledState()).toEqual({ alpha: true, bravo: false, charlie: false });
+  });
+
+  test('a key that is held down acts once', async ({ extensity }) => {
+    const page = await extensity.openPopup();
+    await popup.row(page, ALPHA).focus();
+    await page.keyboard.down('Enter');
+    await page.keyboard.down('Enter'); // what the keyboard sends while the key stays down
+    await page.keyboard.up('Enter');
+    await expect(popup.row(page, ALPHA)).toHaveClass(/disabled/);
+
+    await page.locator('#search input').fill('brav');
+    await page.locator('#search input').focus();
+    await page.keyboard.down('Enter');
+    await page.keyboard.down('Enter');
+    await page.keyboard.up('Enter');
+    await expect(popup.row(page, BRAVO)).toHaveClass(/disabled/);
+    await expect.poll(() => extensity.enabledState()).toEqual({ alpha: false, bravo: false, charlie: true });
+  });
+
+  test('keys pressed while an input method is composing text are left to it', async ({ extensity }) => {
+    const page = await extensity.openPopup();
+    const search = page.locator('#search input');
+    await search.fill('brav');
+    await expect(popup.rowNames(page)).toHaveText([BRAVO]);
+    // Playwright can't run an input method. This is the event Chrome sends for a key pressed in one;
+    // the result is false if the page handled the key.
+    const press = (key: string) => search.evaluate((input, k) =>
+      input.dispatchEvent(new KeyboardEvent('keydown', { key: k, isComposing: true, bubbles: true, cancelable: true })), key);
+
+    expect(await press('Enter')).toBe(true); // would pick a suggestion
+    expect(await press('ArrowDown')).toBe(true); // would move through the suggestions
+    await expect(search).toBeFocused();
+    await expect(popup.row(page, BRAVO)).not.toHaveClass(/disabled/);
+    expect(await extensity.isEnabled('bravo')).toBe(true);
+
+    await page.keyboard.press('Enter'); // the same key outside a composition
+    await expect(popup.row(page, BRAVO)).toHaveClass(/disabled/);
   });
 
   test('the options icon can be reached and opened without toggling its row', async ({ extensity }) => {

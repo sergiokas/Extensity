@@ -9,6 +9,9 @@ test-results/
 playwright-report/
 blob-report/
 
+# Written by Chromium into the theme fixture each time the tests load it
+tests/fixtures/extensions/theme/Cached Theme.pak
+
 # Editors and OS
 .project
 .vscode

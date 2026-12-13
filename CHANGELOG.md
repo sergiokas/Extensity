@@ -25,6 +25,15 @@ as `vX.Y.Z`. Dates give the month of the release. Older releases have only the m
   the placeholder text has enough contrast in both modes.
 - With Windows high contrast (forced colors) on, the options page's switches, the selected menu tab, button
   edges, the selected profile and disabled extensions in the popup are visible again.
+- If Chrome couldn't read Extensity's stored data when the popup opened, the master switch turned the
+  extensions off without remembering which ones, and without saying so. It now shows the same warning as when
+  that list can't be saved.
+- When Chrome is very slow to answer, the popup no longer says "No Extensions or Apps found." while the list is
+  still on its way, and the master switch waits for it. Before, a click on the switch at that moment could
+  forget which extensions to switch back on.
+- In the popup's search box, keys pressed while typing with an input method (Japanese, Chinese, Korean and
+  others) are left to it: Enter no longer switches an extension, and the arrow keys no longer leave the box.
+- Holding down Enter or Space on an extension switches it once, not over and over.
 
 ## [1.16.0] - 2026-12
 

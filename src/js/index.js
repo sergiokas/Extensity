@@ -1,5 +1,12 @@
 document.addEventListener("DOMContentLoaded", function() {
 
+  // True for a key pressed while an input method is putting text together (Japanese, Chinese, Korean
+  // and others). Such a key belongs to the input method: Enter and the arrows pick one of its
+  // suggestions, so the popup must not act on them.
+  var composing = function(e) {
+    return !!e.isComposing;
+  };
+
   var SearchViewModel = function() {
     var self = this;
 
@@ -18,9 +25,10 @@ document.addEventListener("DOMContentLoaded", function() {
       return self.toggled().length > 0;
     });
 
-    // The list of what to switch back on couldn't be saved, so it is gone once the popup closes.
+    // The list of what to switch back on is only in memory, so it is gone once the popup closes: it
+    // couldn't be saved, or the stored list couldn't be read and is left as it is.
     self.unsaved = ko.pureComputed(function() {
-      return self.any() && !!self.toggled.saveError();
+      return self.any() && !!(self.toggled.saveError() || self.toggled.loadError());
     });
 
     // For screen readers: the switch is on while nothing has been switched off.
@@ -33,6 +41,12 @@ document.addEventListener("DOMContentLoaded", function() {
     });
 
     self.flip = function() {
+      // Not until the extensions and the stored list of what was switched off are in (the popup shows
+      // itself after a second without them). Before that the switch can't tell which way to go: it
+      // would empty the stored list without switching anything back on, or switch everything off
+      // without the list being saved.
+      if (!self.exts.loaded() || !self.toggled.loaded()) return;
+
       if (self.any()) {
         // Re-enable
         _(self.toggled()).each(function(id) {
@@ -199,8 +213,9 @@ document.addEventListener("DOMContentLoaded", function() {
         .value();
     }).extend({countable: null});
 
+    // Not while the list is still on its way: then there is nothing to show yet, which isn't the same.
     self.emptyItems = ko.pureComputed(function() {
-      return self.listedApps.none() && self.listedExtensions.none();
+      return self.exts.loaded() && self.listedApps.none() && self.listedExtensions.none();
     });
 
     self.setProfile = function(p) {
@@ -231,20 +246,21 @@ document.addEventListener("DOMContentLoaded", function() {
       }
     };
 
-    // Keyboard: Enter or Space on a focused row (or its options icon) does what a click does.
+    // Keyboard: Enter or Space on a focused row (or its options icon) does what a click does. A key
+    // that is held down acts once, like a click: its repeats are swallowed.
     var onKey = function(action) {
       return function(item, e) {
         if (e.key !== "Enter" && e.key !== " ") return true; // other keys keep working
         e.stopPropagation(); // the options icon sits inside a row
-        action(item);
+        if (!e.repeat) action(item);
         return false;
       };
     };
     // Enter in the search box acts on the match when the search has narrowed the list down to one.
     self.searchKey = function(data, e) {
-      if (e.key !== "Enter") return true; // typing keeps working
+      if (e.key !== "Enter" || composing(e)) return true; // typing keeps working
       var matches = self.listedExtensions().concat(self.listedApps());
-      if (self.search.q() && matches.length === 1) self.activate(matches[0]);
+      if (!e.repeat && self.search.q() && matches.length === 1) self.activate(matches[0]);
       return false;
     };
 
@@ -274,7 +290,7 @@ document.addEventListener("DOMContentLoaded", function() {
   // Arrow keys move through the rows: down from the search box into the list, up from the first row
   // back to the search box.
   document.addEventListener("keydown", function(e) {
-    if (e.key !== "ArrowDown" && e.key !== "ArrowUp") return;
+    if ((e.key !== "ArrowDown" && e.key !== "ArrowUp") || composing(e)) return;
     var down = e.key === "ArrowDown";
     var search = document.querySelector("#search input");
     var rows = _(document.querySelectorAll("#content li")).filter(function(li) { return li.offsetParent !== null; });
