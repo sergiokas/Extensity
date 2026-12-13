@@ -233,7 +233,8 @@ Changing or renaming keys affects every user's synced data and needs a migration
 | --- | --- |
 | sync `showHeader`, `groupApps`, `appsFirst`, `enabledFirst`, `searchBox`, `showOptions`, `keepAlwaysOn`, `showReserved` | Options; written only by *Save* on the options page, all of them at once. Defaults in `OptionsCollection`. |
 | sync `profiles` | `{ [profileName]: extensionId[] }`, written by *Save* on the profiles page. Reserved names: `__always_on` (Always On) and `__favorites` (Favorites); any `__` prefix is reserved, and the profiles page refuses a typed name that starts with it. Names are object keys chosen by the user (`constructor`, even a stored `__proto__`): look them up with `_.has`, and set them with `Object.defineProperty`. |
-| sync `localProfiles` | `true` when `profiles` exceeded the sync quota (8 KB per item) and lives in **local** `profiles` instead. |
+| sync `profileOrder` | Names of the user's profiles in the order chosen on the profiles page, written by *Save* together with `profiles`. `[]` or missing means alphabetical. See *Profile order*. |
+| sync `localProfiles` | `true` when `profiles` exceeded the sync quota (8 KB per item) and lives in **local** `profiles` (with its own `profileOrder`) instead. |
 | sync `toggled` | Ids switched off by the master switch, restored on the next flip. |
 | sync `activeProfile` | Name of the last activated profile (check mark in the popup). |
 | sync `dismissals`, `migration` | Legacy, no longer read or written. May still exist in users' synced data. |
@@ -248,7 +249,8 @@ write works; the popup uses it to warn when the master switch couldn't save what
 How `ProfileCollectionModel` loads profiles. `state` records the outcome:
 
 - `localProfiles` decides which copy is used. It is read from sync together with the sync copy of `profiles`;
-  the local copy is read only when it is set. The other copy is never cleaned up.
+  the local copy is read only when it is set. The other copy is never cleaned up. `profileOrder` is read
+  from the same area as the `profiles` that end up shown.
 - `loaded`: the read worked. No stored `profiles` means none are saved, and the list is empty.
 - `fallback`: `localProfiles` points to local storage but there is no local copy (another computer, or local
   storage wiped by a reinstall). The older sync copy is shown instead, with a warning on the profiles page.
@@ -286,15 +288,41 @@ How `ProfileCollectionModel.save(callback, overwrite)` behaves:
 - Never while `loading` (the *Save* button is disabled then too). After `failed`, only with `overwrite`, which
   the profiles page passes once the user confirms. Keep these guards: they are what stops a failed or
   unfinished load from silently erasing profiles.
-- It tries `chrome.storage.sync` first, writing `profiles` and `localProfiles: false` in one call so the two
-  can't disagree. If that fails (the quota), it writes `profiles` to local storage and then sets
-  `localProfiles: true`, unless sync is already known to hold `true`. The sync copy keeps its **older** value,
-  since the failed write changed nothing. If the local write fails too, nothing changes.
+- It tries `chrome.storage.sync` first, writing `profiles`, `profileOrder` and `localProfiles: false` in one
+  call so they can't disagree. If that fails (the quota), it writes `profiles` and `profileOrder` to local
+  storage and then sets `localProfiles: true`, unless sync is already known to hold `true`. The sync copy keeps
+  its **older** value, since the failed write changed nothing. If the local write fails too, nothing changes.
 - `localProfiles` is written only here, and only after the copy it points to. If that pointer write fails, the
   save is reported as failed: the local copy was written, but it isn't the one that gets loaded.
 - The callback gets `null` on success, otherwise `{reason}`: `"loading"`, `"notLoaded"` (failed load, no
   `overwrite`) or `"write"` (with Chrome's `message`). What gets loaded next time is unchanged in all of those.
 - A sync write that succeeds leaves any older local copy where it is.
+
+### Profile order
+
+Profiles are listed alphabetically (ignoring case) until the user moves one on the profiles page, by dragging
+a row or with the arrows on the selected profile. Always On and Favorites are not part of the order: they
+stay first (in the popup, when `showReserved` lists them) and have fixed rows on the profiles page.
+
+- `profileOrder` holds the names of every profile the user made, in the order shown, but only while that
+  order isn't alphabetical; otherwise it is `[]`. So there is no separate "custom" flag: `order()` and
+  `customOrder()` on `ProfileCollectionModel` are computed from the list, and moving a profile back to its
+  alphabetical place leaves nothing to save.
+- On load, `arrange` sorts reserved profiles first, then the names found in `profileOrder` in that order,
+  then the rest alphabetically. Profiles with no place in it are normal: those saved before ordering existed
+  have none, and an older version on another computer can add or rename profiles without touching the key.
+  Names in it that match no profile are ignored, and so is a value that isn't an array: the order is only
+  how profiles are listed, never a reason to fail a load.
+- A new profile, or a renamed one, goes where its name belongs while the list is alphabetical, so that adding
+  or renaming never turns into a custom order by accident. Once the order is custom, a new profile goes last
+  and a renamed one stays put. Use `add` and `rename` on the collection, which take care of this.
+- *Sort alphabetically* (`sortByName`), shown only while the order is custom, undoes it. Like every other edit
+  on the page, nothing is stored until *Save*.
+- Dragging is native HTML drag and drop (`draggable` rows; `dragStart`, `dragOver`, `dragEnd` in
+  `profiles.js`). The list is reordered while the pointer is over another row; a drop anywhere on the sidebar
+  keeps it, and a drag that ends elsewhere or with Escape puts the profile back. The arrows are what keyboard
+  and touch users have, so keep both. An arrow that can't move further gets `aria-disabled` instead of being
+  hidden, so it doesn't lose the keyboard focus.
 
 ### User data loss is real
 
@@ -359,6 +387,9 @@ Treat stored data as irreplaceable:
 - Assert on real extension state with `expect.poll(() => extensity.enabledState())`, not only on CSS classes.
 - Pages load their data asynchronously, and clicking before it has loaded makes tests flaky (see Known issues).
   After `page.reload()` or other manual navigation, call `waitForPageReady(page)` before interacting.
+- Drags work with `locator.dragTo()`. Playwright sends the drag events itself instead of starting a real drag,
+  so the picture that follows the pointer and Escape are not covered: try those by hand after changing the
+  drag code. It also refuses to click an `aria-disabled` element without `{ force: true }`.
 - Known bugs are encoded as `test.fail()` with a comment. When you fix the bug, remove `test.fail()`. Playwright
   reports "expected to fail, but passed" until you do.
 - On failure, traces and screenshots are in `tests/output/results/`; open one with

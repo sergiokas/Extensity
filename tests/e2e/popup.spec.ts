@@ -304,6 +304,20 @@ test.describe('popup: profiles', () => {
     await expect(popup.profiles(page).locator('span')).toHaveText(['Always On', 'Favorites', 'Work']);
   });
 
+  test('lists profiles in the order stored for them, after Always On and Favorites', async ({ extensity }) => {
+    const ids = await extensity.ids();
+    await extensity.seed({
+      sync: {
+        showReserved: true,
+        profiles: { Zulu: [], Home: [], alpha: [], Work: [], __favorites: [ids.bravo], __always_on: [ids.alpha] },
+        // Gone was removed since; Zulu and alpha were never given a place, so they follow alphabetically.
+        profileOrder: ['Work', 'Gone', 'Home'],
+      },
+    });
+    const page = await extensity.openPopup();
+    await expect(popup.profiles(page).locator('span')).toHaveText(['Always On', 'Favorites', 'Work', 'Home', 'alpha', 'Zulu']);
+  });
+
   test('lists favorites in their own section', async ({ extensity }) => {
     const ids = await extensity.ids();
     await extensity.seed({ sync: { profiles: { __favorites: [ids.bravo] } } });

@@ -596,16 +596,73 @@ aside p {
 	color: inherit;
 }
 
-#profiles .sidebar ul.items li a.remove {
+/* Move up, Move down and Remove: 24px targets that don't make the row taller */
+#profiles .sidebar ul.items li a.move, #profiles .sidebar ul.items li a.remove {
 	flex: none;
 	overflow: visible;
-	margin: -5px -4px -5px 0; /* a 24px target that doesn't make the row taller */
+	margin: -5px 0;
 	padding: 5px 4px;
+}
+
+#profiles .sidebar ul.items li a.remove {
+	margin-right: -4px;
 }
 
 #profiles .sidebar ul.items li a.remove:hover i,
 #profiles .sidebar ul.items li a.remove:focus-visible i {
 	color: var(--error-border);
+}
+
+/* The arrows are on the selected profile only, and only when there is another one to move it past */
+#profiles .sidebar ul.items li a.move {
+	display: none;
+}
+
+#profiles .sidebar ul.items.sortable li.active a.move {
+	display: block;
+}
+
+#profiles .sidebar ul.items li a.move:hover i,
+#profiles .sidebar ul.items li a.move:focus-visible i {
+	color: var(--text);
+}
+
+/* Already at the top or the bottom */
+#profiles .sidebar ul.items li a.move[aria-disabled="true"] {
+	opacity: .4;
+	cursor: default;
+}
+
+#profiles .sidebar ul.items li a.move[aria-disabled="true"] i {
+	color: var(--muted);
+}
+
+/* The row being dragged: it marks the place where the profile will be dropped */
+#profiles .sidebar ul.items li.dragged {
+	opacity: .4;
+}
+
+/* Back to alphabetical order: only there while the profiles are in an order chosen by hand (the
+   collection's customOrder) */
+#profiles .sidebar p.order {
+	display: none;
+	margin: 6px 0 0;
+	font-size: 12px;
+}
+
+#profiles .sidebar p.order.shown {
+	display: block;
+}
+
+#profiles .sidebar p.order a {
+	display: inline-block;
+	padding: 4px 8px; /* a taller target than the text alone, lined up with the rows above */
+}
+
+#profiles .sidebar p.order a i {
+	width: 16px;
+	margin-right: 8px;
+	text-align: center;
 }
 
 
@@ -694,6 +751,14 @@ aside p {
 
 	#profiles .sidebar ul.items li.active {
 		outline: 2px solid Highlight;
+	}
+
+	#profiles .sidebar ul.items li a.move[aria-disabled="true"] {
+		opacity: 1;
+	}
+
+	#profiles .sidebar ul.items li a.move[aria-disabled="true"] i {
+		color: GrayText;
 	}
 
 	#options .field input {

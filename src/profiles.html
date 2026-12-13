@@ -41,7 +41,7 @@
 </div>
 <div id="content">
 	<main id="profiles" class="card">
-		<div class="sidebar">
+		<div class="sidebar" data-sbind="event: {dragover: dragOverSidebar, drop: dropOnSidebar}">
 			<form data-sbind="submit: add">
 				<input type="text" id="name" placeholder="New Profile Name" aria-label="New profile name" data-sbind="value: addName" /><button class="add" title="Add profile" aria-label="Add profile" data-sbind="click: add"><i class="fa fa-plus" aria-hidden="true"></i></button>
 			</form>
@@ -55,13 +55,17 @@
 					<a href="#">Favorites</a>
 				</li>
 			</ul>
-			<ul class="items" data-sbind="foreach: profiles.items">
-				<li data-sbind="visible: !reserved(), click: $parent.select, css: {active: name() == $parent.currentName()}">
+			<!-- The user's own profiles. A row can be dragged to another place; the selected one also has arrows. -->
+			<ul class="items" data-sbind="foreach: profiles.sortable, css: {sortable: profiles.sortable.many}">
+				<li draggable="true" data-sbind="click: $parent.select, css: {active: name() == $parent.currentName(), dragged: name() == $parent.draggedName()}, event: {dragstart: $parent.dragStart, dragover: $parent.dragOver, dragend: $parent.dragEnd}">
 					<i class="fa fa-user-circle-o" aria-hidden="true"></i>
-					<a href="#" data-sbind="text: shortName, attr: {title: fullName}"></a>
-					<a href="#" class="remove" title="Remove profile" aria-label="Remove profile" data-sbind="click: $parent.remove, clickBubble: false"><i class="fa fa-trash-o" aria-hidden="true"></i></a>
+					<a href="#" draggable="false" data-sbind="text: shortName, attr: {title: fullName}"></a>
+					<a href="#" class="move" draggable="false" title="Move up" aria-label="Move up" data-sbind="click: $parent.moveUp, clickBubble: false, attr: {'aria-disabled': $parent.atTop}"><i class="fa fa-arrow-up" aria-hidden="true"></i></a>
+					<a href="#" class="move" draggable="false" title="Move down" aria-label="Move down" data-sbind="click: $parent.moveDown, clickBubble: false, attr: {'aria-disabled': $parent.atBottom}"><i class="fa fa-arrow-down" aria-hidden="true"></i></a>
+					<a href="#" class="remove" draggable="false" title="Remove profile" aria-label="Remove profile" data-sbind="click: $parent.remove, clickBubble: false"><i class="fa fa-trash-o" aria-hidden="true"></i></a>
 				</li>
 			</ul>
+			<p class="order" data-sbind="css: {shown: profiles.customOrder}"><a href="#" id="sort" data-sbind="click: profiles.sortByName"><i class="fa fa-sort-alpha-asc" aria-hidden="true"></i>Sort alphabetically</a></p>
 			<p class="note" data-sbind="css: {replaced: dirty}">No changes will be applied until you click on the "Save" button.</p>
 			<p class="note unsaved" id="unsaved" role="status" data-sbind="css: {shown: dirty}"><i class="fa fa-warning" aria-hidden="true"></i> You have unsaved changes. Click "Save" to keep them.</p>
 			<div class="actions">
@@ -104,6 +108,7 @@
 			<ul>
 				<li><i class="fa fa-user-circle-o" aria-hidden="true"></i><span><strong>Switching to a profile</strong> enables the extensions selected in it and disables all the rest.</span></li>
 				<li><i class="fa fa-plus" aria-hidden="true"></i><span><strong>A new profile</strong> starts with the extensions that are enabled right now ticked. Give it a descriptive name, such as "Browsing", "Shopping" or "Work".</span></li>
+				<li><i class="fa fa-arrows-v" aria-hidden="true"></i><span><strong>To reorder your profiles</strong>, drag one up or down, or select it and use its arrows. The popup lists them in the same order.</span></li>
 				<li><i class="fa fa-lightbulb-o" aria-hidden="true"></i><span><strong>Always On</strong> extensions stay enabled whichever profile you switch to. You can still disable each one by hand.</span></li>
 				<li><i class="fa fa-star" aria-hidden="true"></i><span><strong>Favorites</strong> are the extensions you use most. They show up at the top of the list.</span></li>
 			</ul>

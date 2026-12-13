@@ -7,6 +7,12 @@ as `vX.Y.Z`. Dates give the month of the release. Older releases have only the m
 
 ## [Unreleased]
 
+### Added
+
+- Profiles can be put in any order on the profiles page: drag one up or down, or select it and use its arrows.
+  The popup lists them in the same order. Until you move one they stay in alphabetical order, and *Sort
+  alphabetically* goes back to it. Always On and Favorites stay at the top.
+
 ### Fixed
 
 - In dark mode, the switches on the options page, focus rings and the profiles page's checkboxes were too dark
