@@ -7,6 +7,19 @@ as `vX.Y.Z`. Dates give the month of the release. Older releases have only the m
 
 ## [Unreleased]
 
+### Fixed
+
+- In dark mode, the switches on the options page, focus rings and the profiles page's checkboxes were too dark
+  to see clearly against the background; they now use a lighter blue. Buttons keep enough contrast with their
+  text when hovered.
+- Greyed-out (disabled) extensions in the popup stay readable when the pointer is over them in dark mode.
+- The Favorites star and the popup's warning outline are a darker orange in light mode, so they stand out from
+  the background.
+- Scrollbars, checkboxes and the placeholder text in the search and profile name boxes follow dark mode, and
+  the placeholder text has enough contrast in both modes.
+- With Windows high contrast (forced colors) on, the options page's switches, the selected menu tab, button
+  edges, the selected profile and disabled extensions in the popup are visible again.
+
 ## [1.16.0] - 2026-12
 
 ### Added
