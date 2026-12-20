@@ -19,7 +19,7 @@ WHAT YOU CAN DO
 
 • Turn any extension on or off with one click.
 • Turn every extension off with the switch at the top, and back on with another click. The ones that were already off stay off.
-• Create profiles: named sets of extensions, like "Work" or "Web dev". Activating a profile turns on its extensions and turns off the rest.
+• Create profiles: named sets of extensions, like "Work" or "Web dev". Activating a profile turns on its extensions and turns off the rest. List them in the order you like.
 • Keep some extensions on in every profile with Always On, and keep the ones you use most at the top with Favorites.
 • Search the list when you have many extensions.
 • Use it from the keyboard: arrow keys move through the list, Enter or Space switches an extension.
