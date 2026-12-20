@@ -7,6 +7,8 @@ as `vX.Y.Z`. Dates give the month of the release. Older releases have only the m
 
 ## [Unreleased]
 
+## [1.17.0] - 2026-12
+
 ### Added
 
 - Profiles can be put in any order on the profiles page: drag one up or down, or select it and use its arrows.
@@ -376,7 +378,8 @@ as `vX.Y.Z`. Dates give the month of the release. Older releases have only the m
 
 - Scrollbar for very long extension lists.
 
-[Unreleased]: https://github.com/sergiokas/Extensity/compare/v1.16.0...HEAD
+[Unreleased]: https://github.com/sergiokas/Extensity/compare/v1.17.0...HEAD
+[1.17.0]: https://github.com/sergiokas/Extensity/compare/v1.16.0...v1.17.0
 [1.16.0]: https://github.com/sergiokas/Extensity/compare/v1.15.0...v1.16.0
 [1.15.0]: https://github.com/sergiokas/Extensity/compare/v1.14.0...v1.15.0
 [1.14.0]: https://github.com/sergiokas/Extensity/compare/v1.13.0...v1.14.0

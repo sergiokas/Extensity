@@ -77,10 +77,11 @@ settings, which sync through your own Chrome account. It asks for two permission
 
 ## What's new
 
-The latest release, 1.16.0, makes the popup usable from the keyboard and with screen readers, and opens it
-faster: the list is drawn once, without changing size while it loads. Profiles can be renamed, and the options
-and profiles pages tell you about unsaved changes and about options that couldn't be loaded or saved. A heart
-in the popup header replaces the star and X buttons, with ways to share, rate or leave a tip. See the
+The latest release, 1.17.0, lets you put your profiles in any order: drag them on the profiles page or use
+the arrows, and the popup lists them the same way. Colors were adjusted in dark mode, light mode and Windows
+high contrast, so switches, focus rings and checkboxes are easier to see. The master switch is safer when
+Chrome is slow to answer or can't read Extensity's stored data, and the search box leaves Enter and the arrow
+keys to input methods such as Japanese, Chinese and Korean. See the
 [changelog](CHANGELOG.md) for the full release history.
 
 ## Development
