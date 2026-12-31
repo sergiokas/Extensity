@@ -91,9 +91,11 @@
 <!-- Workaround for Chrome bug https://bugs.chromium.org/p/chromium/issues/detail?id=307912 -->
 <div id="workaround-307912"></div>
 
+<span id="development" hidden>Development</span>
+
 <!-- Extensions toggle on click, apps launch -->
 <script type="text/html" id="item-template">
-	<li tabindex="0" data-sbind="click: $parent.activate, event: {keydown: $parent.activateKey}, attr: {role: role, 'aria-label': !isApp() && name(), 'aria-checked': ariaChecked}, css: {extension: !isApp(), app: isApp, disabled: !isApp() && disabled()}">
+	<li tabindex="0" data-sbind="click: $parent.activate, event: {keydown: $parent.activateKey}, attr: {role: role, 'aria-label': !isApp() && name(), 'aria-describedby': !isApp() && isDevelopment() && 'development', 'aria-checked': ariaChecked}, css: {extension: !isApp(), app: isApp, disabled: !isApp() && disabled()}">
 		<i class="fa state" aria-hidden="true" data-sbind="visible: !isApp(), css: {'fa-toggle-on': status, 'fa-toggle-off': disabled}"></i>
 		<img width="16" height="16" alt="" data-sbind="attr: {src: icon}" />
 		<span data-sbind="text: shortName, attr: {title: name}"></span>

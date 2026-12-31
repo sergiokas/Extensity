@@ -730,9 +730,11 @@ test.describe('popup: screen readers', () => {
     const alpha = page.getByRole('switch', { name: ALPHA, exact: true });
     const bravo = page.getByRole('switch', { name: BRAVO, exact: true });
     await expect(alpha).toHaveAttribute('aria-checked', 'true');
+    await expect(alpha).toHaveAccessibleDescription('Development');
     await expect(alpha.locator('.fa-toggle-on')).toBeVisible();
     await expect(bravo).toHaveAttribute('aria-checked', 'false');
     await expect(bravo.locator('.fa-toggle-off')).toBeVisible();
+    await expect(bravo).toHaveAccessibleDescription('Development');
 
     await bravo.click();
     await expect(bravo).toHaveAttribute('aria-checked', 'true');
