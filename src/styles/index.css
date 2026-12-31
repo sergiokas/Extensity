@@ -348,6 +348,12 @@ a {
 	text-overflow: ellipsis;
 }
 
+/* Match the master switch so the knob position shows the state even without color. */
+#content li i.state {
+	margin-right: 6px;
+	font-size: 14px;
+}
+
 /* Disabled status */
 #content li.disabled {
 	color: var(--muted);
