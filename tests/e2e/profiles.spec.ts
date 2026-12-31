@@ -125,6 +125,7 @@ test.describe('profiles page', () => {
 
     await expect(page.locator('#quota-note')).toBeVisible();
     await expect(page.locator('#quota-note')).toHaveClass(/\bwarning\b/); // saved, just not synced
+    await expect(page.locator('#quota-note a')).toHaveAttribute('href', '/backup.html'); // the only other copy would be a backup
     expect(Object.keys((await extensity.storage('local')).profiles)).toEqual([hugeName]);
     const sync = await extensity.storage('sync');
     expect(sync.localProfiles).toBe(true);

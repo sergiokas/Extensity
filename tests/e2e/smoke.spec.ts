@@ -23,7 +23,7 @@ test.describe('smoke', () => {
     expect(await extensity.enabledState()).toEqual({ alpha: true, bravo: true, charlie: true });
   });
 
-  for (const file of ['index.html', 'options.html', 'profiles.html'] as const) {
+  for (const file of ['index.html', 'options.html', 'profiles.html', 'backup.html'] as const) {
     test(`${file} refuses inline styles, inline scripts and requests to other servers`, async ({ extensity }) => {
       const page = await extensity.context.newPage();
       await page.goto(extensity.url(file));

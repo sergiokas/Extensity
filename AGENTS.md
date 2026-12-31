@@ -49,9 +49,10 @@ To try changes by hand: `chrome://extensions` → Developer mode → *Load unpac
 | `src/index.html` + `src/js/index.js` | Toolbar popup (`ExtensityViewModel`, master switch, search, profiles, favorites). |
 | `src/options.html` + `src/js/options.js` | Options page. |
 | `src/profiles.html` + `src/js/profiles.js` | Profile editor. |
+| `src/backup.html` + `src/js/backup.js` | Backup page: downloads the options and profiles as a file, and restores them from one. `BackupFile` in the script is the file format (see *Backup file*). |
 | `src/js/engine.js` | Shared Knockout models and extenders used by every page (`OptionsCollection`, `ProfileCollectionModel`, `ExtensionCollectionModel`, `persistable`, ...). |
 | `src/js/libs/` | Vendored Knockout 3.5.3, knockout-secure-binding 0.5.5, Underscore 1.13.8. **Do not edit**; replace whole files to upgrade. |
-| `src/styles/` | Plain CSS. `index.css` = popup, `options.css` = options + profiles. `icons.min.css` is generated (`npm run icons`): don't edit it. There is no reset stylesheet: only Chrome runs these pages, so each stylesheet sets what it needs (`body` margin, heading sizes, `font: inherit` on inputs). |
+| `src/styles/` | Plain CSS. `index.css` = popup, `options.css` = options, profiles and backup pages. `icons.min.css` is generated (`npm run icons`): don't edit it. There is no reset stylesheet: only Chrome runs these pages, so each stylesheet sets what it needs (`body` margin, heading sizes, `font: inherit` on inputs). |
 | `src/images/`, `src/fonts/` | Icons, and `icons.woff2`: the Font Awesome 4.7 glyphs the pages use (generated). |
 | `graphics/` | Store artwork (not shipped): icon, `screenshots/`, promo tiles in `promo/`, and the listing text in `store-listing.md`. |
 | `CHANGELOG.md` | Release history (see *Build and release*). |
@@ -303,6 +304,70 @@ How `ProfileCollectionModel.save(callback, overwrite)` behaves:
   `overwrite`) or `"write"` (with Chrome's `message`). What gets loaded next time is unchanged in all of those.
 - A sync write that succeeds leaves any older local copy where it is.
 
+### Backup file
+
+The Backup page downloads the stored options and profiles as a file and restores them from one (#77). It is
+the only way back after data is lost, so treat the format like the storage keys: a file made today has to
+restore in every later version.
+
+```json
+{
+  "type": "extensity-backup",
+  "format": 1,
+  "created": "2026-12-31T15:04:05.000Z",
+  "extensityVersion": "1.18.0",
+  "options": { "showHeader": true, "searchBox": true },
+  "profiles": { "Work": ["<extension id>"], "__always_on": [] },
+  "profileOrder": ["Work"]
+}
+```
+
+- `options`, `profiles` and `profileOrder` are what storage holds under those names: the options as one
+  object with every option in it (defaults included), the profiles from the area `localProfiles` points to.
+  `created` and `extensityVersion` only describe the file, and nothing depends on them. `toggled` and
+  `activeProfile` are left out: they are what the popup remembers about this browser, not settings.
+- `BackupFile` in `backup.js` writes and reads the file. Only the backup page loads it, so it costs the popup
+  nothing; keep it out of `engine.js`.
+
+Files travel both ways: an old one into a newer version, and a new one into a browser that hasn't updated
+yet. The rules that keep both working:
+
+- **A reader skips what it doesn't know:** top-level keys it has no use for, and options that
+  `OptionsCollection.accepts` refuses (no such option, or a value of another kind). The page says how many
+  options it skipped.
+- **A reader doesn't need what an older file lacks.** An option that isn't in the file keeps its stored value.
+- So **a new option changes nothing here:** `values()` writes it and `assign()` reads it. Something new to
+  back up (a storage key that is a setting) becomes a new top-level key, always written and optional when
+  read. Neither changes `format`.
+- **`format` goes up only when an older reader would misread the file:** `options`, `profiles` or
+  `profileOrder` change shape or meaning, which is also when storage needs a migration. Add a function at the
+  end of `upgrades` in `BackupFile` that turns the previous format into the new one. `FORMAT` is the number
+  of upgrades plus one, and reading runs every upgrade from the file's format onwards, so older files keep
+  restoring. Never remove or change an upgrade that has shipped, and add a test that restores a file in
+  each older format.
+- A file in a higher `format` than this version knows is refused ("made by a newer version of Extensity").
+  Nothing in it is guessed at.
+- `type` and `format` (a whole number from 1) are what make a file a backup. Don't rename them.
+
+How the page reads and writes:
+
+- Both buttons read storage again first (`refresh`), since the page may have been open while another tab
+  saved. A backup is never made from a failed or unfinished read: it would hold the default options and no
+  profiles, and pass for a backup. The button is off and `#load-error` says why.
+- A chosen file is read (not at all past 16 MB), checked, and shown in `#preview`. Nothing is stored until
+  *Restore*. Anything in a file is possible: check it by its own keys (`_.keys`, `_.values`), since
+  Underscore goes through an object with a numeric `length` as if it were a list.
+- *Restore* replaces. The profiles go first, through `ProfileCollectionModel.replace` and `save`, so the
+  quota fallback and the `localProfiles` pointer work as they do for *Save*; every stored profile that isn't
+  in the file is gone, which is what the preview says. The options follow, through `OptionsCollection.assign`
+  and `save`. After a failed load it asks first and passes `overwrite`, like *Save* on the other pages.
+- When the profiles can't be saved, nothing has changed. When only the options can't, the page says that
+  only the profiles were restored. The preview stays in both cases, to try again.
+- The messages at the top are written from `found`, a copy of what the last finished read found, so that
+  they don't blink while `refresh` reads again.
+- The download is a link to a Blob with a `download` attribute, and the file comes in through an
+  `<input type="file">`. Neither needs a permission: don't replace them with `chrome.downloads`, which does.
+
 ### Profile order
 
 Profiles are listed alphabetically (ignoring case) until the user moves one on the profiles page, by dragging
@@ -355,7 +420,8 @@ were two causes:
   it fits losses away from Extensity updates, like #68 (November 2021, a year with no release).
 - **Who is most exposed now:** users whose profiles outgrew the sync quota. Their profiles live only in
   `chrome.storage.local`, which isn't synced or backed up anywhere.
-- **No way to recover:** there is still no export/import (#77).
+- **The only way to recover** is a backup file made beforehand on the Backup page (see *Backup file*).
+  Nothing makes one automatically; the quota note on the profiles page points the users above to it.
 
 Treat stored data as irreplaceable:
 
@@ -377,17 +443,18 @@ Treat stored data as irreplaceable:
   way Chromium names unpacked extensions) and runs privileged `chrome.*` calls in a hidden `options.html` tab
   (`extensity.helper`). Opening that page only reads storage and the list of extensions.
 - Use the `extensity` fixture (`tests/e2e/fixtures.ts`):
-  - `openPopup()` / `openOptions()` / `openProfiles()` open a page and wait until it is ready: the extension
-    list is loaded and the initial `chrome.storage` reads have been answered. Pass a list of
-    `{ area, method, key }` to make those storage calls fail with `lastError` (or never answer, with
-    `hang: true`); `failStorageCalls(page, calls)` does the same for a page you open yourself.
+  - `openPopup()` / `openOptions()` / `openProfiles()` / `openBackup()` open a page and wait until it is
+    ready: the extension list is loaded and the initial `chrome.storage` reads have been answered. Pass a list
+    of `{ area, method, key }` to make those storage calls fail with `lastError` (or never answer, with
+    `hang: true`; only the first few with `times`, or all but the first few with `skip`);
+    `failStorageCalls(page, calls)` does the same for a page you open yourself.
     A page's startup reads of sync storage are one request (`syncRead`), so failing one key fails them all
   - `seed({ sync, local })` presets storage **before** opening a page
   - `storage(area)` reads storage
   - `ids()` maps fixture keys to extension ids; `installed()` lists everything `chrome.management` reports
   - `isEnabled(key)`, `enabledState()` and `setEnabled(key, bool)` read and change real enabled state through
     `chrome.management`
-- Specs are split by page (`popup`, `options`, `profiles`, plus `smoke`) and grouped with
+- Specs are split by page (`popup`, `options`, `profiles`, `backup`, plus `smoke`) and grouped with
   `test.describe('<page>: <area>')`. Test titles describe behavior in plain sentences. Locator helpers shared
   across files go in `fixtures.ts` (like `popup.*`); helpers for one page go at the top of its spec.
 - Use fixture names from `FIXTURES` / `ALL_NAMES`, not string literals. Charlie is the only fixture with an
@@ -400,6 +467,9 @@ Treat stored data as irreplaceable:
 - Drags work with `locator.dragTo()`. Playwright sends the drag events itself instead of starting a real drag,
   so the picture that follows the pointer and Escape are not covered: try those by hand after changing the
   drag code. It also refuses to click an `aria-disabled` element without `{ force: true }`.
+- The backup tests take the download with `page.waitForEvent('download')` and put a file in the hidden
+  `#file` input with `setInputFiles`, so Chrome's own dialogs (where to save, which file to open) are not
+  covered. Extensity's version is in every backup: read it from the manifest, don't write it in a test.
 - Known bugs are encoded as `test.fail()` with a comment. When you fix the bug, remove `test.fail()`. Playwright
   reports "expected to fail, but passed" until you do.
 - On failure, traces and screenshots are in `tests/output/results/`; open one with
@@ -500,11 +570,14 @@ The maintainer decides when `master` is ready to release. From there:
   with a faked app: `openOptionsWithAnApp` in `options.spec.ts`) add the key and its default to `defs` in `OptionsCollection` (`engine.js`); add a checkbox to
   `options.html` (`data-sbind="checked: options.<key>"`, with its own `id`, `name` and `<label for>`); read it in
   the popup as `opts.<key>()`; add the key to the storage table above; test that *Save* stores it
-  (`options.spec.ts`) and that the popup responds to a seeded value (`popup.spec.ts`).
+  (`options.spec.ts`) and that the popup responds to a seeded value (`popup.spec.ts`). Backups pick it up
+  without further work, and `OPTIONS` in `backup.spec.ts` needs the new key.
 - **New page:** add `src/<page>.html` with the same `<script>` order and the page structure above, list it in
   `FILES` in the `Makefile`, link it from the options/profiles menu if it belongs there, and add it to
   `ExtensionPage` in `fixtures.ts`. `waitForPageReady` expects the view model to expose its extension collection
   as `vm.exts`, or not at all.
+- **Something new to store that is a setting:** besides the storage table, add it to the backup file as a new
+  top-level key (see *Backup file*), or a restore silently leaves it behind.
 - **New JS or CSS file:** put it in `src/js/` or `src/styles/`, add it to `JS`/`CSS` in the `Makefile`, and
   include it in each page that needs it. Shared models go in `engine.js` rather than a new file.
 - **Upgrading a vendored library:** replace the whole file in `src/js/libs/`, update the version in *Layout*, and

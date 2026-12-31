@@ -7,6 +7,15 @@ as `vX.Y.Z`. Dates give the month of the release. Older releases have only the m
 
 ## [Unreleased]
 
+### Added
+
+- A Backup page, next to Options and Profiles. *Download backup* saves a file with your options and all your
+  profiles, Always On, Favorites and their order included. *Restore* puts them back from such a file, in this
+  browser or in another one: it shows what the file holds first, and changes nothing until you confirm. No new
+  permissions are needed.
+- When your profiles are too large to sync, the note on the profiles page links to the Backup page, since a
+  backup is then the only other copy.
+
 ## [1.17.0] - 2026-12
 
 ### Added

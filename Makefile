@@ -5,10 +5,10 @@
 export PATH := $(CURDIR)/node_modules/.bin:$(PATH)
 
 SRC=src
-FILES=index.html options.html profiles.html manifest.json
+FILES=index.html options.html profiles.html backup.html manifest.json
 DIRS=images styles js fonts
 DIST=dist
-JS=engine.js index.js options.js profiles.js
+JS=engine.js index.js options.js profiles.js backup.js
 CSS=index.css options.css
 JSMIN=uglifyjs --compress --mangle
 CSSMIN=sass --stdin --style=compressed
