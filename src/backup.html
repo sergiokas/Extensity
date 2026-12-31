@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>Extensity Backup</title>
+<link rel="stylesheet" href="styles/options.css" />
+<link rel="stylesheet" href="styles/icons.min.css" />
+<script src="js/libs/underscore-min.js"></script>
+<script src="js/libs/knockout-3.5.3.js"></script>
+<script src="js/libs/knockout-secure-binding.min.js"></script>
+<script src="js/engine.js"></script>
+<script src="js/backup.js"></script>
+</head>
+<body>
+<header id="header">
+	<h1><img src="images/icon48.png" width="28" height="28" alt="" />Extensity</h1>
+	<nav id="menu">
+		<a href="/options.html">Options</a>
+		<a href="/profiles.html">Profiles</a>
+		<a href="/backup.html" class="selected">Backup</a>
+	</nav>
+</header>
+<div id="messages" data-sbind="css: {shown: anyMessage}">
+	<!-- Errors (red, fa-times-circle): something failed. Warnings (yellow, fa-warning): it works, with a catch. -->
+	<div class="alert error" id="load-error" role="alert" data-sbind="visible: loadFailed">
+		<p><i class="fa fa-times-circle" aria-hidden="true"></i> <strong data-sbind="text: loadErrorTitle"></strong> <span data-sbind="text: loadErrorDetail"></span></p>
+		<p><strong>No backup can be made of what couldn't be loaded.</strong> Restoring a backup replaces it.</p>
+		<p class="action"><button id="retry" data-sbind="click: retry"><i class="fa fa-refresh" aria-hidden="true"></i> Try again</button></p>
+	</div>
+	<div class="alert error" id="file-error" role="alert" data-sbind="visible: fileError">
+		<p><i class="fa fa-times-circle" aria-hidden="true"></i> <strong data-sbind="text: fileErrorTitle"></strong> <span data-sbind="text: fileErrorDetail"></span></p>
+	</div>
+	<div class="alert error" id="restore-error" role="alert" data-sbind="visible: restoreError">
+		<p><i class="fa fa-times-circle" aria-hidden="true"></i> <strong data-sbind="text: restoreErrorTitle"></strong> <span data-sbind="text: restoreErrorDetail"></span></p>
+	</div>
+	<div class="alert warning" id="synced-copy" data-sbind="visible: showingSyncedCopy">
+		<p><i class="fa fa-warning" aria-hidden="true"></i> <strong>The profiles saved in this browser are missing.</strong> A backup made now holds the ones last synced with your Google account, which may be older.</p>
+	</div>
+	<div class="alert warning" id="quota-note" data-sbind="visible: showQuotaNote">
+		<p><i class="fa fa-warning" aria-hidden="true"></i> <strong>Your profiles are saved only in this browser.</strong> They are too large to sync with your Google account, so a backup file is the only other copy.</p>
+	</div>
+</div>
+<div id="content">
+	<main id="backup" class="card">
+		<h2>Back up</h2>
+		<p>Download a file with your options and profiles, to keep in case they are lost or to move them to another browser.</p>
+		<div class="actions">
+			<button id="download" data-sbind="click: download, enable: canDownload"><i class="fa fa-download" aria-hidden="true"></i> Download backup</button>
+		</div>
+		<p class="result" id="download-result" role="status" data-sbind="css: {shown: downloaded}">
+			<!-- ko if: downloaded -->
+			<span>Download started: <code data-sbind="text: downloaded"></code></span>
+			<!-- /ko -->
+		</p>
+
+		<h2>Restore</h2>
+		<p>Choose a backup file to see what is in it. Nothing changes until you click "Restore".</p>
+		<div class="actions">
+			<button id="choose" data-sbind="click: choose"><i class="fa fa-folder-open-o" aria-hidden="true"></i> Choose a backup file</button>
+			<input type="file" id="file" accept=".json,application/json" data-sbind="event: {change: fileChosen}" />
+		</div>
+		<p class="result" id="restore-result" role="status" data-sbind="css: {shown: restored}">
+			<!-- ko if: restored -->
+			<i class="fa fa-check" aria-hidden="true"></i>
+			<span>Your options and profiles were restored from <code data-sbind="text: restored"></code>.</span>
+			<!-- /ko -->
+		</p>
+		<!-- Announced by screen readers when a file has been read: it appears without the focus moving. -->
+		<div aria-live="polite">
+			<!-- ko if: chosen -->
+			<div id="preview">
+				<h3><i class="fa fa-file-text-o" aria-hidden="true"></i><span data-sbind="text: chosenName"></span></h3>
+				<p class="origin" data-sbind="text: chosenOrigin"></p>
+				<ul data-sbind="foreach: chosenContents">
+					<li data-sbind="text: $data"></li>
+				</ul>
+				<p class="skipped" data-sbind="visible: chosenSkipped, text: chosenSkipped"></p>
+				<p><strong>Restoring replaces your options and all your profiles</strong> with the ones in this backup. Profiles that aren't in it are removed.</p>
+				<div class="actions">
+					<button id="restore" data-sbind="click: restore, enable: canRestore"><i class="fa fa-upload" aria-hidden="true"></i> Restore</button>
+					<a href="#" id="cancel" data-sbind="click: cancel">Cancel</a>
+				</div>
+			</div>
+			<!-- /ko -->
+		</div>
+	</main>
+	<aside>
+		<section class="info">
+			<h2>How backups work</h2>
+			<ul>
+				<li><i class="fa fa-download" aria-hidden="true"></i><span><strong>A backup</strong> is a file with your options and your profiles, Always On and Favorites included. Make a new one after you change them.</span></li>
+				<li><i class="fa fa-upload" aria-hidden="true"></i><span><strong>Restoring</strong> puts them back as they were when the backup was made, in this browser or in another one.</span></li>
+				<li><i class="fa fa-puzzle-piece" aria-hidden="true"></i><span><strong>The extensions themselves</strong> aren't in the file. A profile skips any extension that isn't installed in the browser you restore to.</span></li>
+				<li><i class="fa fa-lock" aria-hidden="true"></i><span><strong>The file stays with you.</strong> Extensity doesn't send it anywhere.</span></li>
+			</ul>
+		</section>
+		<section class="support">
+			<h2><i class="fa fa-heart" aria-hidden="true"></i> Support Extensity</h2>
+			<p>Extensity is free. If it saves you time, here is how you can help.</p>
+			<p class="ways">
+				<a class="tip" href="https://ko-fi.com/sergiokas" target="_blank"><i class="fa fa-coffee" aria-hidden="true"></i>Leave a tip</a>
+				<a href="https://chromewebstore.google.com/detail/extensity/jjmflmamggggndanpgfnpelongoepncg/reviews" target="_blank"><i class="fa fa-star" aria-hidden="true"></i>Rate</a>
+				<a href="https://x.com/intent/tweet?url=https%3A%2F%2Fchromewebstore.google.com%2Fdetail%2Fextensity%2Fjjmflmamggggndanpgfnpelongoepncg&amp;text=Keep%20control%20of%20your%20Chrome%20extensions%20with%20Extensity.%20Quickly%20enable/disable%20any%20extension!" target="_blank"><svg viewBox="0 0 24 24" width="12" height="12" aria-hidden="true"><path d="M18.901 1.153h3.68l-8.04 9.19L24 22.846h-7.406l-5.8-7.584-6.638 7.584H.474l8.6-9.83L0 1.154h7.594l5.243 6.932ZM17.61 20.644h2.039L6.486 3.24H4.298Z" /></svg><span>Share</span></a>
+			</p>
+		</section>
+	</aside>
+</div>
+</body>
+</html>

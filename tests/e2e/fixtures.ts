@@ -35,12 +35,13 @@ export const ALL_NAMES = Object.values(FIXTURES);
 /** A theme, also loaded so tests can check that Extensity leaves themes out of its lists. Not in FIXTURES. */
 export const THEME_NAME = 'Fixture Theme';
 
-type ExtensionPage = 'index.html' | 'options.html' | 'profiles.html';
+type ExtensionPage = 'index.html' | 'options.html' | 'profiles.html' | 'backup.html';
 type StorageArea = 'sync' | 'local';
 
 /**
  * A chrome.storage call to make fail: a `get` that reads `key` (alone or with other keys, which then fail
  * with it), or a `set` that writes `key`. With `hang`, the call is never answered instead. With `times`, only the first `times` matching calls fail; later ones work.
+ * With `skip`, the first `skip` matching calls work, and the ones after them fail.
  */
 export type FailingStorageCall = {
   area: StorageArea;
@@ -48,6 +49,7 @@ export type FailingStorageCall = {
   key: string;
   hang?: boolean;
   times?: number;
+  skip?: number;
 };
 
 /**
@@ -58,10 +60,15 @@ export type FailingStorageCall = {
 export async function failStorageCalls(page: Page, calls: FailingStorageCall[]): Promise<void> {
   await page.addInitScript((failing) => {
     const remaining = failing.map((c) => c.times ?? Infinity);
+    const skipping = failing.map((c) => c.skip ?? 0);
     const find = (area: string, method: string, keys: unknown) => {
       const i = failing.findIndex((c, j) => remaining[j] > 0 && c.area === area && c.method === method &&
         (method === 'get' ? keys === c.key || (Array.isArray(keys) && keys.includes(c.key)) : !!keys && typeof keys === 'object' && c.key in keys));
       if (i === -1) return undefined;
+      if (skipping[i] > 0) {
+        skipping[i]--;
+        return undefined;
+      }
       remaining[i]--;
       return failing[i];
     };
@@ -124,6 +131,7 @@ export class Extensity {
   openPopup(failing?: FailingStorageCall[]) { return this.open('index.html', failing); }
   openOptions(failing?: FailingStorageCall[]) { return this.open('options.html', failing); }
   openProfiles(failing?: FailingStorageCall[]) { return this.open('profiles.html', failing); }
+  openBackup(failing?: FailingStorageCall[]) { return this.open('backup.html', failing); }
 
   /** Write chrome.storage values before opening a page (e.g. options, profiles). */
   async seed(values: Partial<Record<StorageArea, Record<string, unknown>>>): Promise<void> {

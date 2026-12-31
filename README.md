@@ -40,6 +40,7 @@ an extension you turn back on keeps all its settings.
 - **Favorites.** Keep the extensions you use most at the top of the list.
 - **Search.** Filter long lists as you type.
 - **Sync.** Options and profiles sync through your Chrome account to every computer you sign in to.
+- **Backup.** Download your options and profiles as a file, and restore them in this browser or another one.
 - **Dark mode.** Follows your system's light or dark setting.
 - **Apps.** Launch apps from the same popup.
 

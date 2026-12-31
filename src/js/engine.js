@@ -181,6 +181,21 @@ var OptionsCollection = function() {
     return _(defs).mapObject(function(val, key) { return self[key](); });
   };
 
+  // Whether `value` can be the value of an option called `key`: there is such an option, and it holds
+  // that kind of value. For values that come from outside, such as a backup file.
+  self.accepts = function(key, value) {
+    return _.has(defs, key) && typeof value === typeof defs[key];
+  };
+
+  // Set the options named in `values` (as values() gives them) that are accepted; the others keep the
+  // value they have. Nothing is stored until save().
+  self.assign = function(values) {
+    // By its keys: Underscore would go through an object that has a numeric `length` as a list.
+    _(_.keys(values)).each(function(key) {
+      if (self.accepts(key, values[key])) self[key](values[key]);
+    });
+  };
+
   // Save values from all observables.
   self.save = function(callback, overwrite) {
     // callback(error): error is null on success. Otherwise nothing was written, and error is
@@ -411,6 +426,20 @@ var ProfileCollectionModel = function() {
     return self.state() !== "loading";
   });
 
+  // The profiles as they are stored: {name: [extension ids]}. One without a name is left out.
+  self.values = function() {
+    var r = {};
+    _(self.items()).each(function(i) {
+      if (i.name()) {
+        // Not r[name] = ...: for a profile named "__proto__" that sets r's prototype and stores nothing.
+        Object.defineProperty(r, i.name(), {
+          value: _(i.items()).uniq(), enumerable: true, writable: true, configurable: true
+        });
+      }
+    });
+    return r;
+  };
+
   self.save = function(callback, overwrite) {
     // callback(error): error is null on success. Otherwise nothing was written, and error is
     // {reason: "loading"}, {reason: "notLoaded"} (failed load, no overwrite) or {reason: "write", message}.
@@ -427,16 +456,7 @@ var ProfileCollectionModel = function() {
       return;
     }
 
-    var r = {};
-
-    _(self.items()).each(function(i) {
-      if (i.name()) {
-        // Not r[name] = ...: for a profile named "__proto__" that sets r's prototype and stores nothing.
-        Object.defineProperty(r, i.name(), {
-          value: _(i.items()).uniq(), enumerable: true, writable: true, configurable: true
-        });
-      }
-    });
+    var r = self.values();
 
     var failed = function(error) {
       callback({reason: "write", message: (error && error.message) || "unknown error"});
@@ -521,19 +541,42 @@ var ProfileCollectionModel = function() {
     self.state("failed");
   };
 
-  // Show stored profiles, or fail if they aren't usable. `order` is the `profileOrder` stored with them:
-  // it only says how to list them, so one that is missing or unusable just leaves them alphabetical.
+  // Models for stored profiles ({name: [extension ids]}), in no particular order.
+  var modelsOf = function(profiles) {
+    return _(profiles || {}).chain().keys().map(function(name) {
+      return new ProfileModel(name, profiles[name]);
+    }).value();
+  };
+
+  // A stored `profileOrder` only says how to list the profiles, so one that is missing or unusable just
+  // leaves them alphabetical.
+  var usable = function(order) {
+    return _.isArray(order) ? order : [];
+  };
+
+  // Show stored profiles, or fail if they aren't usable. `order` is the `profileOrder` stored with them.
   var fill = function(profiles, order, state) {
     if (!isValid(profiles)) {
       fail({damaged: true});
       return;
     }
-    var models = _(profiles || {}).chain().keys().map(function(name) {
-      return new ProfileModel(name, profiles[name]);
-    }).value();
     // One update for all of them, together with any profile added while they were loading.
-    self.items(arrange(self.items().concat(models), _.isArray(order) ? order : []));
+    self.items(arrange(self.items().concat(modelsOf(profiles)), usable(order)));
     self.state(state);
+  };
+
+  // Stored profiles and the `profileOrder` that goes with them (from a backup file, say) as models, in
+  // the order a load would list them. The collection isn't changed.
+  self.listed = function(profiles, order) {
+    return arrange(modelsOf(profiles), usable(order));
+  };
+
+  // Replace the profiles in memory with stored ones, as when restoring a backup. Nothing is stored
+  // until save(). Returns false, changing nothing, if `profiles` isn't a profiles object.
+  self.replace = function(profiles, order) {
+    if (_.isUndefined(profiles) || !isValid(profiles)) return false;
+    self.items(self.listed(profiles, order));
+    return true;
   };
 
   var load = function() {
