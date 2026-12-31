@@ -727,11 +727,19 @@ test.describe('popup: screen readers', () => {
   test('rows are switches that say whether the extension is on', async ({ extensity }) => {
     await extensity.setEnabled('bravo', false);
     const page = await extensity.openPopup();
-    await expect(page.getByRole('switch', { name: ALPHA })).toHaveAttribute('aria-checked', 'true');
-    await expect(page.getByRole('switch', { name: BRAVO })).toHaveAttribute('aria-checked', 'false');
+    const alpha = page.getByRole('switch', { name: ALPHA, exact: true });
+    const bravo = page.getByRole('switch', { name: BRAVO, exact: true });
+    await expect(alpha).toHaveAttribute('aria-checked', 'true');
+    await expect(alpha).toHaveAccessibleDescription('Development');
+    await expect(alpha.locator('.fa-toggle-on')).toBeVisible();
+    await expect(bravo).toHaveAttribute('aria-checked', 'false');
+    await expect(bravo.locator('.fa-toggle-off')).toBeVisible();
+    await expect(bravo).toHaveAccessibleDescription('Development');
 
-    await page.getByRole('switch', { name: BRAVO }).click();
-    await expect(page.getByRole('switch', { name: BRAVO })).toHaveAttribute('aria-checked', 'true');
+    await bravo.click();
+    await expect(bravo).toHaveAttribute('aria-checked', 'true');
+    await expect(bravo.locator('.fa-toggle-on')).toBeVisible();
+    await expect(bravo.locator('.fa-toggle-off')).toHaveCount(0);
   });
 
   test('the header controls, the master switch and the search box have names', async ({ extensity }) => {

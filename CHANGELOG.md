@@ -7,6 +7,11 @@ as `vX.Y.Z`. Dates give the month of the release. Older releases have only the m
 
 ## [Unreleased]
 
+### Changed
+
+- Each extension in the popup shows an on/off switch, and screen readers get the full name even when it
+  is shortened on screen.
+
 ## [1.17.0] - 2026-12
 
 ### Added
